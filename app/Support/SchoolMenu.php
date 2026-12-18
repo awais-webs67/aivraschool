@@ -23,6 +23,7 @@ class SchoolMenu
         ],
         'People' => [
             ['school.students.index', 'school.students.*', 'users', 'Students', 'students.view', 'students'],
+            ['school.families.index', 'school.families.*', 'home-alt', 'Families', 'students.view', 'students'],
             ['school.enquiries.index', 'school.enquiries.*', 'clipboard', 'Admissions', 'admissions', 'admissions'],
             ['school.staff.index', 'school.staff.*', 'briefcase', 'Staff', 'staff.manage', null],
         ],

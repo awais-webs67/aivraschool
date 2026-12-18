@@ -59,6 +59,7 @@ class FeeController extends Controller
             'amounts' => FeeStructure::query()->get()->mapWithKeys(fn ($r) => [$r->class_id.'-'.$r->fee_head_id => (float) $r->amount]),
             'dueDay' => FeeService::dueDay(),
             'lateFee' => FeeService::lateFee(),
+            'siblingRates' => FeeService::siblingRates(),
         ]);
     }
 
@@ -69,6 +70,8 @@ class FeeController extends Controller
             'amount.*.*' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'due_day' => ['required', 'integer', 'min:1', 'max:28'],
             'late_fee' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'sibling_2' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'sibling_3' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
         $classIds = SchoolClass::query()->pluck('id')->all();
         $headIds = FeeHead::query()->pluck('id')->all();
@@ -86,7 +89,12 @@ class FeeController extends Controller
             }
         });
 
-        current_school()->putSettings(['fees.due_day' => (int) $data['due_day'], 'fees.late_fee' => (float) ($data['late_fee'] ?? 0)]);
+        current_school()->putSettings([
+            'fees.due_day' => (int) $data['due_day'],
+            'fees.late_fee' => (float) ($data['late_fee'] ?? 0),
+            'fees.sibling_2' => (float) ($data['sibling_2'] ?? 0),
+            'fees.sibling_3' => (float) ($data['sibling_3'] ?? 0),
+        ]);
         Activity::log('fees.setup', 'Updated fee structure');
 
         return back()->with('success', 'Fee structure saved.');

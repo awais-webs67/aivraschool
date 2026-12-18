@@ -28,7 +28,7 @@ class Student extends Model
     /** Columns accepted by the form and the import (in this order on the import template). */
     public const IMPORT_COLUMNS = [
         'admission_no', 'name', 'gender', 'date_of_birth', 'class', 'section', 'roll_no', 'father_name', 'father_phone',
-        'father_national_id', 'mother_name', 'mother_phone', 'address', 'city', 'national_id', 'admission_date',
+        'father_national_id', 'mother_name', 'mother_phone', 'address', 'city', 'national_id', 'admission_date', 'family_no',
     ];
 
     protected function casts(): array
@@ -49,11 +49,13 @@ class Student extends Model
             }
         });
 
-        // Siblings share a family code, worked out from the father's (or guardian's) phone.
-        static::saving(function (Student $student) {
-            $phone = preg_replace('/\D/', '', (string) ($student->father_phone ?: $student->guardian_phone ?: $student->mother_phone));
-            $student->family_code = strlen($phone) >= 7 ? substr($phone, -10) : null;
+        // Every student is in a family: the one with the same parent phone, or a new one.
+        static::creating(function (Student $student) {
+            $student->family_id ??= (Family::findByPhone($student->parentPhone()) ?? Family::startFor($student))->id;
         });
+
+        // A parent who can already see a brother or sister sees the new child too.
+        static::created(fn (Student $student) => $student->family?->syncParentLogins());
     }
 
     /** Next admission number: the year plus a running number, e.g. 2026-0042. */
@@ -84,11 +86,16 @@ class Student extends Model
         $query->where('status', 'active');
     }
 
-    /** Other students with the same family code. */
+    public function family(): BelongsTo
+    {
+        return $this->belongsTo(Family::class);
+    }
+
+    /** Brothers and sisters: the other students of the same family. */
     public function siblings(): Collection
     {
-        return $this->family_code
-            ? static::query()->where('family_code', $this->family_code)->whereKeyNot($this->id)->with('schoolClass', 'section')->get()
+        return $this->family_id
+            ? static::query()->where('family_id', $this->family_id)->whereKeyNot($this->id)->with('schoolClass', 'section')->get()
             : collect();
     }
 

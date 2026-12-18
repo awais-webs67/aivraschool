@@ -58,6 +58,22 @@ Each area is a module; schools see only the modules in their plan.
   approve → student created with admission number
 - **Certificates & ID cards:** leaving, character, bonafide; ID cards with photo and QR
 
+### 3.2a Families
+Most fee and parent work in a school happens per family, not per child. Common practice in school
+ERPs (and what Skooline does):
+- **Every student is in a family** with its own number (`F-0001`, editable). A new student joins the family
+  with the same parent phone; "Admit a child" on the family page or "Add sibling" joins it directly.
+  Imports keep the old software's `family_no`.
+- **Family page:** children eldest first, parents and guardian (shared: a change updates every child's record),
+  fees due per child, parent login, and fixes: add a child by admission no., separate a child, merge two
+  numbers of the same family (suggested when the phone or father's CNIC match).
+- **Sibling discount** (Fee structure): % off monthly vouchers for the 2nd child and for the 3rd and later.
+  The eldest (highest class) pays the full fee; a child's own discount wins if it is bigger.
+- **Family voucher:** one slip (3 copies) with every child's unpaid vouchers and the late fee; **one payment**
+  clears the oldest vouchers of all children under one receipt. Type the family no. at the fee counter.
+- **Families list:** search by family no., parent, phone, CNIC or child; filter by number of children, class
+  and fees due; CSV export.
+
 ### 3.3 Academics
 - Class teacher per section, subject teacher per class/section
 - Timetable builder with free-period check; daily substitution for absent teachers
@@ -103,6 +119,7 @@ Each area is a module; schools see only the modules in their plan.
 | 9 | Discipline, observations, certificates & ID cards, front office | ✅ done |
 | 10 | Principal dashboard, approvals inbox, reports | ✅ done |
 | 11 | Parent portal (sign in with phone) | ✅ done |
+| 12 | Families: family numbers, family page, sibling discount, family voucher and payment | ✅ done |
 
 **Next ideas:** SMS / WhatsApp alerts to parents (absence, fees, results), online fee payment for parents,
 student portal, HR payroll, library, transport and hostel modules.
@@ -117,6 +134,9 @@ only shows pages a person can open.
 | Setup, staff, approvals | ✔ | ✔ | | | | | |
 | Students (view) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | own children |
 | Students (add / edit), admissions | ✔ | ✔ | | | | ✔ | |
+| Families (view) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
+| Families (edit, link, merge) | ✔ | ✔ | | | | ✔ | |
+| Family fees (voucher, payment) | ✔ | ✔ | | | ✔ | | |
 | Attendance | all | all | all | own classes | | | own children |
 | Fees | ✔ | ✔ | | | ✔ | | own children |
 | Timetable (edit) | ✔ | ✔ | ✔ | view own | | | own child's class |

@@ -82,6 +82,7 @@ Route::prefix('{school}')
             Route::middleware('school.can:students.manage')->group(function () {
                 Route::post('students/{student}/parent-login', [People\ParentLoginController::class, 'store'])->name('students.parent.store');
                 Route::delete('students/{student}/parent-login/{parent}', [People\ParentLoginController::class, 'destroy'])->name('students.parent.destroy');
+                Route::post('families/{family}/parent-login', [People\ParentLoginController::class, 'storeForFamily'])->name('families.parent.store');
             });
 
             // Step 10: approvals inbox and reports
@@ -183,6 +184,8 @@ Route::prefix('{school}')
                 Route::post('students/{student}/collect', [Money\StudentFeeController::class, 'collect'])->name('collect');
                 Route::post('students/{student}/voucher', [Money\StudentFeeController::class, 'custom'])->name('custom');
                 Route::get('receipts/{receipt}', [Money\StudentFeeController::class, 'receipt'])->name('receipt');
+                Route::get('families/print', [Money\FamilyFeeController::class, 'print'])->name('family.print');
+                Route::post('families/{family}/collect', [Money\FamilyFeeController::class, 'collect'])->name('family.collect');
             });
 
             // Step 4: attendance and leave
@@ -202,6 +205,20 @@ Route::prefix('{school}')
                 Route::delete('leave/{leave}', [Daily\LeaveController::class, 'destroy'])->name('leave.destroy');
             });
             Route::post('leave/{leave}/review', [Daily\LeaveController::class, 'review'])->middleware('school.can:approvals')->name('leave.review');
+
+            // Families: brothers and sisters under one family number
+            Route::middleware('school.can:students.manage')->group(function () {
+                Route::get('families/{family}/edit', [People\FamilyController::class, 'edit'])->name('families.edit');
+                Route::put('families/{family}', [People\FamilyController::class, 'update'])->name('families.update');
+                Route::post('families/{family}/students', [People\FamilyController::class, 'addStudent'])->name('families.students.add');
+                Route::post('families/{family}/students/{student}/separate', [People\FamilyController::class, 'separate'])->name('families.students.separate');
+                Route::post('families/{family}/merge', [People\FamilyController::class, 'merge'])->name('families.merge');
+            });
+            Route::middleware('school.can:students.view')->group(function () {
+                Route::get('families', [People\FamilyController::class, 'index'])->name('families.index');
+                Route::get('families/export', [People\FamilyController::class, 'export'])->name('families.export');
+                Route::get('families/{family}', [People\FamilyController::class, 'show'])->name('families.show');
+            });
 
             // Step 3: students and admissions
             Route::middleware('school.can:students.manage')->group(function () {

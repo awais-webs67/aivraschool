@@ -75,7 +75,10 @@
 
             @if ($siblings->isNotEmpty())
                 <section class="card">
-                    <div class="card-header"><h2 class="card-title">Siblings</h2></div>
+                    <div class="card-header">
+                        <h2 class="card-title">Siblings</h2>
+                        @if ($family)<a href="{{ route('school.families.show', $family).'#fees' }}" class="text-sm font-semibold text-brand-text hover:underline">Family fees · {{ $family->code }}</a>@endif
+                    </div>
                     <ul class="divide-y divide-line">
                         @foreach ($siblings as [$sib, $owed])
                             <li><a href="{{ route('school.fees.student', $sib) }}" class="flex items-center gap-3 px-5 py-3 text-sm hover:bg-canvas">

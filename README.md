@@ -34,6 +34,7 @@ Installs on **cPanel / hPanel** like any PHP script: upload, import `database/sk
 | **Website & system:** editable website content, privacy & terms pages, database / files backup, maintenance mode | ✅ |
 | **School portal (principal):** staff & roles, students & admissions (online form, Excel import, promote), attendance & staff leave, fees & vouchers, timetable & substitution, homework & notices, exams & report cards, discipline, observations, certificates & ID cards, front office, dashboard, approvals, reports — see [`docs/PRINCIPAL_PORTAL.md`](docs/PRINCIPAL_PORTAL.md) | ✅ |
 | **Parent portal:** parents sign in with their phone to see attendance, fees (print voucher), results, homework, timetable and notices | ✅ |
+| **Families:** every student in a numbered family (F-0001), grouped by parent phone or the old software's family no.; family list and page, shared parent details, link / separate / merge, automatic sibling discount, family voucher and one payment for all children, one parent login for the family | ✅ |
 
 ## Tech stack
 

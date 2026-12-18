@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\School\Money;
 
 use App\Http\Controllers\Controller;
+use App\Models\Family;
 use App\Models\FeeHead;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
@@ -25,7 +26,13 @@ class StudentFeeController extends Controller
     public function search(Request $request): View|RedirectResponse
     {
         $q = trim((string) $request->query('q'));
-        $results = $q === '' ? collect() : Student::query()->with('schoolClass', 'section')
+
+        // A family no. opens the family's fees: all children on one page.
+        if ($q !== '' && ($family = Family::query()->where('code', strtoupper($q))->first())) {
+            return redirect()->to(route('school.families.show', $family).'#fees');
+        }
+
+        $results = $q === '' ? collect() : Student::query()->with('schoolClass', 'section', 'family')
             ->where(fn ($s) => $s->where('name', 'like', "%{$q}%")->orWhere('admission_no', $q)->orWhere('father_phone', 'like', "%{$q}%"))
             ->orderBy('name')->limit(30)->get();
 
@@ -46,6 +53,7 @@ class StudentFeeController extends Controller
             'lateFee' => FeeService::lateFee(),
             'heads' => FeeHead::query()->orderBy('sort_order')->get(),
             'siblings' => $student->siblings()->filter(fn ($s) => $s->status === 'active')->map(fn ($s) => [$s, FeeService::balanceOf($s)]),
+            'family' => $student->family,
         ]);
     }
 
@@ -72,10 +80,17 @@ class StudentFeeController extends Controller
 
     public function receipt(string $receipt): View
     {
-        $payments = FeePayment::query()->with('invoice', 'student.schoolClass', 'student.section', 'receiver')->where('receipt_no', $receipt)->get();
+        $payments = FeePayment::query()->with('invoice', 'student.schoolClass', 'student.section', 'student.family', 'receiver')->where('receipt_no', $receipt)->get();
         abort_if($payments->isEmpty(), 404);
 
-        return view('school.fees.receipt', ['payments' => $payments, 'student' => $payments->first()->student, 'school' => current_school(), 'balance' => FeeService::balanceOf($payments->first()->student)]);
+        // One payment for several children of a family: a family receipt.
+        $student = $payments->first()->student;
+        $family = $payments->pluck('student_id')->unique()->count() > 1 ? $student?->family : null;
+
+        return view('school.fees.receipt', [
+            'payments' => $payments, 'student' => $student, 'family' => $family, 'school' => current_school(),
+            'balance' => $family ? FeeService::balanceOfFamily($family) : FeeService::balanceOf($student),
+        ]);
     }
 
     /** A one-off voucher, e.g. admission fee or a book charge. */

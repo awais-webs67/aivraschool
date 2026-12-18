@@ -8,6 +8,10 @@
         @csrf
         @if ($editing) @method('PUT') @endif
         @if ($enquiry)<input type="hidden" name="enquiry_id" value="{{ $enquiry->id }}">@endif
+        @if ($family && ! $editing)
+            <input type="hidden" name="family_id" value="{{ $family->id }}">
+            <div class="alert alert-info"><x-icon name="home-alt" class="mt-px" /><p>Joins family <strong>{{ $family->code }}</strong> ({{ $family->headName() }}). Parent details are filled in from the family.</p></div>
+        @endif
 
         <section class="card">
             <div class="card-header"><h2 class="card-title">Student</h2></div>
@@ -27,10 +31,10 @@
         </section>
 
         <section class="card">
-            <div class="card-header"><h2 class="card-title">Parents & guardian</h2></div>
+            <div class="card-header"><div><h2 class="card-title">Parents & guardian</h2>@if ($editing && $family)<p class="mt-0.5 text-sm text-muted">Shared by family {{ $family->code }}: a change here updates brothers and sisters too.</p>@endif</div></div>
             <div class="card-body grid gap-5 sm:grid-cols-2">
                 <x-form.input name="father_name" label="Father's name" :value="$student->father_name" maxlength="120" />
-                <x-form.input name="father_phone" type="tel" label="Father's phone" :value="$student->father_phone" maxlength="30" hint="Brothers and sisters are linked by this number." />
+                <x-form.input name="father_phone" type="tel" label="Father's phone" :value="$student->father_phone" maxlength="30" hint="Children with the same number are put in one family." />
                 <x-form.input name="father_national_id" label="Father's CNIC / ID" :value="$student->father_national_id" maxlength="40" />
                 <x-form.input name="father_occupation" label="Father's occupation" :value="$student->father_occupation" maxlength="80" />
                 <x-form.input name="mother_name" label="Mother's name" :value="$student->mother_name" maxlength="120" />

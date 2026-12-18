@@ -2,6 +2,7 @@
 
 namespace App\Services\School;
 
+use App\Models\Family;
 use App\Models\FeeHead;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
@@ -29,6 +30,50 @@ class FeeService
     }
 
     /**
+     * Sibling discount (% off monthly fees): [2 => for the second child, 3 => for the third and later].
+     * The eldest child (highest class) pays the full fee.
+     *
+     * @return array{2: float, 3: float}
+     */
+    public static function siblingRates(): array
+    {
+        return [2 => (float) current_school()->setting('fees.sibling_2', 0), 3 => (float) current_school()->setting('fees.sibling_3', 0)];
+    }
+
+    /**
+     * The sibling discount (%) of each of the given students, keyed by student id.
+     *
+     * @return array<int, float>
+     */
+    public static function siblingDiscounts(Collection $students): array
+    {
+        $rates = self::siblingRates();
+        $familyIds = $students->pluck('family_id')->filter()->unique()->values();
+
+        if (max($rates) <= 0 || $familyIds->isEmpty()) {
+            return [];
+        }
+
+        $discounts = [];
+        Family::query()->whereIn('id', $familyIds)->with('childrenByAge')->get()
+            ->each(function (Family $family) use ($rates, &$discounts) {
+                foreach ($family->childrenByAge->values() as $i => $child) {
+                    $discounts[$child->id] = $i === 0 ? 0.0 : $rates[min($i + 1, 3)];
+                }
+            });
+
+        return $discounts;
+    }
+
+    /** Discount (%) a student gets: their own discount or the sibling discount, whichever is more. */
+    public static function discountPercent(Student $student, ?array $siblingDiscounts = null): float
+    {
+        $siblingDiscounts ??= self::siblingDiscounts(collect([$student]));
+
+        return min(100.0, max((float) $student->fee_discount, (float) ($siblingDiscounts[$student->id] ?? 0)));
+    }
+
+    /**
      * Creates the monthly vouchers for the given students. Students who already have a voucher
      * for that month are skipped, so running it twice is safe.
      *
@@ -43,9 +88,10 @@ class FeeService
         $already = FeeInvoice::query()->whereDate('month', $month)->where('status', '!=', 'cancelled')
             ->whereIn('student_id', $students->pluck('id'))->pluck('student_id')->flip();
 
+        $siblings = self::siblingDiscounts($students);
         $created = $skipped = 0;
 
-        DB::transaction(function () use ($students, $month, $dueDate, $heads, $structure, $already, $userId, &$created, &$skipped) {
+        DB::transaction(function () use ($students, $month, $dueDate, $heads, $structure, $already, $userId, $siblings, &$created, &$skipped) {
             foreach ($students as $student) {
                 $lines = ($structure[$student->class_id] ?? collect())
                     ->filter(fn ($row) => (float) $row->amount > 0 && isset($heads[$row->fee_head_id]))
@@ -59,7 +105,7 @@ class FeeService
                     continue;
                 }
 
-                $this->createInvoice($student, $lines, 'Fee for '.$month->format('F Y'), $dueDate, $month, $userId);
+                $this->createInvoice($student, $lines, 'Fee for '.$month->format('F Y'), $dueDate, $month, $userId, discountPercent: self::discountPercent($student, $siblings));
                 $created++;
             }
         });
@@ -68,14 +114,15 @@ class FeeService
     }
 
     /**
-     * One voucher with its lines. The student's fee discount (%) is taken off the total.
+     * One voucher with its lines. The student's discount (own or sibling, see discountPercent) is taken off the total.
      *
      * @param  list<array{fee_head_id?: ?int, description: string, amount: float}>  $lines
      */
-    public function createInvoice(Student $student, array $lines, string $title, Carbon $dueDate, ?Carbon $month = null, ?int $userId = null, bool $applyDiscount = true): FeeInvoice
+    public function createInvoice(Student $student, array $lines, string $title, Carbon $dueDate, ?Carbon $month = null, ?int $userId = null, bool $applyDiscount = true, ?float $discountPercent = null): FeeInvoice
     {
         $subtotal = round(collect($lines)->sum('amount'), 2);
-        $discount = $applyDiscount ? round($subtotal * (float) $student->fee_discount / 100, 2) : 0.0;
+        $percent = $applyDiscount ? ($discountPercent ?? self::discountPercent($student)) : 0.0;
+        $discount = round($subtotal * $percent / 100, 2);
 
         $invoice = FeeInvoice::create([
             'student_id' => $student->id,
@@ -102,16 +149,35 @@ class FeeService
      */
     public function collect(Student $student, float $amount, string $method, ?string $reference, Carbon $paidOn, ?int $userId, bool $chargeLateFee = true): Collection
     {
+        return $this->collectFrom([$student->id], 'this student', $amount, $method, $reference, $paidOn, $userId, $chargeLateFee);
+    }
+
+    /**
+     * One payment for the whole family: it clears the oldest vouchers of all the children, under one receipt.
+     *
+     * @return Collection<int, FeePayment>
+     */
+    public function collectFamily(Family $family, float $amount, string $method, ?string $reference, Carbon $paidOn, ?int $userId, bool $chargeLateFee = true): Collection
+    {
+        return $this->collectFrom($family->students()->pluck('id')->all(), 'this family', $amount, $method, $reference, $paidOn, $userId, $chargeLateFee);
+    }
+
+    /**
+     * @param  list<int>  $studentIds
+     * @return Collection<int, FeePayment>
+     */
+    protected function collectFrom(array $studentIds, string $who, float $amount, string $method, ?string $reference, Carbon $paidOn, ?int $userId, bool $chargeLateFee): Collection
+    {
         if ($amount <= 0) {
             throw new InvalidArgumentException('Amount must be more than zero.');
         }
 
-        return DB::transaction(function () use ($student, $amount, $method, $reference, $paidOn, $userId, $chargeLateFee) {
+        return DB::transaction(function () use ($studentIds, $who, $amount, $method, $reference, $paidOn, $userId, $chargeLateFee) {
             $receipt = FeeInvoice::nextNumber('RC-', 'receipt_no', FeePayment::query());
             $left = round($amount, 2);
             $payments = collect();
 
-            $open = FeeInvoice::query()->open()->where('student_id', $student->id)->orderBy('due_date')->orderBy('id')->lockForUpdate()->get();
+            $open = FeeInvoice::query()->open()->whereIn('student_id', $studentIds)->orderBy('due_date')->orderBy('id')->lockForUpdate()->get();
 
             foreach ($open as $invoice) {
                 if ($left <= 0) {
@@ -134,16 +200,16 @@ class FeeService
                 $left = round($left - $pay, 2);
 
                 $payments->push(FeePayment::create([
-                    'receipt_no' => $receipt, 'fee_invoice_id' => $invoice->id, 'student_id' => $student->id, 'amount' => $pay,
+                    'receipt_no' => $receipt, 'fee_invoice_id' => $invoice->id, 'student_id' => $invoice->student_id, 'amount' => $pay,
                     'method' => $method, 'reference' => $reference, 'paid_on' => $paidOn->toDateString(), 'received_by' => $userId,
                 ]));
             }
 
             if ($payments->isEmpty()) {
-                throw new InvalidArgumentException('This student has nothing to pay.');
+                throw new InvalidArgumentException(ucfirst($who).' has nothing to pay.');
             }
             if ($left > 0) {
-                throw new InvalidArgumentException('The amount is more than this student owes ('.money($amount - $left).'). Nothing was saved.');
+                throw new InvalidArgumentException("The amount is more than {$who} owes (".money($amount - $left).'). Nothing was saved.');
             }
 
             return $payments;
@@ -154,5 +220,11 @@ class FeeService
     public static function balanceOf(Student $student): float
     {
         return round((float) FeeInvoice::query()->open()->where('student_id', $student->id)->sum(DB::raw('total - paid')), 2);
+    }
+
+    /** Money still owed by all the children of a family. */
+    public static function balanceOfFamily(Family $family): float
+    {
+        return round((float) FeeInvoice::query()->open()->whereIn('student_id', $family->students()->select('id'))->sum(DB::raw('total - paid')), 2);
     }
 }

@@ -53,7 +53,7 @@ class StudentsTest extends TestCase
         $this->get($this->portal('students/create?sibling_of='.$ali->id))->assertSee('Raza Ahmed');
         $this->post($this->portal('students'), ['name' => 'Sara Raza', 'section_id' => $a->id, 'father_phone' => '+92 300 1234567'])->assertSessionHasNoErrors();
 
-        $this->get($this->portal('students/'.$ali->id))->assertOk()->assertSee('Siblings')->assertSee('Sara Raza');
+        $this->get($this->portal('students/'.$ali->id))->assertOk()->assertSee('Family')->assertSee('Sara Raza');
         $this->get($this->portal('students?q=Sara'))->assertSee('Sara Raza')->assertDontSee('Ali Raza');
     }
 

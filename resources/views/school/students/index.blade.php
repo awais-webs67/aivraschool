@@ -2,6 +2,7 @@
 <x-layouts.school heading="Students" :subheading="$limit ? number_format($counts['active']).' of '.number_format($limit).' students on your plan.' : 'All students of your school.'">
     @if ($canManage)
         <x-slot:actions>
+            <a href="{{ route('school.families.index') }}" class="btn btn-secondary"><x-icon name="home-alt" size="4" /> Families</a>
             <a href="{{ route('school.students.promote') }}" class="btn btn-secondary"><x-icon name="arrow-right" size="4" /> Promote</a>
             <a href="{{ route('school.students.import') }}" class="btn btn-secondary"><x-icon name="upload" size="4" /> Import</a>
             <a href="{{ route('school.students.create') }}" class="btn btn-primary"><x-icon name="plus" size="4" /> Admit student</a>
@@ -17,7 +18,7 @@
 
     <form method="GET" class="card mt-6 grid gap-3 p-4 md:grid-cols-[1fr_auto_auto_auto_auto]">
         <label for="q" class="sr-only">Search</label>
-        <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Name, admission no., father or phone" class="input">
+        <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Name, admission no., father, phone or family no." class="input">
         @include('school.partials.section-select', ['name' => 'section_id', 'groups' => $groups, 'value' => $filters['section_id'] ?? null, 'placeholder' => 'All classes', 'class' => 'md:w-44'])
         <select name="gender" class="input md:w-32" aria-label="Gender">
             <option value="">Boys & girls</option>

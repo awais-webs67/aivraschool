@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\School\People;
 
 use App\Http\Controllers\Controller;
+use App\Models\Family;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
@@ -35,7 +36,7 @@ class StudentToolsController extends Controller
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
             fputcsv($out, Student::IMPORT_COLUMNS);
-            fputcsv($out, ['', 'Ali Raza', 'male', '2016-04-12', 'Class 3', 'A', '1', 'Raza Ahmed', '03001234567', '', 'Sana Raza', '', 'House 5, Street 2', 'Lahore', '', now()->toDateString()]);
+            fputcsv($out, ['', 'Ali Raza', 'male', '2016-04-12', 'Class 3', 'A', '1', 'Raza Ahmed', '03001234567', '', 'Sana Raza', '', 'House 5, Street 2', 'Lahore', '', now()->toDateString(), '']);
             fclose($out);
         }, 'students-import-template.csv', ['Content-Type' => 'text/csv']);
     }
@@ -77,6 +78,9 @@ class StudentToolsController extends Controller
             if (filled($row['admission_no'] ?? null)) {
                 $taken[Str::lower($row['admission_no'])] = true;
             }
+            if (filled($row['family_no'] ?? null) && ! preg_match('/^[A-Za-z0-9\-\/]{1,20}$/', trim($row['family_no']))) {
+                $errors[] = "Row {$line}: family no. \"{$row['family_no']}\" may only have letters, numbers and dashes (up to 20).";
+            }
             foreach (['date_of_birth', 'admission_date'] as $field) {
                 if (filled($row[$field] ?? null) && $this->date($row[$field]) === null) {
                     $errors[] = "Row {$line}: {$field} \"{$row[$field]}\" is not a date (use 2016-04-12).";
@@ -97,6 +101,11 @@ class StudentToolsController extends Controller
                 $class = $classes[Str::lower(trim($row['class']))];
                 $section = $class->sections()->firstOrCreate(['name' => strtoupper(trim($row['section'] ?? '')) ?: 'A']);
                 $gender = Str::lower(trim($row['gender'] ?? ''));
+                $parents = Arr::map(Arr::only($row, ['father_name', 'father_phone', 'father_national_id', 'mother_name', 'mother_phone', 'address', 'city']), fn ($v) => trim((string) $v) ?: null);
+
+                // A family no. from the old software keeps brothers and sisters together; without one they are matched by phone.
+                $code = strtoupper(trim($row['family_no'] ?? ''));
+                $family = $code === '' ? null : (Family::query()->where('code', $code)->first() ?? Family::create(['code' => $code] + $parents));
 
                 Student::create([
                     'admission_no' => trim($row['admission_no'] ?? '') ?: null,
@@ -110,7 +119,9 @@ class StudentToolsController extends Controller
                     'roll_no' => trim($row['roll_no'] ?? '') ?: null,
                     'admission_date' => $this->date($row['admission_date'] ?? null) ?? now()->toDateString(),
                     'status' => 'active',
-                ] + Arr::map(Arr::only($row, ['father_name', 'father_phone', 'father_national_id', 'mother_name', 'mother_phone', 'address', 'city', 'national_id']), fn ($v) => trim((string) $v) ?: null));
+                    'family_id' => $family?->id,
+                    'national_id' => trim($row['national_id'] ?? '') ?: null,
+                ] + $parents);
             }
         });
 

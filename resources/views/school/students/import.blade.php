@@ -61,7 +61,7 @@
                         <li class="text-muted">No classes yet. <a href="{{ route('school.setup.classes') }}" class="font-semibold text-brand-text underline">Add classes</a></li>
                     @endforelse
                 </ul>
-                <p class="mt-4 text-xs text-muted">Columns: {{ implode(', ', $columns) }}. Dates like 2016-04-12 or 12/04/2016.</p>
+                <p class="mt-4 text-xs text-muted">Columns: {{ implode(', ', $columns) }}. Dates like 2016-04-12 or 12/04/2016. Brothers and sisters go into one family by the same father's phone, or by the same <strong>family_no</strong> if your old software had family numbers.</p>
             </div>
         </section>
     </div>

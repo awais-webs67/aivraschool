@@ -40,6 +40,14 @@
                     <x-form.input name="late_fee" type="number" min="0" step="0.01" label="Late fee ({{ current_school()->currencyCode() }})" :value="$lateFee ?: null" hint="Added once when an overdue voucher is paid. Empty = no late fee." />
                 </div>
             </section>
+            <section class="card">
+                <div class="card-header"><div><h2 class="card-title">Sibling discount</h2><p class="mt-0.5 text-sm text-muted">Taken off monthly vouchers automatically. The eldest child (highest class) pays the full fee.</p></div></div>
+                <div class="card-body grid gap-5 sm:grid-cols-2">
+                    <x-form.input name="sibling_2" type="number" min="0" max="100" step="0.01" label="2nd child (% off)" :value="$siblingRates[2] ?: null" hint="Empty = no sibling discount." />
+                    <x-form.input name="sibling_3" type="number" min="0" max="100" step="0.01" label="3rd child and more (% off)" :value="$siblingRates[3] ?: null" />
+                    <p class="text-xs text-muted sm:col-span-2">A child with their own discount (e.g. scholarship 50%) gets whichever is more, never both.</p>
+                </div>
+            </section>
             <div class="flex justify-end"><button class="btn btn-primary">Save fee structure</button></div>
         </form>
     @endif

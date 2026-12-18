@@ -34,17 +34,25 @@
                 </dl>
             </section>
 
-            @if ($siblings->isNotEmpty())
+            @if ($family)
                 <section class="card">
-                    <div class="card-header"><h2 class="card-title">Siblings</h2></div>
-                    <ul class="divide-y divide-line">
-                        @foreach ($siblings as $sib)
-                            <li><a href="{{ route('school.students.show', $sib) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-canvas">
-                                @include('school.students._avatar', ['s' => $sib, 'size' => 'size-8'])
-                                <span class="min-w-0"><span class="block truncate text-sm font-semibold text-ink">{{ $sib->name }}</span><span class="block text-xs text-muted">{{ $sib->classLabel() }}</span></span>
-                            </a></li>
-                        @endforeach
-                    </ul>
+                    <div class="card-header">
+                        <div class="min-w-0"><h2 class="card-title">Family</h2><p class="mt-0.5 truncate text-sm text-muted">{{ $family->code }} · {{ $siblings->where('status', 'active')->count() + 1 }} {{ str('child')->plural($siblings->where('status', 'active')->count() + 1) }} studying</p></div>
+                        <a href="{{ route('school.families.show', $family) }}" class="btn btn-ghost btn-sm">Open</a>
+                    </div>
+                    @if ($siblings->isNotEmpty())
+                        <ul class="divide-y divide-line">
+                            @foreach ($siblings as $sib)
+                                <li><a href="{{ route('school.students.show', $sib) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-canvas">
+                                    @include('school.students._avatar', ['s' => $sib, 'size' => 'size-8'])
+                                    <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold text-ink">{{ $sib->name }}</span><span class="block text-xs text-muted">{{ $sib->classLabel() }}</span></span>
+                                    @if ($sib->status !== 'active')<span class="badge badge-neutral">{{ \App\Models\Student::STATUSES[$sib->status] }}</span>@endif
+                                </a></li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="px-5 pb-4 text-sm text-muted">No brothers or sisters at the school yet.</p>
+                    @endif
                 </section>
             @endif
         </div>
@@ -126,7 +134,7 @@
                         <x-form.input name="phone" id="parent-phone" type="tel" label="Phone (used to sign in)" :value="$student->parentPhone()" required maxlength="30" />
                         <x-form.input name="email" id="parent-email" type="email" label="Email (optional)" :value="$student->email" />
                         <x-form.input name="password" id="parent-password" type="password" label="Password" autocomplete="new-password" :hint="$parents->isEmpty() ? 'At least 6 characters. Share it with the parent.' : 'Leave blank to keep the current password.'" />
-                        <div class="sm:col-span-2"><button class="btn btn-secondary">{{ $parents->isEmpty() ? 'Create parent login' : 'Update / add parent' }}</button> <span class="text-xs text-muted">Brothers and sisters are linked too.</span></div>
+                        <div class="sm:col-span-2"><button class="btn btn-secondary">{{ $parents->isEmpty() ? 'Create parent login' : 'Update / add parent' }}</button> <span class="text-xs text-muted">Brothers and sisters in the family are linked too.</span></div>
                     </form>
                 </section>
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\School\Daily\AttendanceController;
 use App\Models\AcademicSession;
 use App\Models\Enquiry;
+use App\Models\Family;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
@@ -58,9 +59,10 @@ class StudentController extends Controller
 
         $student = new Student(['admission_date' => now(), 'status' => 'active', 'admission_no' => Student::nextAdmissionNo()]);
 
-        // Coming from an enquiry or "add sibling": fill what we already know.
-        if ($from = Student::find($request->integer('sibling_of'))) {
-            $student->fill($from->only(['father_name', 'father_phone', 'father_national_id', 'father_occupation', 'mother_name', 'mother_phone', 'guardian_name', 'guardian_relation', 'guardian_phone', 'address', 'city', 'email']));
+        // Coming from a family, "add sibling" or an enquiry: fill what we already know.
+        $family = Family::find($request->integer('family')) ?? Student::find($request->integer('sibling_of'))?->family;
+        if ($family) {
+            $student->fill($family->only(Family::PARENT_FIELDS));
         }
 
         if ($enquiry = Enquiry::find($request->integer('enquiry'))) {
@@ -71,7 +73,7 @@ class StudentController extends Controller
             ]);
         }
 
-        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => $enquiry]);
+        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => $enquiry, 'family' => $family]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -81,8 +83,9 @@ class StudentController extends Controller
         }
 
         $data = $this->validated($request);
-        $student = DB::transaction(function () use ($request, $data) {
-            $student = Student::create($data + ['photo_path' => Uploads::store($request->file('photo'), 'students')]);
+        $family = Family::find($request->integer('family_id'));
+        $student = DB::transaction(function () use ($request, $data, $family) {
+            $student = Student::create($data + ['family_id' => $family?->id, 'photo_path' => Uploads::store($request->file('photo'), 'students')]);
 
             // Admitted from an enquiry: close it.
             if ($enquiry = Enquiry::find($request->integer('enquiry_id'))) {
@@ -106,6 +109,7 @@ class StudentController extends Controller
         return view('school.students.show', [
             'student' => $student->load('schoolClass', 'section.classTeacher'),
             'siblings' => $student->siblings(),
+            'family' => $student->family,
             'parents' => User::query()->where('role', 'parent')->whereHas('children', fn ($q) => $q->whereKey($student->id))->get(),
             'attendance' => AttendanceController::summarise($attendance) + [
                 'since' => $since,
@@ -116,13 +120,21 @@ class StudentController extends Controller
 
     public function edit(Student $student): View
     {
-        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => null]);
+        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => null, 'family' => $student->family]);
     }
 
     public function update(Request $request, Student $student): RedirectResponse
     {
         $data = $this->validated($request, $student);
-        $student->update($data + ['photo_path' => Uploads::replace($request->file('photo'), $student->photo_path, 'students')]);
+        DB::transaction(function () use ($request, $student, $data) {
+            $student->update($data + ['photo_path' => Uploads::replace($request->file('photo'), $student->photo_path, 'students')]);
+
+            // Parent details belong to the whole family: brothers and sisters get the change too.
+            if ($student->family && $student->wasChanged(Family::PARENT_FIELDS)) {
+                $student->family->update($student->only(Family::PARENT_FIELDS));
+                $student->family->syncChildren();
+            }
+        });
         Activity::log('student.updated', "Updated {$student->name} ({$student->admission_no})", $student);
 
         return redirect()->route('school.students.show', $student)->with('success', 'Saved.');
@@ -148,7 +160,7 @@ class StudentController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $rows = $this->filtered($this->filters($request))->with('schoolClass', 'section')->orderBy('class_id')->orderBy('name');
+        $rows = $this->filtered($this->filters($request))->with('schoolClass', 'section', 'family')->orderBy('class_id')->orderBy('name');
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
@@ -156,7 +168,7 @@ class StudentController extends Controller
             $rows->each(fn (Student $s) => fputcsv($out, [
                 $s->admission_no, $s->name, $s->gender, $s->date_of_birth?->toDateString(), $s->schoolClass?->name, $s->section?->name, $s->roll_no,
                 $s->father_name, $s->father_phone, $s->father_national_id, $s->mother_name, $s->mother_phone, $s->address, $s->city,
-                $s->national_id, $s->admission_date?->toDateString(), $s->status,
+                $s->national_id, $s->admission_date?->toDateString(), $s->family?->code, $s->status,
             ]));
             fclose($out);
         }, 'students-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
@@ -200,7 +212,8 @@ class StudentController extends Controller
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$term}%")->orWhere('admission_no', 'like', "%{$term}%")
                 ->orWhere('father_name', 'like', "%{$term}%")->orWhere('father_phone', 'like', "%{$term}%")
-                ->orWhere('roll_no', $term)));
+                ->orWhere('roll_no', $term)
+                ->orWhereHas('family', fn ($f) => $f->where('code', $term))));
     }
 
     protected function validated(Request $request, ?Student $student = null): array

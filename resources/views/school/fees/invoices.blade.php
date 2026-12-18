@@ -1,6 +1,7 @@
 <x-layouts.school heading="Fees" subheading="Every voucher. Filter, then print the ones you need.">
     <x-slot:actions>
         <a href="{{ route('school.fees.print', request()->query()) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print these</a>
+        <a href="{{ route('school.fees.family.print', array_filter(['month' => $filters['month'] ?? null, 'section_id' => $filters['section_id'] ?? null])) }}" target="_blank" class="btn btn-secondary" title="One slip per family with every child's dues"><x-icon name="home-alt" size="4" /> Family vouchers</a>
     </x-slot:actions>
     @include('school.fees._nav')
 
