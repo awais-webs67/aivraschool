@@ -92,8 +92,8 @@ class DemoSeeder extends Seeder
         }
 
         Announcement::create([
-            'title' => 'Welcome to Skooline',
-            'body' => 'School setup is ready: add your classes, sections and subjects from the School setup menu.',
+            'title' => 'Welcome to AivraSol',
+            'body' => 'School setup is ready: add your classes, sections and subjects under Settings.',
             'tone' => 'success',
             'audience' => 'all',
         ]);
