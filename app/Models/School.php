@@ -157,7 +157,7 @@ class School extends Model
     {
         $emails = array_values(array_unique(array_filter([$this->principal_email, $this->email])));
 
-        return $emails ?: array_filter([User::withoutGlobalScopes()->where('school_id', $this->id)->where('role', 'admin')->value('email')]);
+        return $emails ?: array_filter([User::withoutGlobalScopes()->where('school_id', $this->id)->where('role', 'principal')->value('email')]);
     }
 
     /** Per-school option from the settings column (e.g. "fees.due_day"). */

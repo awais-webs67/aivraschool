@@ -126,7 +126,7 @@ class SchoolController extends Controller
     {
         $school->load(['plan', 'subscriptions.creator']);
 
-        $admins = $school->users()->where('role', 'admin')->orderBy('id')->get();
+        $admins = $school->users()->where('role', 'principal')->orderBy('id')->get();
 
         $usage = $school->run(fn () => [
             'Users' => User::query()->count(),

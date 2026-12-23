@@ -57,13 +57,16 @@ class StudentsTest extends TestCase
         $this->get($this->portal('students?q=Sara'))->assertSee('Sara Raza')->assertDontSee('Ali Raza');
     }
 
-    public function test_teacher_can_view_but_not_change_students(): void
+    public function test_teacher_sees_only_own_class_students_and_cannot_change_them(): void
     {
-        [$school, $a] = $this->school();
+        [$school, $a, $b] = $this->school();
         $student = $this->student($school, $a);
-        $this->actingAsRole($school, 'teacher');
+        $other = $this->student($school, $b, ['name' => 'Bina Other', 'father_phone' => '0333 0000000']);
+        $this->actingAsTeacherOf($school, $a);
 
-        $this->get($this->portal('students'))->assertOk()->assertSee('Ali Raza')->assertDontSee('Admit student');
+        $this->get($this->portal('students'))->assertOk()->assertSee('Ali Raza')->assertDontSee('Bina Other')->assertDontSee('Admit student');
+        $this->get($this->portal('students/'.$other->id))->assertNotFound();
+        $this->get($this->portal('families'))->assertForbidden();
         $this->get($this->portal('students/create'))->assertForbidden();
         $this->delete($this->portal('students/'.$student->id))->assertForbidden();
     }

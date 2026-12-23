@@ -43,7 +43,7 @@ class SchoolProvisioningTest extends TestCase
         $this->assertTrue($school->trial_ends_at->isSameDay(now()->addDays(14)));
         $admin = $school->users()->first();
         $this->assertSame('sara@greenfield.test', $admin->email);
-        $this->assertSame('admin', $admin->role);
+        $this->assertSame('principal', $admin->role);
     }
 
     public function test_school_can_start_with_a_paid_subscription(): void

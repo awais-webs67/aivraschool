@@ -1,4 +1,4 @@
-<x-layouts.school heading="AI assistant" :subheading="$canAct ? 'Ask about your school, or ask it to add classes, sections, subjects and sessions for you.' : 'Ask questions about your school and get clear summaries. (Analysis only for principals.)'">
+<x-layouts.school heading="AI assistant" :subheading="$canAct ? 'Ask about your school, or ask it to add classes, sections, subjects and sessions for you.' : 'Ask questions about your school and get clear summaries.'">
     <div class="grid gap-6 xl:grid-cols-[1fr_18rem]">
         <section class="card flex min-h-[32rem] flex-col" data-ai-chat data-ask-url="{{ route('school.ai.ask') }}">
             <div class="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" data-ai-messages aria-live="polite">

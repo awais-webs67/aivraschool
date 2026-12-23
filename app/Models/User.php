@@ -15,34 +15,47 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 /**
  * A person using one school's portal (admin, principal, staff, teacher...).
  */
-#[Fillable(['school_id', 'name', 'email', 'phone', 'password', 'role', 'is_active'])]
+#[Fillable(['school_id', 'name', 'email', 'phone', 'password', 'role', 'permissions', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use BelongsToSchool, HasFactory;
 
+    /** The people who use a school portal (see docs/REBUILD_PLAN.md). */
     public const ROLES = [
-        'admin' => 'School Admin',
         'principal' => 'Principal',
-        'vice_principal' => 'Vice Principal / Coordinator',
+        'admin' => 'School Admin',
         'teacher' => 'Teacher',
-        'accountant' => 'Accountant',
-        'receptionist' => 'Receptionist',
-        'staff' => 'Staff',
         'parent' => 'Parent',
     ];
 
-    /** What each role can do, shown when giving someone a login. */
     public const ROLE_HINTS = [
-        'admin' => 'Everything, including setup, staff logins and billing.',
-        'principal' => 'Everything, plus approvals and school-wide reports.',
-        'vice_principal' => 'Academics: attendance, timetable, exams and homework.',
-        'teacher' => 'Their own classes: attendance, homework and marks.',
-        'accountant' => 'Fees, expenses and payroll.',
-        'receptionist' => 'Admissions enquiries, visitors and student lookup.',
-        'staff' => 'Dashboard and notices only.',
+        'principal' => 'Owns the school account: everything, school settings and who can do what.',
+        'admin' => 'Only the modules the principal gives them.',
+        'teacher' => 'Their own classes: attendance, diary, marks and parents.',
         'parent' => 'Their own children: attendance, fees, results and homework.',
+    ];
+
+    /**
+     * Modules the principal can give a school admin: key => [label, what it covers, plan module (null = every plan)].
+     */
+    public const PERMISSIONS = [
+        'admissions' => ['Admissions', 'Enquiries, the online admission form and admitting students', 'admissions'],
+        'students' => ['Students & families', 'Student records, families, import, promotion and parent logins', 'students'],
+        'attendance' => ['Attendance', 'Attendance of every class', 'attendance'],
+        'homework' => ['Diary & homework', 'Diary and homework of every class', 'homework'],
+        'announcements' => ['Announcements', 'Notices to staff, parents or a class', 'communication'],
+        'timetable' => ['Timetable', 'Periods, class timetables and substitutions', 'timetable'],
+        'exams' => ['Exams & results', 'Exams, marks, report cards and result analysis', 'exams'],
+        'fees' => ['Fees collection', 'Fee structure, vouchers, collection, receipts and defaulters', 'fees'],
+        'expenses' => ['Expenses', 'School expenses and their receipts', 'fees'],
+        'reports' => ['Reports', 'School reports', 'reports'],
+        'staff' => ['Staff', 'Staff records, teacher logins, staff attendance and leave', null],
+        'discipline' => ['Discipline', 'Discipline and merit records', null],
+        'observations' => ['Class observations', 'Classroom visit notes', null],
+        'certificates' => ['Certificates & ID cards', 'Leaving and character certificates, ID cards', 'certificates'],
+        'front_office' => ['Front office', 'Visitors and complaints', null],
     ];
 
     protected function casts(): array
@@ -51,6 +64,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'permissions' => 'array',
         ];
     }
 
@@ -78,6 +92,28 @@ class User extends Authenticatable
         return $this->role === 'parent';
     }
 
+    public function isPrincipal(): bool
+    {
+        return $this->role === 'principal';
+    }
+
+    public function isTeacher(): bool
+    {
+        return $this->role === 'teacher';
+    }
+
+    /** A module the principal gave this school admin (the principal has them all). */
+    public function hasPermission(string $permission): bool
+    {
+        return $this->isPrincipal() || ($this->role === 'admin' && in_array($permission, $this->permissions ?? [], true));
+    }
+
+    /** Labels of the modules a school admin has, for lists. */
+    public function permissionLabels(): array
+    {
+        return collect($this->permissions ?? [])->map(fn ($p) => self::PERMISSIONS[$p][0] ?? null)->filter()->values()->all();
+    }
+
     /** Role and plan check, see App\Support\SchoolAccess. */
     public function allows(string $ability): bool
     {
@@ -85,15 +121,15 @@ class User extends Authenticatable
     }
 
     /**
-     * Sections this user may take attendance / marks for: null means every section
-     * (principal, admin, vice principal); a teacher gets the sections they are class teacher of
-     * or teach in the timetable.
+     * Sections whose students this user works with: null means every section (the principal and
+     * school admins, whose modules already limit what they can do); a teacher gets the sections they
+     * are class teacher of or teach in the timetable.
      *
      * @return list<int>|null
      */
     public function teachingSectionIds(): ?array
     {
-        if ($this->allows('attendance.all')) {
+        if (! $this->isTeacher()) {
             return null;
         }
 

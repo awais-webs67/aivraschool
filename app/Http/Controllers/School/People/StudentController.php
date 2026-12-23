@@ -102,6 +102,8 @@ class StudentController extends Controller
 
     public function show(Student $student): View
     {
+        $this->ensureCanSee($student);
+
         $session = AcademicSession::current();
         $since = $session?->starts_on ?? today()->subMonths(3);
         $attendance = StudentAttendance::query()->where('student_id', $student->id)->whereDate('date', '>=', $since)->get();
@@ -153,6 +155,8 @@ class StudentController extends Controller
 
     public function photo(Student $student): Response
     {
+        $this->ensureCanSee($student);
+
         abort_unless($student->photo_path && Storage::exists($student->photo_path), 404);
 
         return Storage::response($student->photo_path, null, ['Cache-Control' => 'private, max-age=86400']);
@@ -172,6 +176,13 @@ class StudentController extends Controller
             ]));
             fclose($out);
         }, 'students-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** A teacher may only open students of their own classes. */
+    protected function ensureCanSee(Student $student): void
+    {
+        $sections = auth('school')->user()->teachingSectionIds();
+        abort_if($sections !== null && ! in_array($student->section_id, $sections, true), 404);
     }
 
     /** Most students the plan allows (null = no limit). */
@@ -203,8 +214,10 @@ class StudentController extends Controller
     protected function filtered(array $filters): Builder
     {
         $status = $filters['status'] ?? 'active';
+        $sections = auth('school')->user()->teachingSectionIds();
 
         return Student::query()
+            ->when($sections !== null, fn ($q) => $q->whereIn('section_id', $sections))
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when($filters['section_id'] ?? null, fn ($q, $id) => $q->where('section_id', $id))
             ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))

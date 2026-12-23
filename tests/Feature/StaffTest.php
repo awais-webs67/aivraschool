@@ -66,18 +66,21 @@ class StaffTest extends TestCase
         $this->assertNotNull($member->fresh()->left_on);
     }
 
-    public function test_principal_cannot_create_school_admins_or_lock_themselves_out(): void
+    public function test_staff_logins_are_teacher_logins_and_nobody_locks_themselves_out(): void
     {
         $school = $this->createSchool();
-        $school->run(fn () => User::create(['name' => 'P', 'email' => 'p@greenfield.test', 'password' => 'secret-pass-1', 'role' => 'principal']));
-        $this->signIn(email: 'p@greenfield.test');
+        $this->signIn();
 
-        $this->post($this->url('staff'), ['name' => 'X', 'status' => 'active', 'email' => 'x@g.test', 'login' => 1, 'role' => 'admin', 'password' => 'abc-pass-12'])
-            ->assertSessionHasErrors('role');
+        // Asking for another role from the staff form still makes a teacher: admins are made under Admins & access.
+        $this->post($this->url('staff'), ['name' => 'X', 'status' => 'active', 'email' => 'x@g.test', 'login' => 1, 'role' => 'admin', 'password' => 'abc-pass-12'])->assertSessionHasNoErrors();
+        $this->assertSame('teacher', User::withoutGlobalScopes()->where('email', 'x@g.test')->value('role'));
 
-        $self = $school->run(fn () => Staff::create(['name' => 'P', 'email' => 'p@greenfield.test', 'user_id' => User::where('email', 'p@greenfield.test')->value('id')]));
-        $this->put($this->url('staff/'.$self->id), ['name' => 'P', 'employee_no' => $self->employee_no, 'status' => 'active', 'email' => 'p@greenfield.test', 'login' => 0])
-            ->assertSessionHasErrors('role');
+        $principal = User::withoutGlobalScopes()->where('school_id', $school->id)->where('role', 'principal')->firstOrFail();
+        $self = $school->run(fn () => Staff::create(['name' => 'P', 'email' => $principal->email, 'user_id' => $principal->id]));
+        $this->put($this->url('staff/'.$self->id), ['name' => 'P', 'employee_no' => $self->employee_no, 'status' => 'active', 'email' => $principal->email, 'login' => 0])
+            ->assertSessionHasErrors('login');
+        $this->put($this->url('staff/'.$self->id), ['name' => 'P', 'employee_no' => $self->employee_no, 'status' => 'active', 'email' => $principal->email, 'login' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('principal', $principal->fresh()->role, 'Editing their staff record keeps the principal a principal.');
     }
 
     public function test_class_teachers_are_saved(): void

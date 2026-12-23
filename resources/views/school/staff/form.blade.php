@@ -59,13 +59,16 @@
                     <input type="checkbox" name="login" value="1" class="checkbox mt-0.5" @checked(old('login', $hasLogin))>
                     <span><span class="block text-sm font-semibold text-ink">Can sign in to the portal</span><span class="block text-sm text-muted">Untick to stop their access. Their record stays.</span></span>
                 </label>
+                @error('login')<p class="error">{{ $message }}</p>@enderror
                 <div data-show-when="login=1" class="grid gap-5 sm:grid-cols-2">
-                    <div class="sm:col-span-2">
-                        <x-form.select name="role" label="Role" required :options="$roles" :value="$member->user?->role ?? 'teacher'" />
-                        <ul class="mt-2 space-y-1 text-xs text-muted">
-                            @foreach ($roles as $key => $label)<li><span class="font-semibold text-body">{{ $label }}:</span> {{ \App\Models\User::ROLE_HINTS[$key] }}</li>@endforeach
-                        </ul>
-                    </div>
+                    <p class="text-sm text-body sm:col-span-2">
+                        @php $canAccess = auth('school')->user()->allows('access.manage'); @endphp
+                        @if ($member->user && $member->user->role !== 'teacher')
+                            Signs in as <strong>{{ $member->user->roleLabel() }}</strong>.@if ($member->user->role === 'admin' && $canAccess) Change their modules under <a href="{{ route('school.access.edit', $member->user) }}" class="font-semibold text-brand-text underline">Admins & access</a>.@endif
+                        @else
+                            Signs in as a <strong>teacher</strong>: their own classes' attendance, diary, marks and parents.@if ($canAccess) To make someone a school admin, use <a href="{{ route('school.access.index') }}" class="font-semibold text-brand-text underline">Admins & access</a>.@endif
+                        @endif
+                    </p>
                     <x-form.input name="password" type="password" :label="$member->user ? 'New password' : 'Password'" :required="! $member->user" autocomplete="new-password"
                         :hint="$member->user ? 'Leave blank to keep the current password.' : 'At least 8 characters with letters and numbers. Share it with them privately.'" />
                 </div>

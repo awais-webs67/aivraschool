@@ -5,66 +5,84 @@ namespace App\Support;
 use App\Models\User;
 
 /**
- * Who can do what inside a school portal.
+ * Who can do what inside a school portal (the AivraSol architecture):
  *
- * Each ability lists the roles allowed and the plan module it needs (null = always available).
+ * - the principal (owner) can do everything their school's plan includes;
+ * - a school admin can use only the modules the principal gave them (User::PERMISSIONS);
+ * - a teacher works with their own classes;
+ * - a parent sees their own children.
+ *
+ * Each ability names the admin module that opens it, whether teachers have it, and the plan module it needs.
  * Routes use the middleware "school.can:<ability>", views use $user->allows('<ability>').
  */
 class SchoolAccess
 {
-    private const LEADERS = ['admin', 'principal'];
-
-    private const ACADEMIC = ['admin', 'principal', 'vice_principal'];
-
-    /** Everyone who works at the school (not parents). */
-    private const STAFF = ['admin', 'principal', 'vice_principal', 'teacher', 'accountant', 'receptionist', 'staff'];
-
+    /** ability => [admin modules that open it (null = principal only, [] = every admin), teachers too?, plan module] */
     public const ABILITIES = [
-        'staff.self' => ['roles' => self::STAFF, 'module' => null],
-        'notices.read' => ['roles' => self::STAFF, 'module' => null],
-        'parent' => ['roles' => ['parent'], 'module' => null],
-        'setup' => ['roles' => self::LEADERS, 'module' => null],
-        'staff.manage' => ['roles' => self::LEADERS, 'module' => null],
-        'approvals' => ['roles' => self::LEADERS, 'module' => null],
-        'reports' => ['roles' => [...self::ACADEMIC, 'accountant'], 'module' => 'reports'],
+        // Everyone who works at the school
+        'staff.self' => [[], true, null],
+        'notices.read' => [[], true, null],
+        'leave.request' => [[], true, null],
 
-        'students.view' => ['roles' => [...self::ACADEMIC, 'teacher', 'accountant', 'receptionist'], 'module' => 'students'],
-        'students.manage' => ['roles' => [...self::LEADERS, 'receptionist'], 'module' => 'students'],
-        'admissions' => ['roles' => [...self::LEADERS, 'receptionist'], 'module' => 'admissions'],
+        // Parents
+        'parent' => ['parent', false, null],
 
-        'attendance.take' => ['roles' => [...self::ACADEMIC, 'teacher'], 'module' => 'attendance'],
-        'attendance.all' => ['roles' => self::ACADEMIC, 'module' => 'attendance'],
-        'staff.attendance' => ['roles' => self::LEADERS, 'module' => 'attendance'],
-        'leave.request' => ['roles' => ['vice_principal', 'teacher', 'accountant', 'receptionist', 'staff'], 'module' => null],
+        // The principal only
+        'setup' => [null, false, null],
+        'access.manage' => [null, false, null],
 
-        'fees.manage' => ['roles' => [...self::LEADERS, 'accountant'], 'module' => 'fees'],
-        'timetable.manage' => ['roles' => self::ACADEMIC, 'module' => 'timetable'],
-        'timetable.view' => ['roles' => [...self::ACADEMIC, 'teacher'], 'module' => 'timetable'],
-        'homework' => ['roles' => [...self::ACADEMIC, 'teacher'], 'module' => 'homework'],
-        'notices' => ['roles' => self::ACADEMIC, 'module' => 'communication'],
-        'exams.manage' => ['roles' => self::ACADEMIC, 'module' => 'exams'],
-        'marks.enter' => ['roles' => [...self::ACADEMIC, 'teacher'], 'module' => 'exams'],
-        'discipline' => ['roles' => [...self::ACADEMIC, 'teacher'], 'module' => null],
-        'observations' => ['roles' => self::ACADEMIC, 'module' => null],
-        'certificates' => ['roles' => [...self::LEADERS, 'receptionist'], 'module' => 'certificates'],
-        'front_office' => ['roles' => [...self::LEADERS, 'receptionist'], 'module' => null],
+        'staff.manage' => [['staff'], false, null],
+        'staff.attendance' => [['staff'], false, 'attendance'],
+        'approvals' => [['staff'], false, null],
+        'reports' => [['reports'], false, 'reports'],
+
+        'students.view' => [['students', 'admissions'], true, 'students'],
+        'students.manage' => [['students', 'admissions'], false, 'students'],
+        'families' => [['students', 'fees'], false, 'students'],
+        'admissions' => [['admissions'], false, 'admissions'],
+
+        'attendance.take' => [['attendance'], true, 'attendance'],
+        'attendance.all' => [['attendance'], false, 'attendance'],
+        'homework' => [['homework'], true, 'homework'],
+        'notices' => [['announcements'], false, 'communication'],
+        'timetable.view' => [['timetable'], true, 'timetable'],
+        'timetable.manage' => [['timetable'], false, 'timetable'],
+        'exams.manage' => [['exams'], false, 'exams'],
+        'marks.enter' => [['exams'], true, 'exams'],
+
+        'fees.manage' => [['fees'], false, 'fees'],
+        'expenses' => [['expenses'], false, 'fees'],
+
+        'discipline' => [['discipline'], true, null],
+        'observations' => [['observations'], false, null],
+        'certificates' => [['certificates'], false, 'certificates'],
+        'front_office' => [['front_office'], false, null],
     ];
 
     public static function allows(?User $user, string $ability): bool
     {
         $rule = self::ABILITIES[$ability] ?? null;
-
-        if (! $user || ! $rule || ! in_array($user->role, $rule['roles'], true)) {
+        if (! $user || ! $rule) {
             return false;
         }
 
-        return $rule['module'] === null || (bool) current_school()?->hasModule($rule['module']);
+        [$modules, $teachers, $planModule] = $rule;
+
+        $role = match (true) {
+            $user->isParent() => $modules === 'parent',
+            $user->isPrincipal() => $modules !== 'parent',
+            $user->isTeacher() => $teachers,
+            $user->role === 'admin' => is_array($modules) && ($modules === [] || array_intersect($modules, $user->permissions ?? []) !== []),
+            default => false,
+        };
+
+        return $role && ($planModule === null || (bool) current_school()?->hasModule($planModule));
     }
 
     /** Ability needs a module the school's plan doesn't include (shown as "upgrade" instead of hidden). */
     public static function lockedByPlan(string $ability): bool
     {
-        $module = self::ABILITIES[$ability]['module'] ?? null;
+        $module = self::ABILITIES[$ability][2] ?? null;
 
         return $module !== null && ! current_school()?->hasModule($module);
     }

@@ -38,7 +38,7 @@
                 <section class="card">
                     <div class="card-header">
                         <div class="min-w-0"><h2 class="card-title">Family</h2><p class="mt-0.5 truncate text-sm text-muted">{{ $family->code }} · {{ $siblings->where('status', 'active')->count() + 1 }} {{ str('child')->plural($siblings->where('status', 'active')->count() + 1) }} studying</p></div>
-                        <a href="{{ route('school.families.show', $family) }}" class="btn btn-ghost btn-sm">Open</a>
+                        @if (auth('school')->user()->allows('families'))<a href="{{ route('school.families.show', $family) }}" class="btn btn-ghost btn-sm">Open</a>@endif
                     </div>
                     @if ($siblings->isNotEmpty())
                         <ul class="divide-y divide-line">

@@ -11,7 +11,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Creates a new school: its record, the first school admin account, the current
+ * Creates a new school: its record, its principal (owner) account, the current
  * academic session, and the trial or first subscription — all in one transaction, in the shared database.
  */
 class SchoolProvisioner
@@ -44,7 +44,7 @@ class SchoolProvisioner
                     'name' => $admin['name'],
                     'email' => strtolower($admin['email']),
                     'password' => $admin['password'],
-                    'role' => 'admin',
+                    'role' => 'principal',
                 ]);
 
                 // Start the school with this year's session so it can be used right away.

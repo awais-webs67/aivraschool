@@ -34,8 +34,12 @@ class OfficeTest extends TestCase
 
     public function test_teacher_records_behaviour_and_it_shows_on_the_profile(): void
     {
-        [$school, , $hamza] = $this->setUpSchool();
+        [$school, $section, $hamza] = $this->setUpSchool();
         $this->actingAsRole($school, 'teacher');
+
+        // A teacher can only write about students of their own classes.
+        $this->post($this->portal('discipline'), ['admission_no' => 'A-100', 'kind' => 'concern', 'category' => 'Late', 'date' => today()->toDateString(), 'description' => 'x'])->assertSessionHasErrors('admission_no');
+        $this->actingAsTeacherOf($school, $section);
 
         $this->post($this->portal('discipline'), ['admission_no' => 'NOPE', 'kind' => 'concern', 'category' => 'Late', 'date' => today()->toDateString(), 'description' => 'x'])->assertSessionHasErrors('admission_no');
         $this->post($this->portal('discipline'), ['admission_no' => 'A-100', 'kind' => 'concern', 'category' => 'Late coming', 'severity' => 'medium', 'date' => today()->toDateString(), 'description' => 'Came at 9am'])->assertSessionHas('success');

@@ -5,7 +5,9 @@ namespace Tests;
 use App\Models\Plan;
 use App\Models\PlatformUser;
 use App\Models\School;
+use App\Models\Section;
 use App\Models\Setting;
+use App\Models\Staff;
 use App\Models\User;
 use App\Services\SchoolProvisioner;
 use App\Support\DatabaseStatus;
@@ -62,16 +64,57 @@ abstract class TestCase extends BaseTestCase
         return $this->createSchool($slug, Plan::factory()->create(['modules' => array_keys(config('skooline.modules')), 'max_students' => null]), adminEmail: "admin@{$slug}.test");
     }
 
-    /** Signs in a portal user of the school with the given role (the school admin by default). */
+    /**
+     * Office jobs that used to be roles, as a school admin with modules (the same move as the
+     * 2026_12_01 migration). Lets tests say "accountant" and get the admin a principal would make.
+     */
+    protected const OFFICE_ROLES = [
+        'vice_principal' => ['attendance', 'timetable', 'homework', 'exams', 'announcements', 'discipline', 'observations', 'reports'],
+        'accountant' => ['fees', 'expenses', 'reports'],
+        'receptionist' => ['admissions', 'students', 'front_office', 'certificates'],
+        'staff' => [],
+    ];
+
+    /**
+     * Signs in a portal user of the school: the principal made with the school by default ("admin" is
+     * kept as a name for it), a teacher, a parent, or a school admin for an office job / list of modules.
+     */
     protected function actingAsRole(School $school, string $role = 'admin', array $attributes = []): User
     {
-        $user = $role === 'admin' && $attributes === []
-            ? User::withoutGlobalScopes()->where('school_id', $school->id)->where('role', 'admin')->firstOrFail()
-            : $school->run(fn () => User::create($attributes + ['name' => ucfirst($role).' User', 'email' => $role.uniqid().'@'.$school->slug.'.test', 'password' => 'secret-pass-1', 'role' => $role]));
+        if (isset(self::OFFICE_ROLES[$role])) {
+            [$role, $attributes] = ['school_admin', $attributes + ['permissions' => self::OFFICE_ROLES[$role]]];
+        }
+
+        $user = in_array($role, ['admin', 'principal'], true) && $attributes === []
+            ? User::withoutGlobalScopes()->where('school_id', $school->id)->where('role', 'principal')->orderBy('id')->firstOrFail()
+            : $school->run(fn () => User::create($attributes + [
+                'name' => ucfirst($role).' User', 'email' => $role.uniqid().'@'.$school->slug.'.test', 'password' => 'secret-pass-1',
+                'role' => $role === 'school_admin' ? 'admin' : $role,
+            ]));
 
         $this->actingAs($user, 'school');
 
         return $user;
+    }
+
+    /** Signs in a teacher who is class teacher of the given sections. */
+    protected function actingAsTeacherOf(School $school, Section ...$sections): User
+    {
+        $user = $this->actingAsRole($school, 'teacher');
+        $school->run(function () use ($user, $sections) {
+            $staff = Staff::create(['name' => $user->name, 'user_id' => $user->id]);
+            foreach ($sections as $section) {
+                $section->update(['class_teacher_id' => $staff->id]);
+            }
+        });
+
+        return $user;
+    }
+
+    /** Signs in a school admin who has only the given modules. */
+    protected function actingAsAdmin(School $school, array $modules): User
+    {
+        return $this->actingAsRole($school, 'school_admin', ['permissions' => $modules]);
     }
 
     /** URL inside a school portal; also resets the current school like a fresh request. */

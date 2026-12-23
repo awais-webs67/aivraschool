@@ -21,7 +21,7 @@ class ImpersonationController extends Controller
             return back()->with('error', 'This school\'s portal is closed (suspended or expired), so it can\'t be opened.');
         }
 
-        $admin = $school->users()->where('is_active', true)->where('role', 'admin')->orderBy('id')->first();
+        $admin = $school->users()->where('is_active', true)->where('role', 'principal')->orderBy('id')->first();
 
         if (! $admin) {
             return back()->with('error', 'This school has no active admin account to sign in as.');

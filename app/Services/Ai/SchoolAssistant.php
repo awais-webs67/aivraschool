@@ -10,8 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * The AI assistant inside a school portal.
- * - Principal: analysis only (answers questions about the school).
- * - School admin: analysis, and can propose one change that runs only after they confirm.
+ * Only the principal uses it: answers questions about the school, and can propose one change
+ * that runs only after they confirm.
  */
 class SchoolAssistant
 {
@@ -23,7 +23,7 @@ class SchoolAssistant
 
     public static function canAct(User $user): bool
     {
-        return $user->role === 'admin';
+        return $user->isPrincipal();
     }
 
     /**
@@ -63,9 +63,9 @@ class SchoolAssistant
     protected function systemPrompt(School $school, User $user): string
     {
         $role = self::canAct($user)
-            ? "The user is the SCHOOL ADMIN. You may propose ONE change from the action list when they ask for it. Never say a change is done: they must press Confirm.\nActions:\n"
+            ? "The user is the PRINCIPAL. You may propose ONE change from the action list when they ask for it. Never say a change is done: they must press Confirm.\nActions:\n"
                 .collect(SchoolActions::CATALOG)->map(fn ($d, $t) => "- {$t}: {$d}")->join("\n")
-            : 'The user is the PRINCIPAL: analysis only. If asked to add, edit or delete anything, politely explain that only the school admin can make changes, and set "action" to null.';
+            : 'Analysis only. If asked to add, edit or delete anything, explain that only the principal can make changes, and set "action" to null.';
 
         $today = now()->format('d M Y');
 

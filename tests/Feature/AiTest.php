@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\AiUsage;
 use App\Models\Plan;
 use App\Models\SchoolClass;
-use App\Models\User;
 use App\Services\Ai\AiErrorExplainer;
 use App\Services\Ai\AiProviders;
 use App\Support\EnvFile;
@@ -120,28 +119,31 @@ class AiTest extends TestCase
         return $school;
     }
 
-    public function test_principal_gets_analysis_and_fails_over_to_next_provider(): void
+    public function test_principal_gets_answers_and_it_fails_over_to_next_provider(): void
     {
         $school = $this->aiSchool();
         $this->enable('groq', 'gemini');
-        $principal = $school->run(fn () => User::create(['name' => 'Pat', 'email' => 'p@g.test', 'password' => 'x', 'role' => 'principal']));
-        $this->actingAs($principal, 'school');
+        $this->actingAsRole($school);
 
         Http::fake([
             'api.groq.com/*' => Http::response(['error' => ['message' => 'quota exceeded']], 429),
             'generativelanguage.googleapis.com/*' => Http::response($this->openAiReply('{"answer": "You have **1 class** (Class 1).", "action": {"type": "create_class", "params": {"name": "Class 2"}}}')),
         ]);
 
-        $this->get($this->schoolUrl('greenfield', 'ai'))->assertOk()->assertSee('Analysis only');
+        $this->get($this->schoolUrl('greenfield', 'ai'))->assertOk()->assertSee('What it can do');
 
         $this->postJson($this->schoolUrl('greenfield', 'ai/ask'), ['question' => 'How many classes?'])
             ->assertOk()
-            ->assertJson(['action' => null, 'used' => 1, 'limit' => 5])
+            ->assertJson(['used' => 1, 'limit' => 5])
             ->assertJsonPath('html', "<p>You have <strong>1 class</strong> (Class 1).</p>\n");
 
-        // The school's data went in the prompt, with principal rules.
+        // The school's data went in the prompt, with the principal's rules.
         Http::assertSent(fn ($r) => str_contains((string) $r['messages'][0]['content'], 'Class 1: sections A') && str_contains((string) $r['messages'][0]['content'], 'PRINCIPAL'));
         $this->assertSame(150, (int) AiUsage::forMonth($school)->input_tokens + (int) AiUsage::forMonth($school)->output_tokens);
+
+        // School admins don't use the assistant.
+        $this->actingAsAdmin($school, ['students', 'reports']);
+        $this->get($this->schoolUrl('greenfield', 'ai'))->assertForbidden();
     }
 
     public function test_admin_confirms_a_proposed_change_once(): void

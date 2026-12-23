@@ -49,7 +49,7 @@ class StaffController extends Controller
 
     public function create(): View
     {
-        return view('school.staff.form', ['member' => new Staff(['status' => 'active', 'employee_no' => Staff::nextEmployeeNo()]), 'roles' => $this->assignableRoles()]);
+        return view('school.staff.form', ['member' => new Staff(['status' => 'active', 'employee_no' => Staff::nextEmployeeNo()])]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -75,7 +75,7 @@ class StaffController extends Controller
 
     public function edit(Staff $member): View
     {
-        return view('school.staff.form', ['member' => $member->load('user'), 'roles' => $this->assignableRoles()]);
+        return view('school.staff.form', ['member' => $member->load('user')]);
     }
 
     public function update(Request $request, Staff $member): RedirectResponse
@@ -168,14 +168,6 @@ class StaffController extends Controller
                 ->orWhere('designation', 'like', "%{$term}%")));
     }
 
-    /** Only a School Admin can make another School Admin. */
-    protected function assignableRoles(): array
-    {
-        $roles = array_diff_key(User::ROLES, ['parent' => true]);
-
-        return request()->user('school')->role === 'admin' ? $roles : array_diff_key($roles, ['admin' => true]);
-    }
-
     /** @return array{staff: array<string, mixed>, login: array<string, mixed>} */
     protected function validated(Request $request, ?Staff $member = null): array
     {
@@ -204,28 +196,30 @@ class StaffController extends Controller
             'left_on' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'photo' => Uploads::PHOTO_RULES,
-            'role' => [$login ? 'required' : 'nullable', Rule::in(array_keys($this->assignableRoles()))],
             // A new login needs a password; an existing one keeps its password when left blank.
             'password' => [$login && ! $member?->user ? 'required' : 'nullable', Password::min(8)->letters()->numbers()],
         ], ['email.unique' => 'Another portal login already uses this email.']);
 
-        // Nobody can lock themselves out or change their own role.
-        if ($isSelf && (! $login || $data['status'] === 'left' || ($data['role'] ?? null) !== $member->user->role)) {
-            throw ValidationException::withMessages(['role' => 'You cannot remove or change your own login. Ask another admin.']);
+        // Nobody can lock themselves out.
+        if ($isSelf && (! $login || $data['status'] === 'left')) {
+            throw ValidationException::withMessages(['login' => 'You cannot switch off your own login.']);
         }
 
-        $staff = collect($data)->except(['photo', 'role', 'password'])->all();
+        $staff = collect($data)->except(['photo', 'password'])->all();
         $staff['email'] = filled($staff['email'] ?? null) ? Str::lower($staff['email']) : null;
         $staff['left_on'] = $data['status'] === 'left' ? ($data['left_on'] ?? now()->toDateString()) : null;
 
         return [
             'staff' => $staff,
             // Someone who left can't sign in.
-            'login' => ['enabled' => $login && $data['status'] === 'active', 'role' => $data['role'] ?? null, 'password' => $data['password'] ?? null],
+            'login' => ['enabled' => $login && $data['status'] === 'active', 'password' => $data['password'] ?? null],
         ];
     }
 
-    /** Creates, updates or switches off the portal login linked to a staff member. */
+    /**
+     * Creates, updates or switches off the teacher login linked to a staff member.
+     * A staff member who is the principal or a school admin keeps that role (set under Admins & access).
+     */
     protected function syncLogin(Staff $member, array $login): void
     {
         $user = $member->user;
@@ -236,7 +230,10 @@ class StaffController extends Controller
             return;
         }
 
-        $fields = ['name' => $member->name, 'email' => $member->email, 'phone' => $member->phone, 'role' => $login['role'], 'is_active' => true];
+        $fields = ['name' => $member->name, 'email' => $member->email, 'is_active' => true];
+        if (! $user) {
+            $fields += ['role' => 'teacher', 'phone' => User::normalizePhone($member->phone)];
+        }
         if ($login['password']) {
             $fields['password'] = $login['password'];
         }

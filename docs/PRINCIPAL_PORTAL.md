@@ -28,15 +28,15 @@ leave/substitution tools). All of them centre the principal on:
 
 ## 2. Roles inside a school
 
+Follows the AivraSol architecture ([`REBUILD_PLAN.md`](REBUILD_PLAN.md)).
+
 | Role | Sees |
 |---|---|
-| **Principal** | Everything, plus approvals and analytics. Read-only on money unless also admin. |
-| **School Admin** | Everything (setup, users, fees). The account created with the school. |
-| **Vice Principal / Coordinator** | Academics for chosen classes: attendance, timetable, exams, homework |
-| **Teacher** | Own classes: attendance, homework/diary, marks, timetable, own leave |
-| **Accountant** | Fees, expenses, payroll |
-| **Receptionist** | Admissions enquiries, visitors, complaints, student lookup |
-| Parent / Student | Separate portal (later): child's attendance, fees, results, notices |
+| **Principal (owner)** | Everything in the plan, school settings, billing, and **Admins & access**. Made by AivraSol with the school. |
+| **School Admin** | Only the modules the principal ticks for them (admissions, students & families, attendance, diary, announcements, timetable, exams, fees, expenses, reports, staff, discipline, observations, certificates, front office). |
+| **Teacher** | Own classes: attendance, diary / homework, marks, timetable, discipline notes for own students, own leave. |
+| **Parent** | Own children: attendance, fees, results, homework, timetable, notices. |
+| Student | No login; managed by school admins. |
 
 ## 3. Full feature map
 
@@ -126,26 +126,9 @@ student portal, HR payroll, library, transport and hostel modules.
 
 ## 5. Who can open what
 
-Defined in `app/Support/SchoolAccess.php` (role + plan module). The sidebar (`app/Support/SchoolMenu.php`)
-only shows pages a person can open.
-
-| Area | Admin | Principal | Vice principal | Teacher | Accountant | Receptionist | Parent |
-|---|---|---|---|---|---|---|---|
-| Setup, staff, approvals | ✔ | ✔ | | | | | |
-| Students (view) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | own children |
-| Students (add / edit), admissions | ✔ | ✔ | | | | ✔ | |
-| Families (view) | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | |
-| Families (edit, link, merge) | ✔ | ✔ | | | | ✔ | |
-| Family fees (voucher, payment) | ✔ | ✔ | | | ✔ | | |
-| Attendance | all | all | all | own classes | | | own children |
-| Fees | ✔ | ✔ | | | ✔ | | own children |
-| Timetable (edit) | ✔ | ✔ | ✔ | view own | | | own child's class |
-| Homework / diary | ✔ | ✔ | ✔ | own classes | | | own children |
-| Exams (setup / marks) | ✔ | ✔ | ✔ | marks for own classes | | | published results |
-| Discipline | ✔ | ✔ | ✔ | add | | | |
-| Observations | ✔ | ✔ | ✔ | | | | |
-| Certificates, ID cards, front office | ✔ | ✔ | | | | ✔ | |
-| Reports | ✔ | ✔ | ✔ | | ✔ | | |
+Defined in `app/Support/SchoolAccess.php` (principal / admin module / teacher, plus the plan's modules). The sidebar
+(`app/Support/SchoolMenu.php`) only shows pages a person can open. A school admin's modules are set on
+**Admins & access** and apply on their next page; switching a login off signs the person out.
 
 Every step follows the Definition of Done in [`BUILD_PLAN.md`](BUILD_PLAN.md): role checks, school
 isolation, tests, mobile layout and audit logging.

@@ -212,16 +212,21 @@ class FamiliesTest extends TestCase
         $this->assertStringStartsWith('F-', $families['Omar']);
     }
 
-    public function test_teacher_sees_families_without_fees_or_changes_and_schools_stay_apart(): void
+    public function test_families_are_for_the_office_and_schools_stay_apart(): void
     {
         [$school, $one] = $this->school();
         $ali = $this->student($school, $one, 'Ali Raza');
         [$other, $otherSection] = $this->school('riverside');
         $theirs = $this->student($other, $otherSection, 'Hamza');
 
+        // Families are office work: teachers don't see them.
         $this->actingAsRole($school, 'teacher');
-        $this->get($this->portal('families'))->assertOk()->assertSee('Raza Ahmed')->assertDontSee('Families with fees due');
-        $this->get($this->portal('families/'.$ali->family_id))->assertOk()->assertDontSee('Receive family payment')->assertDontSee('Admit a child');
+        $this->get($this->portal('families'))->assertForbidden();
+
+        // A fees admin sees families and their dues, but can't change them.
+        $this->actingAsAdmin($school, ['fees']);
+        $this->get($this->portal('families'))->assertOk()->assertSee('Raza Ahmed')->assertSee('Families with fees due');
+        $this->get($this->portal('families/'.$ali->family_id))->assertOk()->assertSee('Receive family payment')->assertDontSee('Admit a child');
         $this->get($this->portal('families/'.$ali->family_id.'/edit'))->assertForbidden();
         $this->post($this->portal('families/'.$ali->family_id.'/merge'), ['code' => 'F-0001'])->assertForbidden();
 

@@ -23,7 +23,7 @@ class SchoolMenu
         ],
         'People' => [
             ['school.students.index', 'school.students.*', 'users', 'Students', 'students.view', 'students'],
-            ['school.families.index', 'school.families.*', 'home-alt', 'Families', 'students.view', 'students'],
+            ['school.families.index', 'school.families.*', 'home-alt', 'Families', 'families', 'students'],
             ['school.enquiries.index', 'school.enquiries.*', 'clipboard', 'Admissions', 'admissions', 'admissions'],
             ['school.staff.index', 'school.staff.*', 'briefcase', 'Staff', 'staff.manage', null],
         ],
@@ -50,6 +50,7 @@ class SchoolMenu
             ['school.setup.sessions', 'school.setup.sessions*', 'calendar', 'Academic sessions', 'setup', null],
             ['school.setup.classes', 'school.setup.classes*', 'layers', 'Classes & sections', 'setup', null],
             ['school.setup.subjects', 'school.setup.subjects*', 'book-open', 'Subjects', 'setup', null],
+            ['school.access.index', 'school.access.*', 'key', 'Admins & access', 'access.manage', null],
             ['school.billing', 'school.billing', 'credit-card', 'Billing', 'setup', null],
             ['school.support.index', 'school.support.*', 'chat', 'Help & support', 'setup', null],
         ],

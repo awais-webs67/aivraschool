@@ -60,7 +60,7 @@
                             Your free trial ends {{ $days === 0 ? 'today' : 'in '.$days.' '.\Illuminate\Support\Str::plural('day', $days) }}.
                         @endif
                     </span>
-                    @if (in_array($user->role, ['admin', 'principal'], true))<a href="{{ route('school.renew') }}" class="font-semibold underline underline-offset-2">Renew now</a>@endif
+                    @if ($user->isPrincipal())<a href="{{ route('school.renew') }}" class="font-semibold underline underline-offset-2">Renew now</a>@endif
                 </div>
             </div>
         @endif

@@ -55,17 +55,17 @@ Route::prefix('{school}')
             Route::get('dashboard', School\DashboardController::class)->name('dashboard');
 
             // AI assistant: principals analyse, admins can also confirm suggested changes
-            Route::middleware('school.role:admin,principal')->group(function () {
+            Route::middleware('school.can:setup')->group(function () {
                 Route::get('ai', [School\AiAssistantController::class, 'index'])->name('ai.index');
                 Route::post('ai/ask', [School\AiAssistantController::class, 'ask'])->middleware('throttle:20,1')->name('ai.ask');
                 Route::post('ai/actions/{action}', [School\AiAssistantController::class, 'confirm'])->name('ai.confirm');
             });
 
             // Invoices from AivraSol
-            Route::get('billing', [School\BillingController::class, 'index'])->middleware('school.role:admin,principal')->name('billing');
+            Route::get('billing', [School\BillingController::class, 'index'])->middleware('school.can:setup')->name('billing');
 
             // Help desk with AivraSol
-            Route::middleware('school.role:admin,principal')->group(function () {
+            Route::middleware('school.can:setup')->group(function () {
                 Route::get('support', [School\SupportController::class, 'index'])->name('support.index');
                 Route::post('support', [School\SupportController::class, 'store'])->name('support.store');
                 Route::get('support/{ticket}', [School\SupportController::class, 'show'])->name('support.show');
@@ -214,7 +214,7 @@ Route::prefix('{school}')
                 Route::post('families/{family}/students/{student}/separate', [People\FamilyController::class, 'separate'])->name('families.students.separate');
                 Route::post('families/{family}/merge', [People\FamilyController::class, 'merge'])->name('families.merge');
             });
-            Route::middleware('school.can:students.view')->group(function () {
+            Route::middleware('school.can:families')->group(function () {
                 Route::get('families', [People\FamilyController::class, 'index'])->name('families.index');
                 Route::get('families/export', [People\FamilyController::class, 'export'])->name('families.export');
                 Route::get('families/{family}', [People\FamilyController::class, 'show'])->name('families.show');
@@ -261,8 +261,17 @@ Route::prefix('{school}')
                 Route::get('staff/{member}/photo', [People\StaffController::class, 'photo'])->name('staff.photo');
             });
 
-            // Step 1: school setup — admins and principals only
-            Route::prefix('setup')->name('setup.')->middleware('school.role:admin,principal')->group(function () {
+            // Admins & access: the principal creates school admins and chooses their modules
+            Route::prefix('access')->name('access.')->middleware('school.can:access.manage')->group(function () {
+                Route::get('/', [People\AccessController::class, 'index'])->name('index');
+                Route::get('admins/create', [People\AccessController::class, 'create'])->name('create');
+                Route::post('admins', [People\AccessController::class, 'store'])->name('store');
+                Route::get('admins/{user}/edit', [People\AccessController::class, 'edit'])->name('edit');
+                Route::put('admins/{user}', [People\AccessController::class, 'update'])->name('update');
+            });
+
+            // Step 1: school setup — the principal only
+            Route::prefix('setup')->name('setup.')->middleware('school.can:setup')->group(function () {
                 Route::get('profile', [Setup\ProfileController::class, 'edit'])->name('profile');
                 Route::put('profile', [Setup\ProfileController::class, 'update'])->name('profile.update');
 
