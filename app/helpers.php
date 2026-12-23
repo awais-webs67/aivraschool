@@ -2,6 +2,7 @@
 
 use App\Models\School;
 use App\Models\Setting;
+use App\Models\Student;
 use App\Support\Tenancy\CurrentSchool;
 
 if (! function_exists('money')) {
@@ -31,7 +32,7 @@ if (! function_exists('student_url')) {
      * Where a student's name should link for the signed-in person: the profile if they can open it,
      * else the student's fees (fees admins), else nowhere (null).
      */
-    function student_url(\App\Models\Student|int $student): ?string
+    function student_url(Student|int $student): ?string
     {
         $user = auth('school')->user();
 

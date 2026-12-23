@@ -89,9 +89,9 @@ Primary job: get the day's work done fast (attendance, fees, messages) and see t
 
 | Phase | What | Done when |
 |---|---|---|
-| 1 | Access model: principal, school admins with modules, teacher scope, role move, "Admins & access" screen | Tests pass for every panel; old schools upgrade cleanly |
-| 2 | Menus per panel, duplicates removed, settings and account separated | Each panel shows only its own features |
-| 3 | Missing modules: Expenses, parent–teacher messages with notifications, teacher announcements, lesson plan in the diary | Usable on phone and desktop, with tests |
+| 1 ✅ | Access model: principal, school admins with modules, teacher scope, role move, "Admins & access" screen | Tests pass for every panel; old schools upgrade cleanly |
+| 2 ✅ | Menus per panel, duplicates removed, settings and account separated | Each panel shows only its own features |
+| 3 ✅ | Missing modules: Expenses, parent–teacher messages with notifications, teacher announcements, lesson plan in the diary | Usable on phone and desktop, with tests |
 | 4 | New design system and new home screens for each panel | Every page re-checked at phone and desktop width |
 | 5 | Super Admin panel: grouped menu, school monitoring (usage, last sign-in), announcements to principals only | — |
 | 6 | Security pass and bug fixes above | Headers, 2FA, lockout, per-school files, permission tests |

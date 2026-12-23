@@ -1,6 +1,6 @@
 {
   "node_modules/qrcode-generator/qrcode.js": {
-    "file": "assets/qrcode-CgTSNu9Q.js",
+    "file": "assets/qrcode-Pg6Pfeqp.js",
     "name": "qrcode",
     "src": "node_modules/qrcode-generator/qrcode.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CgG9ODB6.css",
+    "file": "assets/app-BkyejQrz.css",
     "name": "app",
     "names": [
       "app.css"
@@ -60,7 +60,7 @@
     "src": "resources/fonts/ibm-plex-sans-latin-ext-700-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-r_dtsIGQ.js",
+    "file": "assets/app-C9OLCe0N.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

@@ -11,22 +11,29 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
-/** School notice board: everyone reads; principal, vice principal and admin post. */
+/**
+ * Announcements: everyone who works at the school reads them. The principal and admins with the
+ * announcements module post to anyone; a teacher posts to the parents of their own classes.
+ */
 class NoticeController extends Controller
 {
     public function index(Request $request): View
     {
-        $canPost = $request->user('school')->allows('notices');
+        $user = $request->user('school');
+        $canPost = $user->allows('notices');
+        $everyone = $canPost && ! $user->isTeacher();
 
         return view('school.notices.index', [
             'notices' => Notice::query()->with('section.schoolClass', 'author')
-                ->when(! $canPost, fn ($q) => $q->live()->forStaff())
+                ->when(! $everyone, fn ($q) => $q->where(fn ($q) => $q->where(fn ($q) => $q->live()->forStaff())->orWhere('created_by', $user->id)))
                 ->orderByDesc('is_pinned')->latest('publish_on')->latest('id')->paginate(20),
             'canPost' => $canPost,
-            'groups' => Section::grouped(),
+            'everyone' => $everyone,
+            'groups' => $user->isTeacher() ? Section::grouped($user->teachingSectionIds()) : Section::grouped(),
         ]);
     }
 
@@ -43,26 +50,35 @@ class NoticeController extends Controller
         ], ['section_id.required_if' => 'Choose the class.']);
         $file = $request->file('attachment');
 
+        // A teacher writes to one of their own classes only.
+        $user = $request->user('school');
+        if ($user->isTeacher() && ($data['audience'] !== 'section' || ! in_array((int) $data['section_id'], $user->teachingSectionIds(), true))) {
+            throw ValidationException::withMessages(['section_id' => 'Choose one of your own classes.']);
+        }
+
         $notice = Notice::create(collect($data)->except('attachment')->all() + [
             'section_id' => $data['audience'] === 'section' ? $data['section_id'] : null,
-            'is_pinned' => $request->boolean('is_pinned'),
+            'is_pinned' => $request->boolean('is_pinned') && ! $user->isTeacher(),
             'attachment_path' => Uploads::store($file, 'notices'),
             'attachment_name' => $file?->getClientOriginalName(),
             'created_by' => $request->user('school')->id,
         ]);
-        Activity::log('notice.created', "Posted notice: {$notice->title}", $notice);
+        Activity::log('notice.created', "Posted announcement: {$notice->title}", $notice);
 
-        return back()->with('success', 'Notice posted.');
+        return back()->with('success', 'Announcement posted.');
     }
 
-    public function destroy(Notice $notice): RedirectResponse
+    public function destroy(Request $request, Notice $notice): RedirectResponse
     {
+        $user = $request->user('school');
+        abort_if($user->isTeacher() && $notice->created_by !== $user->id, 403);
+
         if ($notice->attachment_path) {
             Storage::delete($notice->attachment_path);
         }
         $notice->delete();
 
-        return back()->with('success', 'Notice deleted.');
+        return back()->with('success', 'Announcement deleted.');
     }
 
     public function attachment(Request $request, Notice $notice): Response

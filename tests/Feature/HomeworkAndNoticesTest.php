@@ -55,7 +55,9 @@ class HomeworkAndNoticesTest extends TestCase
         $this->assertSame(3, Notice::withoutGlobalScopes()->count());
 
         $this->actingAsRole($school, 'teacher');
-        $this->get($this->portal('notices'))->assertOk()->assertSee('Sports day')->assertDontSee('Later')->assertDontSee('Post announcement');
-        $this->post($this->portal('notices'), ['title' => 'T', 'body' => 'x', 'audience' => 'everyone', 'publish_on' => today()->toDateString()])->assertForbidden();
+        // Teachers read school announcements and may post only to their own classes.
+        $this->get($this->portal('notices'))->assertOk()->assertSee('Sports day')->assertDontSee('Later');
+        $this->post($this->portal('notices'), ['title' => 'T', 'body' => 'x', 'audience' => 'everyone', 'publish_on' => today()->toDateString()])->assertSessionHasErrors('section_id');
+        $this->assertSame(3, Notice::withoutGlobalScopes()->count());
     }
 }

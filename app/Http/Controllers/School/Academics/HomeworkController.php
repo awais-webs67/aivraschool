@@ -62,7 +62,7 @@ class HomeworkController extends Controller
     public function destroy(Request $request, Homework $homework): RedirectResponse
     {
         $user = $request->user('school');
-        abort_unless($homework->created_by === $user->id || $user->allows('attendance.all'), 403);
+        abort_unless($homework->created_by === $user->id || $user->hasPermission('homework'), 403);
         if ($homework->attachment_path) {
             Storage::delete($homework->attachment_path);
         }
@@ -71,8 +71,11 @@ class HomeworkController extends Controller
         return back()->with('success', 'Diary entry deleted.');
     }
 
-    public function attachment(Homework $homework): Response
+    public function attachment(Request $request, Homework $homework): Response
     {
+        $ids = $request->user('school')->teachingSectionIds();
+        abort_if($ids !== null && ! in_array($homework->section_id, $ids, true), 404);
+
         abort_unless($homework->attachment_path && Storage::exists($homework->attachment_path), 404);
 
         return Storage::download($homework->attachment_path, $homework->attachment_name ?? 'attachment');
@@ -87,6 +90,7 @@ class HomeworkController extends Controller
             'subject_id' => ['nullable', Rule::exists('subjects', 'id')->where('school_id', current_school()->id)],
             'date' => ['required', 'date'],
             'due_date' => ['nullable', 'date', 'after_or_equal:date'],
+            'type' => ['nullable', Rule::in(array_keys(Homework::TYPES))],
             'title' => ['required', 'string', 'max:150'],
             'details' => ['nullable', 'string', 'max:5000'],
             'attachment' => Uploads::FILE_RULES,
@@ -95,6 +99,6 @@ class HomeworkController extends Controller
 
         Activity::log('homework.created', 'Diary added for '.Section::find($data['section_id'])?->label());
 
-        return collect($data)->except('attachment')->all();
+        return collect($data)->except('attachment')->all() + ['type' => $data['type'] ?? 'homework'];
     }
 }

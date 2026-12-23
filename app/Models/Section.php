@@ -21,9 +21,10 @@ class Section extends Model
      *
      * @return array<string, array<int, string>>
      */
-    public static function grouped(): array
+    /** Sections grouped by class for a picker; pass ids to offer only those (e.g. a teacher's own classes). */
+    public static function grouped(?array $only = null): array
     {
-        return static::query()->with('schoolClass')->get()
+        return static::query()->with('schoolClass')->when($only !== null, fn ($q) => $q->whereIn('id', $only))->get()
             ->sortBy(fn (Section $s) => [$s->schoolClass?->sort_order, $s->schoolClass?->name, $s->name])
             ->groupBy(fn (Section $s) => $s->schoolClass?->name ?? '—')
             ->map(fn ($sections) => $sections->mapWithKeys(fn (Section $s) => [$s->id => $s->label()])->all())

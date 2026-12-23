@@ -35,7 +35,7 @@ class ParentPortalController extends Controller
                 'attendance' => AttendanceController::summarise(StudentAttendance::query()->where('student_id', $s->id)->where('date', '>=', today()->startOfMonth()->toDateString())->get()),
                 'today' => StudentAttendance::query()->where('student_id', $s->id)->whereDate('date', today())->value('status'),
                 'balance' => FeeService::balanceOf($s),
-                'homework' => $s->section_id ? Homework::query()->where('section_id', $s->section_id)->whereDate('date', today())->count() : 0,
+                'homework' => $s->section_id ? Homework::query()->forParents()->where('section_id', $s->section_id)->whereDate('date', today())->count() : 0,
             ]),
             'notices' => $this->notices($children),
         ]);
@@ -57,7 +57,7 @@ class ParentPortalController extends Controller
             'invoices' => FeeInvoice::query()->where('student_id', $student->id)->where('status', '!=', 'cancelled')->latest('due_date')->limit(12)->get(),
             'balance' => FeeService::balanceOf($student),
             'results' => $student->section ? $exams->map(fn ($e) => [$e, $results->forStudent($e, $student)]) : collect(),
-            'homework' => $student->section_id ? Homework::query()->with('subject')->where('section_id', $student->section_id)->where('date', '>=', today()->subDays(14)->toDateString())->latest('date')->get()->groupBy(fn ($h) => $h->date->toDateString()) : collect(),
+            'homework' => $student->section_id ? Homework::query()->forParents()->with('subject')->where('section_id', $student->section_id)->where('date', '>=', today()->subDays(14)->toDateString())->latest('date')->get()->groupBy(fn ($h) => $h->date->toDateString()) : collect(),
             'periods' => Period::query()->ordered()->get(),
             'days' => TimetableEntry::workingDays(),
             'timetable' => $student->section_id ? TimetableEntry::query()->with('subject', 'staff')->where('section_id', $student->section_id)->get()->keyBy(fn ($e) => $e->day.'-'.$e->period_id) : collect(),

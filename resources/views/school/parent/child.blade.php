@@ -76,7 +76,7 @@
                         <ul class="mt-1 space-y-1.5">
                             @foreach ($items as $h)
                                 <li class="text-sm">
-                                    <span class="font-medium text-brand-text">{{ $h->subject?->name ?? 'General' }}:</span> <span class="text-ink">{{ $h->title }}</span>
+                                    @if ($h->type === 'classwork')<span class="badge badge-info mr-1">Class notes</span>@endif<span class="font-medium text-brand-text">{{ $h->subject?->name ?? 'General' }}:</span> <span class="text-ink">{{ $h->title }}</span>
                                     @if ($h->details)<p class="text-body whitespace-pre-line">{{ $h->details }}</p>@endif
                                     @if ($h->due_date)<p class="text-xs text-muted">Hand in by {{ $h->due_date->format('d M') }}</p>@endif
                                 </li>

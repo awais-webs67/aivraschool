@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Http\Controllers\School\ApprovalController;
+use App\Models\Conversation;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,7 @@ class SchoolMenu
         '' => [
             ['school.dashboard', 'school.dashboard', 'home', 'Home', 'staff.self', null],
             ['school.parent.home', 'school.parent.*', 'home', 'My children', 'parent', null],
+            ['school.messages.index', 'school.messages.*', 'chat', 'Messages', 'messages', 'communication'],
             ['school.approvals', 'school.approvals*', 'check-circle', 'Approvals', 'approvals', null],
             ['school.ai.index', 'school.ai.*', 'sparkles', 'AI assistant', 'setup', 'ai'],
         ],
@@ -87,7 +89,11 @@ class SchoolMenu
                     && ($route !== 'school.ai.index' || $school->aiMonthlyLimit() > 0);
 
                 if ($visible) {
-                    $count = $route === 'school.approvals' ? ApprovalController::waiting() : 0;
+                    $count = match ($route) {
+                        'school.approvals' => ApprovalController::waiting(),
+                        'school.messages.index' => $user->isPrincipal() ? 0 : array_sum(Conversation::unreadCounts($user)), // the principal only reads them
+                        default => 0,
+                    };
                     $menu[$section][] = compact('route', 'active', 'icon', 'label', 'count');
                 }
             }

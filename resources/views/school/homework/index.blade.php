@@ -17,6 +17,7 @@
         <div class="card-header"><h2 class="card-title">Add diary / homework</h2></div>
         <div class="card-body grid gap-4 sm:grid-cols-2">
             <x-form.select name="section_id" label="Class" required :options="$sections->mapWithKeys(fn ($s) => [$s->id => $s->label()])" :value="$sectionId" placeholder="Choose class" />
+            <x-form.select name="type" label="Kind" :options="\App\Models\Homework::TYPES" value="homework" required hint="Parents don't see lesson plans." />
             <x-form.select name="subject_id" label="Subject" :options="$subjects" placeholder="General" />
             <x-form.input name="title" label="Title" required maxlength="150" placeholder="e.g. Exercise 4.2, Q1–5" class="sm:col-span-2" />
             <x-form.textarea name="details" label="Details" rows="3" class="sm:col-span-2" />
@@ -49,7 +50,7 @@
                         @foreach ($items as $h)
                             <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3">
                                 <div class="min-w-[12rem] flex-1">
-                                    <p class="font-medium text-ink"><span class="text-brand-text">{{ $h->subject?->name ?? 'General' }}:</span> {{ $h->title }}</p>
+                                    <p class="font-medium text-ink">@if ($h->type !== 'homework')<span class="badge {{ $h->type === 'lesson_plan' ? 'badge-warning' : 'badge-info' }} mr-1">{{ \App\Models\Homework::TYPES[$h->type] ?? '' }}</span>@endif<span class="text-brand-text">{{ $h->subject?->name ?? 'General' }}:</span> {{ $h->title }}</p>
                                     @if ($h->details)<p class="mt-0.5 text-sm break-words whitespace-pre-line text-body">{{ $h->details }}</p>@endif
                                     <p class="mt-1 text-xs text-muted">{{ $h->author?->name }}{{ $h->due_date ? ' · hand in by '.$h->due_date->format('d M') : '' }}</p>
                                 </div>

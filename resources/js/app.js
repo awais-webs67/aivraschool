@@ -587,3 +587,32 @@ document.querySelectorAll('[data-school-finder]').forEach((form) => {
         window.location.href = `${form.dataset.base || window.location.origin}/${slug}/login`;
     });
 });
+
+// Open conversation: fetch new messages every few seconds while the tab is visible
+document.querySelectorAll('[data-poll]').forEach((list) => {
+    const scrollDown = () => list.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    scrollDown();
+    let busy = false;
+    const check = async () => {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+            const url = `${list.dataset.poll}?after=${encodeURIComponent(list.dataset.after || 0)}`;
+            const res = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.html) {
+                    list.insertAdjacentHTML('beforeend', data.html);
+                    scrollDown();
+                }
+                list.dataset.after = data.last;
+            }
+        } catch {
+            // Offline for a moment: try again next time.
+        } finally {
+            busy = false;
+        }
+    };
+    setInterval(check, 8000);
+    document.addEventListener('visibilitychange', check);
+});

@@ -75,6 +75,16 @@ Route::prefix('{school}')
                 Route::post('support/{ticket}/reply', [School\SupportController::class, 'reply'])->name('support.reply');
             });
 
+            // Parent–teacher messages
+            Route::prefix('messages')->name('messages.')->middleware('school.can:messages')->group(function () {
+                Route::get('/', [School\MessageController::class, 'index'])->name('index');
+                Route::get('new', [School\MessageController::class, 'create'])->name('create');
+                Route::post('/', [School\MessageController::class, 'store'])->middleware('throttle:30,1')->name('store');
+                Route::get('{conversation}', [School\MessageController::class, 'show'])->name('show');
+                Route::post('{conversation}', [School\MessageController::class, 'reply'])->middleware('throttle:30,1')->name('reply');
+                Route::get('{conversation}/poll', [School\MessageController::class, 'poll'])->middleware('throttle:120,1')->name('poll');
+            });
+
             // Step 11: parent portal
             Route::prefix('my')->name('parent.')->middleware('school.can:parent')->group(function () {
                 Route::get('/', [School\ParentPortalController::class, 'home'])->name('home');
@@ -167,6 +177,15 @@ Route::prefix('{school}')
                 Route::put('sections/{section}', [Academics\TimetableController::class, 'update'])->name('update');
                 Route::get('substitutions', [Academics\SubstitutionController::class, 'index'])->name('substitutions');
                 Route::post('substitutions', [Academics\SubstitutionController::class, 'store'])->name('substitutions.store');
+            });
+
+            // Expenses
+            Route::prefix('expenses')->name('expenses.')->middleware('school.can:expenses')->group(function () {
+                Route::get('/', [Money\ExpenseController::class, 'index'])->name('index');
+                Route::get('export', [Money\ExpenseController::class, 'export'])->name('export');
+                Route::post('/', [Money\ExpenseController::class, 'store'])->name('store');
+                Route::delete('{expense}', [Money\ExpenseController::class, 'destroy'])->name('destroy');
+                Route::get('{expense}/receipt', [Money\ExpenseController::class, 'receipt'])->name('receipt');
             });
 
             // Step 5: fees

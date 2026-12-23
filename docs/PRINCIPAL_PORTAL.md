@@ -34,8 +34,8 @@ Follows the AivraSol architecture ([`REBUILD_PLAN.md`](REBUILD_PLAN.md)).
 |---|---|
 | **Principal (owner)** | Everything in the plan, school settings, billing, and **Admins & access**. Made by AivraSol with the school. |
 | **School Admin** | Only the modules the principal ticks for them (admissions, students & families, attendance, diary, announcements, timetable, exams, fees, expenses, reports, staff, discipline, observations, certificates, front office). |
-| **Teacher** | Own classes: attendance, diary / homework, marks, timetable, discipline notes for own students, own leave. |
-| **Parent** | Own children: attendance, fees, results, homework, timetable, notices. |
+| **Teacher** | Own classes: attendance, diary (homework, class notes, lesson plans), marks, timetable, announcements to their classes' parents, messages with parents, discipline notes for own students, own leave. |
+| **Parent** | Own children: attendance, fees, results, homework and class notes, timetable, announcements, messages with their teachers. |
 | Student | No login; managed by school admins. |
 
 ## 3. Full feature map

@@ -27,6 +27,9 @@ class SchoolAccess
         // Parents
         'parent' => ['parent', false, null],
 
+        // Parent–teacher messages (the principal reads them; school admins don't take part)
+        'messages' => [null, true, 'communication'],
+
         // The principal only
         'setup' => [null, false, null],
         'access.manage' => [null, false, null],
@@ -44,7 +47,7 @@ class SchoolAccess
         'attendance.take' => [['attendance'], true, 'attendance'],
         'attendance.all' => [['attendance'], false, 'attendance'],
         'homework' => [['homework'], true, 'homework'],
-        'notices' => [['announcements'], false, 'communication'],
+        'notices' => [['announcements'], true, 'communication'], // teachers post to their own classes only
         'timetable.view' => [['timetable'], true, 'timetable'],
         'timetable.manage' => [['timetable'], false, 'timetable'],
         'exams.manage' => [['exams'], false, 'exams'],
@@ -59,6 +62,9 @@ class SchoolAccess
         'front_office' => [['front_office'], false, null],
     ];
 
+    /** Abilities parents have besides their own portal. */
+    private const PARENTS_ALSO = ['messages'];
+
     public static function allows(?User $user, string $ability): bool
     {
         $rule = self::ABILITIES[$ability] ?? null;
@@ -69,7 +75,7 @@ class SchoolAccess
         [$modules, $teachers, $planModule] = $rule;
 
         $role = match (true) {
-            $user->isParent() => $modules === 'parent',
+            $user->isParent() => $modules === 'parent' || in_array($ability, self::PARENTS_ALSO, true),
             $user->isPrincipal() => $modules !== 'parent',
             $user->isTeacher() => $teachers,
             $user->role === 'admin' => is_array($modules) && ($modules === [] || array_intersect($modules, $user->permissions ?? []) !== []),
