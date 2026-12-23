@@ -198,7 +198,7 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="card-title">School admins</h2></div>
+                <div class="card-header"><h2 class="card-title">Principal</h2></div>
                 <ul class="divide-y divide-line">
                     @forelse ($admins as $admin)
                         <li class="flex items-center gap-3 px-5 py-3">
@@ -216,7 +216,7 @@
                             @endcan
                         </li>
                     @empty
-                        <li class="px-5 py-4 text-sm text-muted">No admin accounts.</li>
+                        <li class="px-5 py-4 text-sm text-muted">No principal login.</li>
                     @endforelse
                 </ul>
             </section>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Mail\PasswordResetMail;
+use App\Support\HasTwoFactor;
 use Database\Factories\PlatformUserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Mail;
 class PlatformUser extends Authenticatable
 {
     /** @use HasFactory<PlatformUserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasTwoFactor, Notifiable;
 
     public const ROLES = [
         'super_admin' => 'Owner (Super Admin)',
@@ -62,26 +63,6 @@ class PlatformUser extends Authenticatable
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
         ];
-    }
-
-    public function hasTwoFactor(): bool
-    {
-        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
-    }
-
-    /** Use a one-time recovery code (it is removed so it can't be used twice). */
-    public function useRecoveryCode(string $code): bool
-    {
-        $codes = $this->two_factor_recovery_codes ?? [];
-        $code = strtoupper(trim($code));
-
-        if (! in_array($code, $codes, true)) {
-            return false;
-        }
-
-        $this->forceFill(['two_factor_recovery_codes' => array_values(array_diff($codes, [$code]))])->save();
-
-        return true;
     }
 
     /** "Forgot password" email with our own branded message and admin reset link. */

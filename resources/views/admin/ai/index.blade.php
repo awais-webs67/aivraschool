@@ -1,6 +1,6 @@
 <x-layouts.admin heading="AI setup" subheading="Paste an API key, press Test, switch it on. Providers are tried in order, so a backup takes over when one runs out of free quota.">
     <x-slot:actions>
-        <button type="button" class="btn btn-ghost" onclick="document.getElementById('ai-help').showModal()" aria-label="What do test errors mean?"><x-icon name="info" size="4" /> Error help</button>
+        <button type="button" class="btn btn-ghost" data-dialog-open="#ai-help" aria-label="What do test errors mean?"><x-icon name="info" size="4" /> Error help</button>
         <button type="button" class="btn btn-secondary" data-ai-test-all><x-icon name="refresh" size="4" /> Test all switched on</button>
         <button type="button" class="btn btn-primary" data-toggle="#custom-ai"><x-icon name="plus" size="4" /> Custom AI</button>
     </x-slot:actions>
@@ -143,7 +143,7 @@ anthropic-version: 2023-06-01</pre>
     <dialog id="ai-help" class="m-auto w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line p-0 shadow-pop backdrop:bg-ink/50">
         <div class="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 class="card-title">What test errors mean</h2>
-            <button type="button" class="drawer-close text-ink hover:bg-chip" onclick="this.closest('dialog').close()" aria-label="Close"><x-icon name="x" /></button>
+            <button type="button" class="drawer-close text-ink hover:bg-chip" data-dialog-close aria-label="Close"><x-icon name="x" /></button>
         </div>
         <dl class="max-h-[70vh] divide-y divide-line overflow-y-auto">
             @foreach ($errorTypes as $type => [$title, $text])

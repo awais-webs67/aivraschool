@@ -2,7 +2,7 @@
     <x-slot:actions>
         <a href="{{ route('school.exams.show', $exam) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
         <a href="{{ route('school.exams.report-cards', [$exam, $section]) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Report cards</a>
-        <button type="button" onclick="window.print()" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print sheet</button>
+        <button type="button" data-print class="btn btn-secondary"><x-icon name="printer" size="4" /> Print sheet</button>
     </x-slot:actions>
 
     @if ($papers->isEmpty())

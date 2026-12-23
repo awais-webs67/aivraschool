@@ -1,7 +1,7 @@
 <x-layouts.school heading="Timetable" :subheading="$teacher ? 'Weekly timetable of '.$teacher->name : ($section ? 'Weekly timetable of '.$section->label() : 'Weekly timetable')">
     <x-slot:actions>
         @if ($canManage && $section)<a href="{{ route('school.timetable.edit', $section) }}" class="btn btn-primary"><x-icon name="pencil" size="4" /> Edit {{ $section->label() }}</a>@endif
-        <button type="button" onclick="window.print()" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
     </x-slot:actions>
     @include('school.timetable._nav')
 

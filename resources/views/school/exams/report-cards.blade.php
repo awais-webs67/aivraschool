@@ -7,7 +7,7 @@
 <body class="bg-canvas p-4">
     <div class="no-print mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2">
         <p class="text-sm text-body">{{ $rows->count() }} report {{ \Illuminate\Support\Str::plural('card', $rows->count()) }}</p>
-        <button type="button" onclick="window.print()" class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     @forelse ($rows as $r)
         @php $att = $attendance[$r['student']->id] ?? null; @endphp

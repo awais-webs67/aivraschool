@@ -47,7 +47,7 @@ class ParentPortalTest extends TestCase
         // School office creates the login from Ali's profile
         $this->actingAsRole($school);
         $this->post($this->portal("students/{$ali->id}/parent-login"), ['name' => 'Raza', 'phone' => '0300 1234567'])->assertSessionHasErrors('password');
-        $this->post($this->portal("students/{$ali->id}/parent-login"), ['name' => 'Raza', 'phone' => '0300 1234567', 'password' => 'family1'])->assertSessionHas('success');
+        $this->post($this->portal("students/{$ali->id}/parent-login"), ['name' => 'Raza', 'phone' => '0300 1234567', 'password' => 'family12'])->assertSessionHas('success');
 
         $parent = User::withoutGlobalScopes()->where('role', 'parent')->sole();
         $this->assertSame('3001234567', $parent->phone);
@@ -56,7 +56,7 @@ class ParentPortalTest extends TestCase
 
         // Parent signs in with the phone number in any format
         auth('school')->logout();
-        $this->post($this->portal('login'), ['email' => '+92-300-1234567', 'password' => 'family1'])->assertRedirect($this->schoolUrl('greenfield', 'dashboard'));
+        $this->post($this->portal('login'), ['email' => '+92-300-1234567', 'password' => 'family12'])->assertRedirect($this->schoolUrl('greenfield', 'dashboard'));
         $this->get($this->portal('dashboard'))->assertRedirect($this->schoolUrl('greenfield', 'my'));
 
         $this->get($this->portal('my'))->assertOk()->assertSee('Ali')->assertSee('Sara')->assertDontSee('Other Kid')

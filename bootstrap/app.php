@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureSchoolAbility;
 use App\Http\Middleware\EnsureSchoolRole;
 use App\Http\Middleware\IdentifySchool;
 use App\Http\Middleware\PlatformMaintenance;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['school.role' => EnsureSchoolRole::class, 'school.can' => EnsureSchoolAbility::class]);
 
         // "Back soon" page for visitors and schools while maintenance mode is on (Admin → System).
-        $middleware->web(append: [PlatformMaintenance::class]);
+        $middleware->web(prepend: [SecurityHeaders::class], append: [PlatformMaintenance::class]);
 
         $isPlatform = fn (Request $request) => $request->is('admin', 'admin/*');
 

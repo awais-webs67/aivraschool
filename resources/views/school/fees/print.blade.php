@@ -9,7 +9,7 @@
 <body class="bg-canvas p-4">
     <div class="no-print mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <p class="text-sm text-body">{{ $invoices->count() }} vouchers · 3 copies each (bank, school, parent)</p>
-        <button type="button" onclick="window.print()" class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     @forelse ($invoices as $inv)
         @php

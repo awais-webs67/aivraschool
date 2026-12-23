@@ -1,5 +1,5 @@
 @php $base = preg_replace('#^https?://#', '', rtrim(config('app.url'), '/')).'/'; @endphp
-<x-layouts.admin heading="Add a school" subheading="AivraSol creates the school's portal, admin login and subscription in one step.">
+<x-layouts.admin heading="Add a school" subheading="AivraSol creates the school's portal, principal login and subscription in one step.">
     <x-slot:actions>
         <a href="{{ route('admin.schools.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back to schools</a>
     </x-slot:actions>
@@ -48,10 +48,10 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="card-title">3. School admin login</h2></div>
+                <div class="card-header"><h2 class="card-title">3. Principal login</h2></div>
                 <div class="card-body grid gap-5 sm:grid-cols-2">
-                    <x-form.input name="admin_name" label="Admin full name" required />
-                    <x-form.input name="admin_email" type="email" label="Admin email (username)" required autocomplete="off" />
+                    <x-form.input name="admin_name" label="Principal's full name" required />
+                    <x-form.input name="admin_email" type="email" label="Principal's email (used to sign in)" required autocomplete="off" />
                     <x-form.input name="admin_password" type="password" label="Password" class="sm:col-span-2" autocomplete="new-password"
                         hint="Leave blank to generate a secure password. It will be shown once after saving." />
                 </div>
@@ -99,7 +99,7 @@
                 <ol class="mt-2 list-decimal space-y-1 pl-5">
                     <li>The school's private workspace is created.</li>
                     <li>The portal goes live on its own address.</li>
-                    <li>You get the admin login to share with the school.</li>
+                    <li>You get the principal's login to share with the school. The principal then adds school admins and teachers.</li>
                 </ol>
             </div>
 

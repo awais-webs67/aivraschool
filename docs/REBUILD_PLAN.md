@@ -53,7 +53,7 @@ Role move for existing schools:
 - Fee structure (a setting) sits inside the Fees work tabs.
 - The dashboard repeats the setup checklist forever, even when it is done.
 
-## 4. Bugs found
+## 4. Bugs found (all fixed)
 
 1. Super Admin announcements (e.g. "add your classes from School setup") are shown to teachers and staff.
 2. Teachers can list every student, family and discipline record in the school, not only their classes.
@@ -61,7 +61,13 @@ Role move for existing schools:
 4. Uploads of all schools share one folder (`students/`, `staff/` …) instead of a folder per school.
 5. Teacher dashboard shows nothing to act on.
 
-Automated crawl of every page for all 8 roles found no server errors or browser console errors.
+6. One receipt was listed several times on the fee overview.
+7. Diary attachments of another class could be downloaded by a teacher; deleting another person's diary entry
+   was allowed by the attendance module instead of the diary module.
+8. A switched-off login stayed signed in until its session ended.
+9. Links to student profiles were shown to admins who cannot open them.
+
+Automated crawl of every page for all 8 roles found no server errors or browser console errors, before and after.
 
 ## 5. Security and professionalism (in every phase, plus a final pass)
 
@@ -92,6 +98,6 @@ Primary job: get the day's work done fast (attendance, fees, messages) and see t
 | 1 ✅ | Access model: principal, school admins with modules, teacher scope, role move, "Admins & access" screen | Tests pass for every panel; old schools upgrade cleanly |
 | 2 ✅ | Menus per panel, duplicates removed, settings and account separated | Each panel shows only its own features |
 | 3 ✅ | Missing modules: Expenses, parent–teacher messages with notifications, teacher announcements, lesson plan in the diary | Usable on phone and desktop, with tests |
-| 4 | New design system and new home screens for each panel | Every page re-checked at phone and desktop width |
-| 5 | Super Admin panel: grouped menu, school monitoring (usage, last sign-in), announcements to principals only | — |
-| 6 | Security pass and bug fixes above | Headers, 2FA, lockout, per-school files, permission tests |
+| 4 ✅ | New design system and new home screens for each panel | Every page re-checked at phone and desktop width |
+| 5 ✅ | Super Admin panel: grouped menu, school monitoring (usage, last sign-in), announcements to principals only | — |
+| 6 ✅ | Security pass and bug fixes above | Headers, 2FA, lockout, per-school files, permission tests |

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HasTwoFactor;
 use App\Support\SchoolAccess;
 use App\Support\Tenancy\BelongsToSchool;
 use Database\Factories\UserFactory;
@@ -16,11 +17,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * A person using one school's portal (admin, principal, staff, teacher...).
  */
 #[Fillable(['school_id', 'name', 'email', 'phone', 'password', 'role', 'permissions', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use BelongsToSchool, HasFactory;
+    use BelongsToSchool, HasFactory, HasTwoFactor;
 
     /** The people who use a school portal (see docs/REBUILD_PLAN.md). */
     public const ROLES = [
@@ -65,6 +66,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'permissions' => 'array',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 

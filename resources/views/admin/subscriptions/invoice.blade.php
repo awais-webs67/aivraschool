@@ -18,7 +18,7 @@
             <a href="{{ url()->previous() }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
         @endif
         <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="window.print()" class="btn {{ $payUrl ? 'btn-secondary' : 'btn-primary' }}"><x-icon name="printer" size="4" /> Print / Save as PDF</button>
+            <button type="button" data-print class="btn {{ $payUrl ? 'btn-secondary' : 'btn-primary' }}"><x-icon name="printer" size="4" /> Print / Save as PDF</button>
             @if ($payUrl)<a href="{{ $payUrl }}" class="btn btn-primary"><x-icon name="credit-card" size="4" /> Pay {{ money($subscription->amount, true) }} by card</a>@endif
         </div>
     </div>

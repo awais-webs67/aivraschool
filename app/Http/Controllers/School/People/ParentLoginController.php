@@ -45,7 +45,7 @@ class ParentLoginController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
-            'password' => ['nullable', Password::min(6)],
+            'password' => ['nullable', Password::min(8)->letters()->numbers()],
         ]);
         $phone = User::normalizePhone($data['phone']);
         if (! $phone) {

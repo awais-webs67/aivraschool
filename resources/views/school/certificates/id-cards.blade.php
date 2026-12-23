@@ -7,7 +7,7 @@
 <body class="bg-canvas p-4">
     <div class="no-print mx-auto mb-4 flex max-w-4xl items-center justify-between gap-2">
         <p class="text-sm text-body">{{ $students->count() }} ID cards · {{ $section->label() }}</p>
-        <button type="button" onclick="window.print()" class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     <div class="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2">
         @forelse ($students as $s)

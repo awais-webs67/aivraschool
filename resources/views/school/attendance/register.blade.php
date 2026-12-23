@@ -5,7 +5,7 @@
         @if ($month->lt(today()->startOfMonth()))
             <a href="{{ route('school.attendance.register', [$section, 'month' => $month->copy()->addMonth()->format('Y-m')]) }}" class="btn btn-secondary" aria-label="Next month"><x-icon name="arrow-right" size="4" /></a>
         @endif
-        <button type="button" onclick="window.print()" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
     </x-slot:actions>
 
     <div class="card">

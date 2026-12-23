@@ -8,7 +8,7 @@
         <x-logo-mark class="mx-auto size-14" />
         <h1 class="font-display mt-6 text-3xl text-ink">We're updating AivraSol</h1>
         <p class="mt-3 text-body">New features are being installed. Please try again in a few minutes.</p>
-        <button type="button" onclick="location.reload()" class="btn btn-primary mt-8"><x-icon name="refresh" size="4" /> Try again</button>
+        <button type="button" data-reload class="btn btn-primary mt-8"><x-icon name="refresh" size="4" /> Try again</button>
     </main>
 </body>
 </html>

@@ -24,7 +24,7 @@ class ImpersonationController extends Controller
         $admin = $school->users()->where('is_active', true)->where('role', 'principal')->orderBy('id')->first();
 
         if (! $admin) {
-            return back()->with('error', 'This school has no active admin account to sign in as.');
+            return back()->with('error', 'This school has no active principal login to sign in as.');
         }
 
         Auth::guard('school')->login($admin);

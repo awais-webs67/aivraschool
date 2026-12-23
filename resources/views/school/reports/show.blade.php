@@ -2,12 +2,12 @@
     <x-slot:actions>
         <a href="{{ route('school.reports.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Reports</a>
         <a data-no-progress href="{{ route('school.reports.show', [$key, 'month' => $month->format('Y-m'), 'export' => 1]) }}" class="btn btn-secondary"><x-icon name="download" size="4" /> CSV</a>
-        <button type="button" onclick="window.print()" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-secondary"><x-icon name="printer" size="4" /> Print</button>
     </x-slot:actions>
 
     @if ($key !== 'strength')
         <form method="GET" class="mb-4 flex items-center gap-2">
-            <input type="month" name="month" value="{{ $month->format('Y-m') }}" class="input w-auto" aria-label="Month" onchange="this.form.submit()">
+            <input type="month" name="month" value="{{ $month->format('Y-m') }}" class="input w-auto" aria-label="Month" data-autosubmit>
             <span class="text-sm text-muted">{{ $month->format('F Y') }}</span>
         </form>
     @endif

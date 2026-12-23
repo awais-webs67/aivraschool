@@ -43,6 +43,8 @@ Route::prefix('{school}')
         Route::middleware('guest:school')->group(function () {
             Route::get('login', [School\LoginController::class, 'create'])->name('login');
             Route::post('login', [School\LoginController::class, 'store'])->name('login.store');
+            Route::get('login/code', [School\LoginController::class, 'challenge'])->name('two-factor');
+            Route::post('login/code', [School\LoginController::class, 'verifyCode'])->middleware('throttle:10,1')->name('two-factor.store');
             Route::get('forgot-password', [School\PasswordResetController::class, 'request'])->name('password.request');
             Route::post('forgot-password', [School\PasswordResetController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
             Route::get('reset-password/{token}', [School\PasswordResetController::class, 'edit'])->name('password.reset');
@@ -56,6 +58,9 @@ Route::prefix('{school}')
             Route::get('account', [School\AccountController::class, 'show'])->name('account');
             Route::put('account', [School\AccountController::class, 'update'])->name('account.update');
             Route::put('account/password', [School\AccountController::class, 'password'])->middleware('throttle:6,1')->name('account.password');
+            Route::post('account/two-factor', [School\AccountController::class, 'enableTwoFactor'])->middleware('throttle:6,1')->name('account.two-factor.enable');
+            Route::post('account/two-factor/confirm', [School\AccountController::class, 'confirmTwoFactor'])->middleware('throttle:10,1')->name('account.two-factor.confirm');
+            Route::delete('account/two-factor', [School\AccountController::class, 'disableTwoFactor'])->middleware('throttle:6,1')->name('account.two-factor.disable');
 
             // AI assistant: principals analyse, admins can also confirm suggested changes
             Route::middleware('school.can:setup')->group(function () {

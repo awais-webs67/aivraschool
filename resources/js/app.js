@@ -616,3 +616,16 @@ document.querySelectorAll('[data-poll]').forEach((list) => {
     setInterval(check, 8000);
     document.addEventListener('visibilitychange', check);
 });
+
+// Small actions that used to be inline handlers (kept out of the HTML so the Content-Security-Policy can forbid inline script)
+document.addEventListener('click', (event) => {
+    const el = event.target.closest('[data-print], [data-reload], [data-dialog-open], [data-dialog-close]');
+    if (!el) return;
+    if (el.hasAttribute('data-print')) window.print();
+    else if (el.hasAttribute('data-reload')) window.location.reload();
+    else if (el.dataset.dialogOpen) document.querySelector(el.dataset.dialogOpen)?.showModal();
+    else el.closest('dialog')?.close();
+});
+document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
+});

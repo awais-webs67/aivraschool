@@ -106,7 +106,7 @@ class FamiliesTest extends TestCase
         $twin = $this->student($school, $one, 'Zara Raza', ['father_phone' => '0300 9990000']); // admitted with mother's number
         $this->actingAsRole($school);
 
-        $this->post($this->portal('families/'.$ali->family_id.'/parent-login'), ['name' => 'Raza Ahmed', 'phone' => '0300-1234567', 'password' => 'secret1'])->assertSessionHasNoErrors();
+        $this->post($this->portal('families/'.$ali->family_id.'/parent-login'), ['name' => 'Raza Ahmed', 'phone' => '0300-1234567', 'password' => 'secret12'])->assertSessionHasNoErrors();
         $parent = User::withoutGlobalScopes()->where('role', 'parent')->firstOrFail();
         $this->assertEqualsCanonicalizing([$ali->id, $sara->id], $parent->children()->withoutGlobalScopes()->pluck('students.id')->all());
 

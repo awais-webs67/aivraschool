@@ -13,7 +13,7 @@ use App\Models\Plan;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Section;
-use App\Models\Subject;
+use App\Models\Student;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Services\SchoolProvisioner;
@@ -129,10 +129,12 @@ class SchoolController extends Controller
         $admins = $school->users()->where('role', 'principal')->orderBy('id')->get();
 
         $usage = $school->run(fn () => [
-            'Users' => User::query()->count(),
+            'Students' => Student::query()->active()->count(),
+            'School admins' => User::query()->where('role', 'admin')->where('is_active', true)->count(),
+            'Teachers' => User::query()->where('role', 'teacher')->where('is_active', true)->count(),
+            'Parents' => User::query()->where('role', 'parent')->where('is_active', true)->count(),
             'Classes' => SchoolClass::query()->count(),
             'Sections' => Section::query()->count(),
-            'Subjects' => Subject::query()->count(),
         ]);
 
         return view('admin.schools.show', [

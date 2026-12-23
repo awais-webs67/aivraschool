@@ -18,9 +18,16 @@ class Uploads
     /** Validation rules for an attachment: PDF, Office files or images up to 5 MB. */
     public const FILE_RULES = ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx,txt', 'max:5120'];
 
+    /** Saves an upload; inside a school portal it goes under that school's own folder (schools/{id}/...). */
     public static function store(?UploadedFile $file, string $folder): ?string
     {
-        return $file ? $file->storeAs($folder, Str::random(32).'.'.$file->extension()) : null;
+        if (! $file) {
+            return null;
+        }
+
+        $school = current_school();
+
+        return $file->storeAs(($school ? 'schools/'.$school->id.'/' : '').$folder, Str::random(32).'.'.$file->extension());
     }
 
     /** Replace an old file with a new upload (keeps the old one when nothing was uploaded). */

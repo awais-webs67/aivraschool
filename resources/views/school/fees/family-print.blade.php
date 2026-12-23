@@ -12,7 +12,7 @@
             <a href="{{ $single && $families->isNotEmpty() ? route('school.families.show', $families->first()) : route('school.families.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
             <p class="text-sm text-body">{{ $families->count() }} family {{ str('voucher')->plural($families->count()) }}{{ $month ? ' · families with a voucher for '.$month->format('F Y') : '' }} · 3 copies each (bank, school, parent). Each lists everything the family owes.</p>
         </div>
-        <button type="button" onclick="window.print()" class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     @forelse ($families as $family)
         @php

@@ -4,7 +4,7 @@
         <section class="card xl:col-span-2">
             <div class="card-header flex-wrap gap-2">
                 <h2 class="card-title">Visitors · {{ $date->format('d M Y') }}</h2>
-                <form method="GET"><input type="date" name="date" value="{{ $date->toDateString() }}" class="input w-auto py-1.5 text-sm" aria-label="Date" onchange="this.form.submit()"></form>
+                <form method="GET"><input type="date" name="date" value="{{ $date->toDateString() }}" class="input w-auto py-1.5 text-sm" aria-label="Date" data-autosubmit></form>
             </div>
             <ul class="divide-y divide-line">
                 @forelse ($visitors as $v)

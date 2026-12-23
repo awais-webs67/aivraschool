@@ -8,7 +8,7 @@
 <body class="bg-canvas p-4">
     <div class="no-print mx-auto mb-4 flex max-w-3xl justify-between gap-2">
         <a href="{{ route('school.certificates.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
-        <button type="button" onclick="window.print()" class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
+        <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     <main class="sheet mx-auto max-w-3xl border-8 border-double border-ink bg-white p-8 text-ink shadow-card sm:p-12">
         <header class="text-center">

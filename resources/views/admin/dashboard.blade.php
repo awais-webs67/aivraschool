@@ -125,7 +125,7 @@
                 <div class="card-body flex flex-col items-center py-14 text-center">
                     <span class="grid size-14 place-items-center rounded-full bg-brand-tint text-brand-text"><x-icon name="building" size="7" /></span>
                     <p class="mt-4 text-lg font-semibold text-ink">Add your first school</p>
-                    <p class="mt-1 max-w-sm text-sm text-muted">Create a school, pick a plan and AivraSol sets up its portal and admin login automatically.</p>
+                    <p class="mt-1 max-w-sm text-sm text-muted">Create a school, pick a plan and AivraSol sets up its portal and principal login automatically.</p>
                 </div>
             @else
                 <ul class="divide-y divide-line">

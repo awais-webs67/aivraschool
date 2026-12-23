@@ -1,7 +1,7 @@
 <x-layouts.school heading="Timetable" subheading="Cover the lessons of teachers who are absent or on leave.">
     @include('school.timetable._nav')
     <form method="GET" class="mb-6 flex flex-wrap items-center gap-2">
-        <input type="date" name="date" value="{{ $date->toDateString() }}" class="input w-auto" aria-label="Date" onchange="this.form.submit()">
+        <input type="date" name="date" value="{{ $date->toDateString() }}" class="input w-auto" aria-label="Date" data-autosubmit>
         <span class="text-sm font-medium text-ink">{{ $date->format('l, d M Y') }}</span>
     </form>
 
