@@ -136,7 +136,7 @@ class StaffController extends Controller
     {
         return view('school.staff.class-teachers', [
             'sections' => Section::query()->with('schoolClass')->get()->sortBy(fn ($s) => [$s->schoolClass?->sort_order, $s->name])->values(),
-            'teachers' => Staff::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($s) => [$s->id => $s->name.($s->designation ? ' · '.$s->designation : '')]),
+            'teachers' => Staff::query()->active()->orderBy('name')->get()->mapWithKeys(fn ($s) => [$s->id => $s->name.($s->designation ? ', '.$s->designation : '')]),
         ]);
     }
 

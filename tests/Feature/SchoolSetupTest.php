@@ -46,7 +46,7 @@ class SchoolSetupTest extends TestCase
             $this->get($this->url($page))->assertOk();
         }
 
-        $this->get($this->schoolUrl('greenfield', 'dashboard'))->assertOk()->assertSee('Set up your school');
+        $this->get($this->schoolUrl('greenfield', 'dashboard'))->assertOk()->assertSee('Finish setting up your school');
     }
 
     public function test_teachers_cannot_open_setup(): void

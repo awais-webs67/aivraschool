@@ -74,7 +74,7 @@ class MarksController extends Controller
 
         Activity::log('exam.marks', "Entered {$paper->subject?->name} marks of {$section->label()} for {$exam->name}");
 
-        return redirect()->route('school.exams.show', $exam)->with('success', "{$saved} marks saved for {$section->label()} · {$paper->subject?->name}.");
+        return redirect()->route('school.exams.show', $exam)->with('success', "{$saved} marks saved for {$section->label()}, {$paper->subject?->name}.");
     }
 
     /** Teachers only for their own sections; the paper must belong to the section's class. */

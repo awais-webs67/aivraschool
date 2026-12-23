@@ -3,7 +3,7 @@
         <a href="{{ route('school.students.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Students</a>
     </x-slot:actions>
 
-    <form method="GET" class="card mb-6 flex flex-wrap items-end gap-3 p-4">
+    <form method="GET" class="mb-6 flex flex-wrap items-end gap-3">
         @include('school.partials.section-select', ['name' => 'from', 'label' => 'Students of', 'groups' => $groups, 'value' => $from?->id, 'class' => 'min-w-0 flex-1 sm:max-w-xs'])
         <button class="btn btn-secondary">Show students</button>
     </form>
@@ -16,7 +16,7 @@
                 @csrf
                 <input type="hidden" name="from" value="{{ $from->id }}">
                 <div class="card-header flex-wrap gap-3">
-                    <h2 class="card-title">{{ $from->label() }} · {{ $students->count() }} students</h2>
+                    <h2 class="card-title">{{ $from->label() }}, {{ $students->count() }} students</h2>
                     <label class="flex items-center gap-2 text-sm text-body"><input type="checkbox" class="checkbox" checked data-check-all="students[]"> Tick all</label>
                 </div>
                 @error('students')<p class="error px-5 pt-3">{{ $message }}</p>@enderror

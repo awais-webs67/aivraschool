@@ -6,7 +6,7 @@
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-stat label="Total schools" :value="number_format($total)" icon="building" tone="neutral"
-            :hint="($counts['active'] ?? 0).' active · '.($counts['trial'] ?? 0).' on trial'" />
+            :hint="($counts['active'] ?? 0).' active, '.($counts['trial'] ?? 0).' on trial'" />
         <x-stat label="Monthly recurring revenue" :value="money($mrr)" icon="trending" tone="brand" hint="From active subscriptions" />
         <x-stat label="Collected this month" :value="money($collectedThisMonth)" icon="banknotes" tone="success"
             :hint="$change === null ? 'Nothing collected last month' : ($change >= 0 ? '▲ ' : '▼ ').abs($change).'% vs last month'" />
@@ -34,7 +34,7 @@
             <div class="card-header">
                 <div>
                     <h2 class="card-title">Revenue collected</h2>
-                    <p class="text-sm text-muted">Last 12 months · {{ money(array_sum(array_column($revenue, 'value'))) }}</p>
+                    <p class="text-sm text-muted">Last 12 months, {{ money(array_sum(array_column($revenue, 'value'))) }}</p>
                 </div>
                 @can('reports')<a href="{{ route('admin.reports') }}" class="text-sm font-medium text-brand-text hover:underline">Full report</a>@endcan
             </div>
@@ -108,7 +108,7 @@
             <div class="card-header">
                 <div>
                     <h2 class="card-title">New schools</h2>
-                    <p class="text-sm text-muted">Last 12 months · {{ (int) array_sum(array_column($growth, 'value')) }}</p>
+                    <p class="text-sm text-muted">Last 12 months, {{ (int) array_sum(array_column($growth, 'value')) }}</p>
                 </div>
             </div>
             <div class="card-body pt-10"><x-bar-chart :series="$growth" tone="info" height="h-32" compact /></div>
@@ -134,7 +134,7 @@
                             <x-school-badge :school="$school" size="sm" />
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('admin.schools.show', $school) }}" class="block truncate font-medium text-ink hover:text-brand-text">{{ $school->name }}</a>
-                                <p class="truncate text-xs text-muted">{{ $school->displayUrl() }} · {{ $school->plan?->name ?? 'No plan' }}</p>
+                                <p class="truncate text-xs text-muted">{{ $school->displayUrl() }}, {{ $school->plan?->name ?? 'No plan' }}</p>
                             </div>
                             <div class="hidden sm:block">@include('admin.partials.school-status')</div>
                             <span class="tabular hidden shrink-0 text-xs text-muted md:block">{{ $school->created_at->format('d M Y') }}</span>

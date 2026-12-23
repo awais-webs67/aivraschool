@@ -12,7 +12,7 @@
                     @forelse ($complaints as $c)
                         <li class="px-5 py-4">
                             <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">{{ $c->from_name }}</span><span class="badge {{ $c->kind === 'suggestion' ? 'badge-info' : 'badge-neutral' }}">{{ ucfirst($c->kind) }}</span><span class="badge {{ $c->statusBadge() }}">{{ \App\Models\Complaint::STATUSES[$c->status] }}</span></p>
-                            <p class="text-xs text-muted">{{ $c->created_at->format('d M Y') }}{{ $c->category ? ' · '.$c->category : '' }}{{ $c->phone ? ' · '.$c->phone : '' }}</p>
+                            <p class="text-xs text-muted">{{ $c->created_at->format('d M Y') }}{{ $c->category ? ', '.$c->category : '' }}{{ $c->phone ? ', '.$c->phone : '' }}</p>
                             <p class="mt-1 text-sm break-words whitespace-pre-line text-body">{{ $c->details }}</p>
                             <form method="POST" action="{{ route('school.visitors.complaints.update', $c) }}" class="mt-3 grid gap-2 sm:grid-cols-[1fr_10rem_auto]">
                                 @csrf

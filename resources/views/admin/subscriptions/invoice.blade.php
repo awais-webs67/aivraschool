@@ -31,7 +31,7 @@
                 <div class="mt-4 text-sm text-body">
                     <p class="font-semibold text-ink">{{ $company['company_name'] }}</p>
                     @if ($company['company_address'])<p>{{ $company['company_address'] }}</p>@endif
-                    <p>{{ collect([$company['company_email'], $company['company_phone']])->filter()->join(' · ') }}</p>
+                    <p>{{ collect([$company['company_email'], $company['company_phone']])->filter()->join(', ') }}</p>
                     @if ($company['tax_id'])<p>Tax ID: {{ $company['tax_id'] }}</p>@endif
                 </div>
             </div>
@@ -52,7 +52,7 @@
                         @if ($school->principal_name)<p>{{ $school->principal_name }}</p>@endif
                         @if ($school->address)<p>{{ $school->address }}</p>@endif
                         <p>{{ collect([$school->city, $school->country])->filter()->join(', ') }}</p>
-                        <p>{{ collect([$school->email, $school->phone])->filter()->join(' · ') }}</p>
+                        <p>{{ collect([$school->email, $school->phone])->filter()->join(', ') }}</p>
                     </div>
                 @endif
             </div>
@@ -61,7 +61,7 @@
                 <p class="mt-2 text-sm text-ink">{{ $subscription->starts_at->format('d M Y') }} – {{ $subscription->ends_at?->format('d M Y') ?? 'Lifetime' }}</p>
                 @if ($subscription->paid_at)
                     <p class="mt-3 text-xs font-semibold tracking-wide text-muted uppercase">Paid on</p>
-                    <p class="mt-1 text-sm text-ink">{{ $subscription->paid_at->format('d M Y') }}{{ $subscription->payment_method ? ' · '.\Illuminate\Support\Str::headline($subscription->payment_method) : '' }}</p>
+                    <p class="mt-1 text-sm text-ink">{{ $subscription->paid_at->format('d M Y') }}{{ $subscription->payment_method ? ', '.\Illuminate\Support\Str::headline($subscription->payment_method) : '' }}</p>
                     @if ($subscription->payment_reference)<p class="text-xs text-muted">Ref: {{ $subscription->payment_reference }}</p>@endif
                 @endif
             </div>
@@ -83,7 +83,7 @@
                     <tr class="border-b border-line">
                         <td class="px-3 py-4">
                             <p class="font-medium text-ink">AivraSol {{ $subscription->plan_name }} plan</p>
-                            <p class="text-xs text-muted">{{ config('skooline.billing_models.'.$subscription->billing_model.'.label', $subscription->billing_model) }} subscription{{ $subscription->student_count ? ' · '.$subscription->student_count.' students' : '' }}</p>
+                            <p class="text-xs text-muted">{{ config('skooline.billing_models.'.$subscription->billing_model.'.label', $subscription->billing_model) }} subscription{{ $subscription->student_count ? ', '.$subscription->student_count.' students' : '' }}</p>
                         </td>
                         <td class="tabular px-3 py-4 text-right">1</td>
                         <td class="tabular px-3 py-4 text-right font-medium text-ink">{{ money($subtotal, true) }}</td>

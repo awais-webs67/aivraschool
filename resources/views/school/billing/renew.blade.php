@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
-    @include('partials.head', ['title' => 'Renew · '.$school->name])
+    @include('partials.head', ['title' => 'Renew, '.$school->name])
     <meta name="robots" content="noindex">
 </head>
 <body class="min-h-full bg-canvas px-4 py-10">

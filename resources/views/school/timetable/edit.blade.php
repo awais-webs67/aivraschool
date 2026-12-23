@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Edit timetable · '.$section->label()" subheading="Pick the subject and teacher for each period. A teacher can't be in two classes at the same time.">
+<x-layouts.school :heading="'Edit timetable, '.$section->label()" subheading="Pick the subject and teacher for each period. A teacher can't be in two classes at the same time.">
     <x-slot:actions>
         <a href="{{ route('school.timetable.index', ['section' => $section->id]) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
     </x-slot:actions>

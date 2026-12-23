@@ -81,7 +81,7 @@
 
                 <div class="animate-float absolute -bottom-6 -left-4 hidden items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 shadow-pop sm:flex">
                     <span class="grid size-9 place-items-center rounded-full bg-success-tint text-success"><x-icon name="banknotes" size="4" /></span>
-                    <div><p class="text-xs text-muted">Fee received</p><p class="text-sm font-semibold text-ink">Grade 7-B · Ayesha K.</p></div>
+                    <div><p class="text-xs text-muted">Fee received</p><p class="text-sm font-semibold text-ink">Grade 7-B, Ayesha K.</p></div>
                 </div>
                 <div class="animate-float-slow absolute -top-5 -right-3 hidden items-center gap-2.5 rounded-lg border border-line bg-white px-3.5 py-2.5 shadow-pop md:flex">
                     <span class="animate-pulse-dot size-2.5 rounded-full bg-brand"></span>
@@ -317,7 +317,7 @@
                             </p>
                             <p class="mt-2 text-xs text-muted">
                                 {{ $plan->max_students ? 'Up to '.number_format($plan->max_students).' students' : 'Unlimited students' }}
-                                · {{ $plan->max_branches }} {{ \Illuminate\Support\Str::plural('campus', $plan->max_branches) }}
+                               , {{ $plan->max_branches }} {{ \Illuminate\Support\Str::plural('campus', $plan->max_branches) }}
                             </p>
                             <ul class="mt-6 flex-1 space-y-2.5 border-t border-line pt-6 text-sm">
                                 @foreach (collect($plan->modules)->take(8) as $key)

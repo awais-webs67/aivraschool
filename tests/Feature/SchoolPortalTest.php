@@ -24,7 +24,7 @@ class SchoolPortalTest extends TestCase
         $this->post($this->schoolUrl('greenfield', 'login'), ['email' => 'ADMIN@greenfield.test', 'password' => 'secret-pass-1'])
             ->assertRedirect($this->schoolUrl('greenfield', 'dashboard'));
 
-        $this->get($this->schoolUrl('greenfield', 'dashboard'))->assertOk()->assertSee('Your modules');
+        $this->get($this->schoolUrl('greenfield', 'dashboard'))->assertOk()->assertSee('Today')->assertDontSee('Your modules');
 
         $this->post($this->schoolUrl('greenfield', 'logout'))->assertRedirect($this->schoolUrl('greenfield', 'login'));
         $this->assertGuest('school');

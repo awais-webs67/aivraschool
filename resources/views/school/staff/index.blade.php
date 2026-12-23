@@ -7,11 +7,11 @@
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-stat label="Active staff" :value="number_format($counts['active'])" icon="briefcase" tone="brand" />
         <x-stat label="Teaching" :value="number_format($counts['teaching'])" icon="book-open" tone="info" />
-        <x-stat label="With portal login" :value="number_format($counts['logins'])" icon="lock" tone="success" />
+        <x-stat label="With portal login" :value="number_format($counts['logins'])" icon="lock" tone="neutral" />
         <x-stat label="Left" :value="number_format($counts['left'])" icon="logout" tone="neutral" />
     </div>
 
-    <form method="GET" class="card mt-6 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto]">
+    <form method="GET" class="mt-6 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
         <label for="q" class="sr-only">Search</label>
         <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Name, employee no., phone or designation" class="input">
         <select name="department" class="input sm:w-44" aria-label="Department">
@@ -43,7 +43,7 @@
                             @include('school.staff._avatar', ['m' => $m])
                             <div class="min-w-[10rem] flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $m->name }}</p>
-                                <p class="truncate text-xs text-muted">{{ $m->employee_no }} · {{ collect([$m->designation, $m->department])->filter()->join(', ') ?: 'No designation' }}</p>
+                                <p class="truncate text-xs text-muted">{{ $m->employee_no }}, {{ collect([$m->designation, $m->department])->filter()->join(', ') ?: 'No designation' }}</p>
                             </div>
                             <p class="hidden text-sm text-body md:block">{{ $m->phone ?? '' }}</p>
                             <div class="flex flex-wrap gap-1">

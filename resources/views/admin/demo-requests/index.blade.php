@@ -33,7 +33,7 @@
                             <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint font-semibold text-brand-text">{{ strtoupper(mb_substr($lead->school_name, 0, 1)) }}</span>
                             <div class="min-w-[12rem] flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $lead->school_name }}</p>
-                                <p class="truncate text-sm text-muted">{{ $lead->name }} · {{ $lead->phone }}{{ $lead->city ? ' · '.$lead->city : '' }}{{ $lead->students ? ' · '.number_format($lead->students).' students' : '' }}</p>
+                                <p class="truncate text-sm text-muted">{{ $lead->name }}, {{ $lead->phone }}{{ $lead->city ? ', '.$lead->city : '' }}{{ $lead->students ? ', '.number_format($lead->students).' students' : '' }}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($lead->followUpDue())<span class="badge badge-warning"><x-icon name="clock" size="3" /> Follow up</span>@endif

@@ -12,38 +12,6 @@
         </div>
     @endforeach
 
-    @if ($setup && $remaining > 0)
-        <section class="card mb-6 border-brand/40">
-            <div class="card-header">
-                <div>
-                    <h2 class="card-title">Set up your school</h2>
-                    <p class="text-sm text-muted">{{ count($setup) - $remaining }} of {{ count($setup) }} steps done</p>
-                </div>
-                <div class="h-2 w-40 overflow-hidden rounded-full bg-chip" role="progressbar" aria-valuemin="0" aria-valuemax="{{ count($setup) }}" aria-valuenow="{{ count($setup) - $remaining }}">
-                    <div class="h-full rounded-full bg-brand" style="width: {{ round((count($setup) - $remaining) / count($setup) * 100) }}%"></div>
-                </div>
-            </div>
-            <ol class="divide-y divide-line">
-                @foreach ($setup as $i => $step)
-                    <li>
-                        <a href="{{ route($step['route']) }}" class="flex items-center gap-4 px-5 py-3.5 hover:bg-canvas">
-                            @if ($step['done'])
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-success text-white"><x-icon name="check" size="4" /></span>
-                            @else
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full border-2 border-line-strong text-sm font-semibold text-muted">{{ $i + 1 }}</span>
-                            @endif
-                            <span class="min-w-0 flex-1">
-                                <span class="block text-sm font-medium {{ $step['done'] ? 'text-muted line-through' : 'text-ink' }}">{{ $step['label'] }}</span>
-                                <span class="block text-xs text-muted">{{ $step['hint'] }}</span>
-                            </span>
-                            <x-icon name="chevron-right" size="4" class="text-muted" />
-                        </a>
-                    </li>
-                @endforeach
-            </ol>
-        </section>
-    @endif
-
     @if ($overview)
         @php
             $figures = array_filter([
@@ -85,6 +53,34 @@
             </section>
         @endif
 
+    @endif
+
+    @if ($setup && $remaining > 0)
+        <section class="card mt-6">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Finish setting up your school</h2>
+                    <p class="text-sm text-muted">{{ count($setup) - $remaining }} of {{ count($setup) }} done</p>
+                </div>
+                <div class="h-1.5 w-32 overflow-hidden rounded-full bg-chip" role="progressbar" aria-valuemin="0" aria-valuemax="{{ count($setup) }}" aria-valuenow="{{ count($setup) - $remaining }}">
+                    <div class="h-full rounded-full bg-brand" style="width: {{ round((count($setup) - $remaining) / count($setup) * 100) }}%"></div>
+                </div>
+            </div>
+            <ul class="divide-y divide-line">
+                @foreach (collect($setup)->where('done', false) as $step)
+                    <li>
+                        <a href="{{ route($step['route']) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-canvas">
+                            <span class="size-2 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>
+                            <span class="min-w-0 flex-1"><span class="text-sm font-medium text-ink">{{ $step['label'] }}</span> <span class="text-sm text-muted">{{ $step['hint'] }}</span></span>
+                            <x-icon name="chevron-right" size="4" class="text-muted" />
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if ($overview)
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
             @if ($user->allows('attendance.all'))
             <section class="card">
@@ -137,7 +133,7 @@
                     @forelse ($teaching['lessons'] as $l)
                         <li class="flex items-center gap-3 px-5 py-2.5 text-sm">
                             <span class="w-24 shrink-0 text-xs text-muted tabular">{{ $l['entry']?->period?->timeRange() }}</span>
-                            <span class="min-w-0 flex-1 truncate font-medium text-ink">{{ $l['entry']?->subject?->name ?? 'Lesson' }} · {{ $l['entry']?->section?->label() }}</span>
+                            <span class="min-w-0 flex-1 truncate font-medium text-ink">{{ $l['entry']?->subject?->name ?? 'Lesson' }}, {{ $l['entry']?->section?->label() }}</span>
                             @if ($l['cover'])<span class="badge badge-warning">Cover</span>@endif
                         </li>
                     @empty
@@ -163,7 +159,7 @@
                     @endforelse
                 </ul>
                 @if ($teaching['myLeave'])
-                    <p class="border-t border-line px-5 py-3 text-xs text-muted">Last leave request: {{ $teaching['myLeave']->period() }} · <span class="badge {{ $teaching['myLeave']->statusBadge() }}">{{ ucfirst($teaching['myLeave']->status) }}</span></p>
+                    <p class="border-t border-line px-5 py-3 text-xs text-muted">Last leave request: {{ $teaching['myLeave']->period() }}, <span class="badge {{ $teaching['myLeave']->statusBadge() }}">{{ ucfirst($teaching['myLeave']->status) }}</span></p>
                 @endif
             </section>
         </div>
@@ -209,23 +205,4 @@
         @endif
     </div>
 
-    @if ($user->allows('setup'))
-        <section class="card mt-6">
-            <div class="card-header">
-                <h2 class="card-title">Your modules</h2>
-                <span class="text-xs text-muted">What your plan includes.</span>
-            </div>
-            <div class="card-body grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                @foreach ($modules as $module)
-                    <div class="flex items-start gap-3 rounded border p-4 {{ $module['enabled'] ? 'border-line bg-white' : 'border-dashed border-line bg-canvas' }}">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-md {{ $module['enabled'] ? 'bg-brand-tint text-brand-text' : 'bg-chip text-muted' }}"><x-icon :name="$module['icon']" /></span>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold {{ $module['enabled'] ? 'text-ink' : 'text-muted' }}">{{ $module['label'] }}</p>
-                            <p class="text-xs text-muted">{{ $module['enabled'] ? $module['description'] : 'Not in your plan. Contact AivraSol to upgrade.' }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
 </x-layouts.school>

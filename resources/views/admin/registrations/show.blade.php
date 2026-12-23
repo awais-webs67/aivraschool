@@ -101,7 +101,7 @@
                 <section class="card">
                     <div class="card-header"><h2 class="card-title">Review</h2></div>
                     <dl class="card-body space-y-3 text-sm">
-                        <div><dt class="text-muted">Decision</dt><dd class="text-ink">{{ $r->statusLabel() }}{{ $r->reviewed_at ? ' · '.$r->reviewed_at->format('d M Y, h:i A') : '' }}</dd></div>
+                        <div><dt class="text-muted">Decision</dt><dd class="text-ink">{{ $r->statusLabel() }}{{ $r->reviewed_at ? ', '.$r->reviewed_at->format('d M Y, h:i A') : '' }}</dd></div>
                         <div><dt class="text-muted">By</dt><dd class="text-ink">{{ $r->reviewer?->name ?? 'Automatic' }}</dd></div>
                         @if ($r->rejection_reason)<div><dt class="text-muted">Reason</dt><dd class="text-ink">{{ $r->rejection_reason }}</dd></div>@endif
                     </dl>
@@ -113,7 +113,7 @@
                 <dl class="card-body space-y-3 text-sm">
                     <div><dt class="text-muted">Plan</dt><dd class="text-ink">{{ $r->plan?->name ?? '—' }}</dd></div>
                     <div><dt class="text-muted">Chose</dt><dd class="text-ink">{{ \App\Models\SchoolRegistration::CHOICES[$r->billing_choice] ?? $r->billing_choice }}</dd></div>
-                    @if ($r->amount)<div><dt class="text-muted">Amount</dt><dd class="text-ink">{{ $r->amount_currency }} {{ number_format((float) $r->amount, 2) }} · {{ $r->isPaid() ? 'paid '.$r->paid_at?->format('d M Y') : 'not paid' }}</dd></div>@endif
+                    @if ($r->amount)<div><dt class="text-muted">Amount</dt><dd class="text-ink">{{ $r->amount_currency }} {{ number_format((float) $r->amount, 2) }}, {{ $r->isPaid() ? 'paid '.$r->paid_at?->format('d M Y') : 'not paid' }}</dd></div>@endif
                     @if ($r->stripe_session_id)<div><dt class="text-muted">Stripe reference</dt><dd class="font-mono text-xs break-all text-ink">{{ $r->stripe_session_id }}</dd></div>@endif
                     @if ($r->admin_notes)<div><dt class="text-muted">Notes</dt><dd class="whitespace-pre-line text-ink">{{ $r->admin_notes }}</dd></div>@endif
                     <div><dt class="text-muted">IP address</dt><dd class="font-mono text-xs text-ink">{{ $r->ip_address ?? '—' }}</dd></div>

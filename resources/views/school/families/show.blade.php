@@ -2,7 +2,7 @@
     $ordinal = fn (int $n) => $n.([1 => 'st', 2 => 'nd', 3 => 'rd'][$n % 100 >= 11 && $n % 100 <= 13 ? 0 : $n % 10] ?? 'th');
     $total = $balances->sum();
 @endphp
-<x-layouts.school :heading="'Family '.$family->code" :subheading="collect([$family->headName(), $family->mainPhone()])->filter()->join(' · ')">
+<x-layouts.school :heading="'Family '.$family->code" :subheading="collect([$family->headName(), $family->mainPhone()])->filter()->join(', ')">
     <x-slot:actions>
         <a href="{{ route('school.families.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Families</a>
         @if ($fees && $total > 0)
@@ -22,7 +22,7 @@
         <div class="space-y-6 xl:col-span-2">
             <section class="card">
                 <div class="card-header">
-                    <div><h2 class="card-title">Children</h2><p class="mt-0.5 text-sm text-muted">{{ $children->count() }} studying · eldest first</p></div>
+                    <div><h2 class="card-title">Children</h2><p class="mt-0.5 text-sm text-muted">{{ $children->count() }} studying, eldest first</p></div>
                 </div>
                 <ul class="divide-y divide-line">
                     @forelse ($children as $i => $child)
@@ -35,7 +35,7 @@
                                 @include('school.students._avatar', ['s' => $child])
                                 <span class="min-w-0">
                                     <span class="block truncate font-semibold text-ink hover:underline">{{ $child->name }}</span>
-                                    <span class="block truncate text-xs text-muted">{{ $child->admission_no }} · {{ $child->classLabel() }}{{ $child->roll_no ? ' · Roll '.$child->roll_no : '' }}</span>
+                                    <span class="block truncate text-xs text-muted">{{ $child->admission_no }}, {{ $child->classLabel() }}{{ $child->roll_no ? ', Roll '.$child->roll_no : '' }}</span>
                                 </span>
                             </a>
                             <div class="flex flex-wrap gap-1">
@@ -43,7 +43,7 @@
                                 @if ($fees && $sibling > 0 && $sibling >= $own)
                                     <span class="badge badge-success">{{ $sibling + 0 }}% sibling discount</span>
                                 @elseif ($own > 0)
-                                    <span class="badge badge-warning">{{ $own + 0 }}% discount{{ $child->category ? ' · '.$child->category : '' }}</span>
+                                    <span class="badge badge-warning">{{ $own + 0 }}% discount{{ $child->category ? ', '.$child->category : '' }}</span>
                                 @endif
                             </div>
                             @if ($fees)
@@ -92,7 +92,7 @@
                             <li><a href="{{ route('school.fees.receipt', $no) }}" target="_blank" class="flex flex-wrap items-center gap-x-4 px-5 py-3 hover:bg-canvas">
                                 <div class="min-w-0 flex-1">
                                     <p class="font-medium text-ink">{{ $no }}</p>
-                                    <p class="truncate text-xs text-muted">{{ $group->first()->paid_on->format('d M Y') }} · {{ \App\Models\FeePayment::METHODS[$group->first()->method] ?? '' }} · {{ $children->concat($former)->whereIn('id', $group->pluck('student_id'))->pluck('name')->join(', ') }}</p>
+                                    <p class="truncate text-xs text-muted">{{ $group->first()->paid_on->format('d M Y') }}, {{ \App\Models\FeePayment::METHODS[$group->first()->method] ?? '' }}, {{ $children->concat($former)->whereIn('id', $group->pluck('student_id'))->pluck('name')->join(', ') }}</p>
                                 </div>
                                 <p class="font-semibold text-success tabular">{{ money($group->sum('amount')) }}</p>
                                 <x-icon name="printer" size="4" class="text-muted" />
@@ -111,7 +111,7 @@
                         <ul class="divide-y divide-line border-b border-line">
                             @foreach ($parents as $p)
                                 <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                                    <span class="min-w-0 flex-1"><span class="font-medium text-ink">{{ $p->name }}</span> <span class="text-muted">· phone {{ $p->phone }}{{ $p->email ? ' · '.$p->email : '' }}</span></span>
+                                    <span class="min-w-0 flex-1"><span class="font-medium text-ink">{{ $p->name }}</span> <span class="text-muted">· phone {{ $p->phone }}{{ $p->email ? ', '.$p->email : '' }}</span></span>
                                     <span class="text-xs text-muted">last sign-in {{ $p->last_login_at?->diffForHumans() ?? 'never' }}</span>
                                 </li>
                             @endforeach
@@ -188,7 +188,7 @@
                         <ul class="divide-y divide-line border-b border-line">
                             @foreach ($lookalikes as $other)
                                 <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                                    <a href="{{ route('school.families.show', $other) }}" class="min-w-0 flex-1 truncate"><span class="font-mono font-semibold text-ink">{{ $other->code }}</span> <span class="text-muted">· {{ $other->headName() }} · {{ $other->active_students_count }} {{ str('child')->plural($other->active_students_count) }}</span></a>
+                                    <a href="{{ route('school.families.show', $other) }}" class="min-w-0 flex-1 truncate"><span class="font-mono font-semibold text-ink">{{ $other->code }}</span> <span class="text-muted">· {{ $other->headName() }}, {{ $other->active_students_count }} {{ str('child')->plural($other->active_students_count) }}</span></a>
                                     <form method="POST" action="{{ route('school.families.merge', $family) }}" data-confirm="Move every child of {{ $other->code }} into {{ $family->code }}? {{ $other->code }} will be removed.">
                                         @csrf
                                         <input type="hidden" name="code" value="{{ $other->code }}">

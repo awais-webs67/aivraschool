@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Result analysis · '.$exam->name" subheading="How each class and subject did.">
+<x-layouts.school :heading="'Result analysis, '.$exam->name" subheading="How each class and subject did.">
     <x-slot:actions><a href="{{ route('school.exams.show', $exam) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a></x-slot:actions>
 
     @if (! $overall)
@@ -16,7 +16,7 @@
                 <ul class="divide-y divide-line">
                     @foreach ($bySection as $row)
                         <li class="px-5 py-3">
-                            <div class="flex items-center justify-between gap-3 text-sm"><a href="{{ route('school.exams.results', [$exam, $row['section']]) }}" class="font-medium text-ink hover:text-brand-text">{{ $row['section']->label() }}</a><span class="text-muted">avg {{ $row['average'] }}% · pass {{ $row['passRate'] }}%</span></div>
+                            <div class="flex items-center justify-between gap-3 text-sm"><a href="{{ route('school.exams.results', [$exam, $row['section']]) }}" class="font-medium text-ink hover:text-brand-text">{{ $row['section']->label() }}</a><span class="text-muted">avg {{ $row['average'] }}%, pass {{ $row['passRate'] }}%</span></div>
                             <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-chip"><div class="h-full rounded-full {{ $row['average'] >= 60 ? 'bg-success' : ($row['average'] >= 40 ? 'bg-warning' : 'bg-danger') }}" style="width: {{ min(100, $row['average']) }}%"></div></div>
                         </li>
                     @endforeach
@@ -27,7 +27,7 @@
                 <ul class="divide-y divide-line">
                     @foreach ($subjects as $row)
                         <li class="px-5 py-3">
-                            <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium text-ink">{{ $row['name'] }}</span><span class="text-muted">avg {{ $row['average'] }}% · pass {{ $row['passRate'] }}%</span></div>
+                            <div class="flex items-center justify-between gap-3 text-sm"><span class="font-medium text-ink">{{ $row['name'] }}</span><span class="text-muted">avg {{ $row['average'] }}%, pass {{ $row['passRate'] }}%</span></div>
                             <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-chip"><div class="h-full rounded-full {{ $row['average'] >= 60 ? 'bg-success' : ($row['average'] >= 40 ? 'bg-warning' : 'bg-danger') }}" style="width: {{ min(100, $row['average']) }}%"></div></div>
                         </li>
                     @endforeach

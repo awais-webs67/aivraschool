@@ -43,7 +43,7 @@
                             <span class="badge {{ $i->badge() }}">{{ $i->kind === 'merit' ? 'Merit' : \App\Models\Incident::SEVERITIES[$i->severity] }}</span>
                         </p>
                         <p class="mt-0.5 text-sm text-body"><span class="font-medium text-ink">{{ $i->category }}:</span> {{ $i->description }}</p>
-                        <p class="text-xs text-muted">{{ $i->date->format('d M Y') }} · {{ $i->reporter?->name }}{{ $i->action_taken ? ' · '.$i->action_taken : '' }}{{ $i->parent_informed ? ' · parent informed' : '' }}</p>
+                        <p class="text-xs text-muted">{{ $i->date->format('d M Y') }}, {{ $i->reporter?->name }}{{ $i->action_taken ? ', '.$i->action_taken : '' }}{{ $i->parent_informed ? ', parent informed' : '' }}</p>
                     </div>
                     @if ($i->reported_by === auth('school')->id() || auth('school')->user()->allows('approvals'))
                         <form method="POST" action="{{ route('school.discipline.destroy', $i) }}" data-confirm="Delete this record?">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger" aria-label="Delete"><x-icon name="trash" size="4" /></button></form>

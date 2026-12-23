@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    @include('partials.head', ['title' => 'ID cards · '.$section->label(), 'index' => false])
+    @include('partials.head', ['title' => 'ID cards, '.$section->label(), 'index' => false])
     <style>@media print { .no-print { display: none !important; } body { background: #fff !important; } .id-card { break-inside: avoid; box-shadow: none !important; } @page { size: A4; margin: 8mm; } }</style>
 </head>
 <body class="bg-canvas p-4">
     <div class="no-print mx-auto mb-4 flex max-w-4xl items-center justify-between gap-2">
-        <p class="text-sm text-body">{{ $students->count() }} ID cards · {{ $section->label() }}</p>
+        <p class="text-sm text-body">{{ $students->count() }} ID cards, {{ $section->label() }}</p>
         <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
     <div class="mx-auto grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2">

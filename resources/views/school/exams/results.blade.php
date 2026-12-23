@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Result sheet · '.$section->label()" :subheading="$exam->name">
+<x-layouts.school :heading="'Result sheet, '.$section->label()" :subheading="$exam->name">
     <x-slot:actions>
         <a href="{{ route('school.exams.show', $exam) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
         <a href="{{ route('school.exams.report-cards', [$exam, $section]) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Report cards</a>
@@ -41,7 +41,7 @@
         </div>
         @php $done = $rows->filter(fn ($r) => $r['percent'] !== null); @endphp
         @if ($done->isNotEmpty())
-            <p class="mt-3 text-sm text-body">Class average <span class="font-semibold text-ink">{{ round($done->avg('percent'), 1) }}%</span> · passed <span class="font-semibold text-ink">{{ $done->where('passed', true)->count() }}/{{ $done->count() }}</span></p>
+            <p class="mt-3 text-sm text-body">Class average <span class="font-semibold text-ink">{{ round($done->avg('percent'), 1) }}%</span>, passed <span class="font-semibold text-ink">{{ $done->where('passed', true)->count() }}/{{ $done->count() }}</span></p>
         @endif
     @endif
 </x-layouts.school>

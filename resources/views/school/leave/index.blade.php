@@ -19,7 +19,7 @@
                                 <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
                                     <div class="min-w-[12rem] flex-1">
                                         <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">{{ $leave->staff?->name }}</span><span class="badge {{ $leave->statusBadge() }}">{{ ucfirst($leave->status) }}</span></p>
-                                        <p class="text-sm text-body">{{ \App\Models\LeaveRequest::TYPES[$leave->type] ?? $leave->type }} · {{ $leave->period() }} · {{ $leave->days }} {{ \Illuminate\Support\Str::plural('day', $leave->days) }}</p>
+                                        <p class="text-sm text-body">{{ \App\Models\LeaveRequest::TYPES[$leave->type] ?? $leave->type }}, {{ $leave->period() }}, {{ $leave->days }} {{ \Illuminate\Support\Str::plural('day', $leave->days) }}</p>
                                         <p class="mt-1 text-sm break-words whitespace-pre-line text-muted">{{ $leave->reason }}</p>
                                         @if ($leave->reviewed_at)<p class="mt-1 text-xs text-muted">{{ ucfirst($leave->status) }} by {{ $leave->reviewer?->name ?? 'admin' }} {{ $leave->reviewed_at->diffForHumans() }}{{ $leave->review_note ? ': '.$leave->review_note : '' }}</p>@endif
                                     </div>

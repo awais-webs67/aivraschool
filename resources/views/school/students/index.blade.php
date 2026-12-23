@@ -11,11 +11,11 @@
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat label="Students" :value="number_format($counts['active'])" icon="users" tone="brand" />
         <x-stat label="Boys" :value="number_format($counts['boys'])" icon="users" tone="info" />
-        <x-stat label="Girls" :value="number_format($counts['girls'])" icon="users" tone="danger" />
-        <x-stat label="New this month" :value="number_format($counts['new'])" icon="plus" tone="success" />
+        <x-stat label="Girls" :value="number_format($counts['girls'])" icon="users" tone="neutral" />
+        <x-stat label="New this month" :value="number_format($counts['new'])" icon="plus" tone="neutral" />
     </div>
 
-    <form method="GET" class="card mt-6 grid gap-3 p-4 md:grid-cols-[1fr_auto_auto_auto_auto]">
+    <form method="GET" class="mt-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto_auto]">
         <label for="q" class="sr-only">Search</label>
         <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Name, admission no., father, phone or family no." class="input">
         @include('school.partials.section-select', ['name' => 'section_id', 'groups' => $groups, 'value' => $filters['section_id'] ?? null, 'placeholder' => 'All classes', 'class' => 'md:w-44'])
@@ -46,21 +46,45 @@
                 @endif
             </div>
         @else
-            <ul class="divide-y divide-line">
+            {{-- Phones: a simple list --}}
+            <ul class="divide-y divide-line md:hidden">
                 @foreach ($students as $s)
                     <li>
-                        <a href="{{ route('school.students.show', $s) }}" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition hover:bg-canvas">
-                            @include('school.students._avatar', ['s' => $s])
-                            <div class="min-w-[10rem] flex-1">
-                                <p class="truncate font-semibold text-ink">{{ $s->name }}</p>
-                                <p class="truncate text-xs text-muted">{{ $s->admission_no }}{{ $s->father_name ? ' · s/o '.$s->father_name : '' }}</p>
-                            </div>
-                            <p class="text-sm text-body">{{ $s->classLabel() }}{{ $s->roll_no ? ' · Roll '.$s->roll_no : '' }}</p>
+                        <a href="{{ route('school.students.show', $s) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
+                            @include('school.students._avatar', ['s' => $s, 'size' => 'size-9'])
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-medium text-ink">{{ $s->name }}</span>
+                                <span class="block truncate text-xs text-muted">{{ $s->classLabel() }}, {{ $s->admission_no }}</span>
+                            </span>
                             @if ($s->status !== 'active')<span class="badge badge-neutral">{{ \App\Models\Student::STATUSES[$s->status] }}</span>@endif
                         </a>
                     </li>
                 @endforeach
             </ul>
+            {{-- Larger screens: a table --}}
+            <div class="table-wrap hidden md:block">
+                <table class="table">
+                    <thead><tr><th>Student</th><th>Admission no.</th><th>Class</th><th>Roll</th><th>Father / guardian</th><th>Phone</th><th><span class="sr-only">Status</span></th></tr></thead>
+                    <tbody>
+                        @foreach ($students as $s)
+                            <tr class="relative">
+                                <td>
+                                    <a href="{{ route('school.students.show', $s) }}" class="flex items-center gap-3 font-medium text-ink after:absolute after:inset-0 hover:text-brand-text">
+                                        @include('school.students._avatar', ['s' => $s, 'size' => 'size-8 text-xs'])
+                                        <span class="truncate">{{ $s->name }}</span>
+                                    </a>
+                                </td>
+                                <td class="tabular">{{ $s->admission_no }}</td>
+                                <td>{{ $s->classLabel() }}</td>
+                                <td class="tabular">{{ $s->roll_no ?: '—' }}</td>
+                                <td>{{ $s->father_name ?: $s->guardian_name ?: '—' }}</td>
+                                <td class="tabular">{{ $s->parentPhone() ?: '—' }}</td>
+                                <td class="text-right">@if ($s->status !== 'active')<span class="badge badge-neutral">{{ \App\Models\Student::STATUSES[$s->status] }}</span>@endif</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
             @if ($students->hasPages())<div class="border-t border-line px-4 py-3">{{ $students->links() }}</div>@endif
         @endif
     </div>

@@ -588,33 +588,36 @@ document.querySelectorAll('[data-school-finder]').forEach((form) => {
     });
 });
 
-// Open conversation: fetch new messages every few seconds while the tab is visible
+// Open conversation: check for new messages. Quick (5 s) while messages are arriving, then the wait grows
+// up to a minute when nothing changes, and stops while the tab is hidden. Keeps server load low with many parents.
 document.querySelectorAll('[data-poll]').forEach((list) => {
     const scrollDown = () => list.lastElementChild?.scrollIntoView({ block: 'nearest' });
     scrollDown();
-    let busy = false;
-    const check = async () => {
-        if (busy || document.hidden) return;
-        busy = true;
+    let wait = 5000;
+    let timer;
+    const schedule = () => { clearTimeout(timer); if (!document.hidden) timer = setTimeout(check, wait); };
+    async function check() {
         try {
             const url = `${list.dataset.poll}?after=${encodeURIComponent(list.dataset.after || 0)}`;
             const res = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
             if (res.ok) {
                 const data = await res.json();
+                list.dataset.after = data.last;
                 if (data.html) {
                     list.insertAdjacentHTML('beforeend', data.html);
                     scrollDown();
+                    wait = 5000;
+                } else {
+                    wait = Math.min(wait * 1.5, 60000);
                 }
-                list.dataset.after = data.last;
             }
         } catch {
-            // Offline for a moment: try again next time.
-        } finally {
-            busy = false;
+            wait = Math.min(wait * 2, 60000); // offline for a moment
         }
-    };
-    setInterval(check, 8000);
-    document.addEventListener('visibilitychange', check);
+        schedule();
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { wait = 5000; check(); } else clearTimeout(timer); });
+    schedule();
 });
 
 // Small actions that used to be inline handlers (kept out of the HTML so the Content-Security-Policy can forbid inline script)

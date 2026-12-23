@@ -50,9 +50,9 @@
                         <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
                             <div class="min-w-[12rem] flex-1">
                                 <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">{{ $e->child_name }}</span><span class="badge {{ $e->statusBadge() }}">{{ \App\Models\Enquiry::STATUSES[$e->status] }}</span></p>
-                                <p class="mt-0.5 text-sm text-body">{{ $e->schoolClass?->name ?? 'Class not chosen' }} · {{ $e->parent_name ?: 'Parent' }} · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $e->phone) }}" class="text-brand-text hover:underline">{{ $e->phone }}</a></p>
-                                <p class="text-xs text-muted">{{ \App\Models\Enquiry::SOURCES[$e->source] ?? $e->source }} · {{ $e->created_at->format('d M Y') }}
-                                    @if ($e->follow_up_on && $e->isOpen()) · <span class="{{ $e->follow_up_on->isPast() && ! $e->follow_up_on->isToday() ? 'font-semibold text-danger' : '' }}">follow up {{ $e->follow_up_on->format('d M') }}</span>@endif</p>
+                                <p class="mt-0.5 text-sm text-body">{{ $e->schoolClass?->name ?? 'Class not chosen' }}, {{ $e->parent_name ?: 'Parent' }}, <a href="tel:{{ preg_replace('/[^0-9+]/', '', $e->phone) }}" class="text-brand-text hover:underline">{{ $e->phone }}</a></p>
+                                <p class="text-xs text-muted">{{ \App\Models\Enquiry::SOURCES[$e->source] ?? $e->source }}, {{ $e->created_at->format('d M Y') }}
+                                    @if ($e->follow_up_on && $e->isOpen()), <span class="{{ $e->follow_up_on->isPast() && ! $e->follow_up_on->isToday() ? 'font-semibold text-danger' : '' }}">follow up {{ $e->follow_up_on->format('d M') }}</span>@endif</p>
                                 @if ($e->notes)<p class="mt-1 text-sm break-words whitespace-pre-line text-body">{{ $e->notes }}</p>@endif
                             </div>
                             <div class="flex flex-wrap gap-1">

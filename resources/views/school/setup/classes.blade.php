@@ -10,7 +10,7 @@
         <section class="card xl:col-span-2">
             <div class="card-header">
                 <h2 class="card-title">Classes</h2>
-                <span class="text-sm text-muted">{{ $classes->count() }} classes · {{ $classes->sum(fn ($c) => $c->sections->count()) }} sections</span>
+                <span class="text-sm text-muted">{{ $classes->count() }} classes, {{ $classes->sum(fn ($c) => $c->sections->count()) }} sections</span>
             </div>
             @if ($classes->isEmpty())
                 <div class="flex flex-col items-center px-4 py-14 text-center">

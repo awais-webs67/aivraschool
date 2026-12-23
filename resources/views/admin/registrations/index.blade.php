@@ -35,10 +35,10 @@
                             @endif
                             <div class="min-w-[12rem] flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $r->school_name }}</p>
-                                <p class="truncate text-sm text-muted">{{ $r->principal_name }} · {{ $r->principal_email }}{{ $r->city ? ' · '.$r->city : '' }}</p>
+                                <p class="truncate text-sm text-muted">{{ $r->principal_name }}, {{ $r->principal_email }}{{ $r->city ? ', '.$r->city : '' }}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="badge badge-neutral">{{ $r->plan?->name ?? 'No plan' }} · {{ \App\Models\SchoolRegistration::CHOICES[$r->billing_choice] ?? $r->billing_choice }}</span>
+                                <span class="badge badge-neutral">{{ $r->plan?->name ?? 'No plan' }}, {{ \App\Models\SchoolRegistration::CHOICES[$r->billing_choice] ?? $r->billing_choice }}</span>
                                 @if ($r->isPaid())<span class="badge badge-success">Paid</span>@endif
                                 <span class="badge {{ $r->statusBadge() }}">{{ $r->statusLabel() }}</span>
                                 <span class="w-24 text-right text-xs text-muted">{{ $r->created_at->format('d M Y') }}</span>

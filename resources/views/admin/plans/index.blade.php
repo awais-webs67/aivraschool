@@ -41,7 +41,7 @@
                             <div><dt class="text-xs text-muted">Branches</dt><dd class="text-ink">{{ $plan->max_branches }}</dd></div>
                             <div><dt class="text-xs text-muted">Storage</dt><dd class="text-ink">{{ $plan->storage_gb }} GB</dd></div>
                         </dl>
-                        <p class="mt-4 text-xs text-muted">{{ count($plan->modules ?? []) }} of {{ count(config('skooline.modules')) }} modules · {{ $plan->trial_days }}-day trial</p>
+                        <p class="mt-4 text-xs text-muted">{{ count($plan->modules ?? []) }} of {{ count(config('skooline.modules')) }} modules, {{ $plan->trial_days }}-day trial</p>
                     </div>
                     <div class="flex items-center justify-between border-t border-line px-5 py-3">
                         <span class="text-sm text-body"><span class="font-semibold text-ink">{{ $plan->schools_count }}</span> {{ \Illuminate\Support\Str::plural('school', $plan->schools_count) }}</span>

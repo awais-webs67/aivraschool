@@ -1,14 +1,14 @@
 <x-layouts.school heading="Certificates & ID cards" subheading="Issue leaving, character and bonafide certificates, and print student ID cards.">
     <div class="grid gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
-            <form method="GET" class="card flex flex-wrap gap-2 p-4" role="search">
+            <form method="GET" class="flex flex-wrap gap-2" role="search">
                 <input type="search" name="q" value="{{ $q }}" class="input min-w-0 flex-1" placeholder="Find a student by name or admission no." aria-label="Find student">
                 <button class="btn btn-primary">Find</button>
             </form>
 
             @foreach ($found as $s)
                 <section class="card">
-                    <div class="card-header"><div><h2 class="card-title">{{ $s->name }}</h2><p class="text-xs text-muted">{{ $s->admission_no }} · {{ $s->classLabel() }} · {{ \App\Models\Student::STATUSES[$s->status] }}</p></div></div>
+                    <div class="card-header"><div><h2 class="card-title">{{ $s->name }}</h2><p class="text-xs text-muted">{{ $s->admission_no }}, {{ $s->classLabel() }}, {{ \App\Models\Student::STATUSES[$s->status] }}</p></div></div>
                     <form method="POST" action="{{ route('school.certificates.issue', $s) }}" class="card-body grid gap-4 sm:grid-cols-2">
                         @csrf
                         <x-form.select name="type" label="Certificate" :options="\App\Models\Certificate::TYPES" required :id="'type-'.$s->id" />

@@ -23,7 +23,7 @@
                         <a href="{{ $button['url'] }}" style="display:inline-block;background:#1F5CE6;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:8px">{{ $button['label'] }}</a>
                     @endif
                 </td></tr>
-                <tr><td style="padding:16px 28px;border-top:1px solid #E4E7EA;font-size:12px;color:#5F676E">AivraSol School Management · School management system</td></tr>
+                <tr><td style="padding:16px 28px;border-top:1px solid #E4E7EA;font-size:12px;color:#5F676E">AivraSol School Management, School management system</td></tr>
             </table>
         </td></tr>
     </table>

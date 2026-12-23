@@ -37,8 +37,8 @@
                                 </p>
                                 <p class="mt-1 text-xs text-muted">
                                     {{ $c->plan?->name ?? 'Every plan' }}
-                                    · used {{ $c->used_count }}{{ $c->max_uses ? ' of '.$c->max_uses : '' }}
-                                    · {{ $c->expires_at ? 'expires '.$c->expires_at->format('d M Y') : 'no expiry' }}
+                                   , used {{ $c->used_count }}{{ $c->max_uses ? ' of '.$c->max_uses : '' }}
+                                   , {{ $c->expires_at ? 'expires '.$c->expires_at->format('d M Y') : 'no expiry' }}
                                 </p>
                                 @if ($problem)<p class="mt-1 text-xs text-warning">{{ $problem }}</p>@endif
                                 @if ($c->description)<p class="mt-1 text-sm text-body">{{ $c->description }}</p>@endif

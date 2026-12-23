@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Fees · '.$student->name" :subheading="$student->admission_no.' · '.$student->classLabel().($student->father_name ? ' · s/o '.$student->father_name : '')">
+<x-layouts.school :heading="'Fees, '.$student->name" :subheading="$student->admission_no.', '.$student->classLabel().($student->father_name ? ', s/o '.$student->father_name : '')">
     <x-slot:actions>
         @if (auth('school')->user()->allows('students.view'))<a href="{{ route('school.students.show', $student) }}" class="btn btn-ghost">Student profile</a>@endif
         <a href="{{ route('school.fees.print', ['q' => $student->admission_no, 'status' => 'open']) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print open vouchers</a>
@@ -19,7 +19,7 @@
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
                                 <div class="min-w-[10rem] flex-1">
                                     <p class="font-medium text-ink">{{ $inv->title }}</p>
-                                    <p class="text-xs text-muted">{{ $inv->invoice_no }} · due {{ $inv->due_date->format('d M Y') }} · {{ $inv->items->pluck('description')->join(', ') }}{{ (float) $inv->discount > 0 ? ' · discount '.money($inv->discount) : '' }}{{ (float) $inv->fine > 0 ? ' · late fee '.money($inv->fine) : '' }}</p>
+                                    <p class="text-xs text-muted">{{ $inv->invoice_no }}, due {{ $inv->due_date->format('d M Y') }}, {{ $inv->items->pluck('description')->join(', ') }}{{ (float) $inv->discount > 0 ? ', discount '.money($inv->discount) : '' }}{{ (float) $inv->fine > 0 ? ', late fee '.money($inv->fine) : '' }}</p>
                                 </div>
                                 <p class="text-right text-sm tabular"><span class="font-semibold text-ink">{{ money($inv->total) }}</span>@if ($inv->balance() > 0 && (float) $inv->paid > 0)<br><span class="text-xs text-danger">{{ money($inv->balance()) }} left</span>@endif</p>
                                 <span class="badge {{ $inv->statusBadge() }}">{{ \App\Models\FeeInvoice::STATUSES[$inv->status] }}</span>
@@ -39,7 +39,7 @@
                 <ul class="divide-y divide-line">
                     @forelse ($payments as $no => $group)
                         <li><a href="{{ route('school.fees.receipt', $no) }}" target="_blank" class="flex flex-wrap items-center gap-x-4 px-5 py-3 hover:bg-canvas">
-                            <div class="min-w-0 flex-1"><p class="font-medium text-ink">{{ $no }}</p><p class="text-xs text-muted">{{ $group->first()->paid_on->format('d M Y') }} · {{ \App\Models\FeePayment::METHODS[$group->first()->method] ?? '' }}</p></div>
+                            <div class="min-w-0 flex-1"><p class="font-medium text-ink">{{ $no }}</p><p class="text-xs text-muted">{{ $group->first()->paid_on->format('d M Y') }}, {{ \App\Models\FeePayment::METHODS[$group->first()->method] ?? '' }}</p></div>
                             <p class="font-semibold text-success tabular">{{ money($group->sum('amount')) }}</p>
                             <x-icon name="printer" size="4" class="text-muted" />
                         </a></li>
@@ -77,7 +77,7 @@
                 <section class="card">
                     <div class="card-header">
                         <h2 class="card-title">Siblings</h2>
-                        @if ($family)<a href="{{ route('school.families.show', $family).'#fees' }}" class="text-sm font-semibold text-brand-text hover:underline">Family fees · {{ $family->code }}</a>@endif
+                        @if ($family)<a href="{{ route('school.families.show', $family).'#fees' }}" class="text-sm font-semibold text-brand-text hover:underline">Family fees, {{ $family->code }}</a>@endif
                     </div>
                     <ul class="divide-y divide-line">
                         @foreach ($siblings as [$sib, $owed])

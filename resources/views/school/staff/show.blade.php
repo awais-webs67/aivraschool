@@ -1,4 +1,4 @@
-<x-layouts.school :heading="$member->name" :subheading="collect([$member->employee_no, $member->designation, $member->department])->filter()->join(' · ')">
+<x-layouts.school :heading="$member->name" :subheading="collect([$member->employee_no, $member->designation, $member->department])->filter()->join(', ')">
     <x-slot:actions>
         <a href="{{ route('school.staff.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> All staff</a>
         <a href="{{ route('school.staff.edit', $member) }}" class="btn btn-primary"><x-icon name="pencil" size="4" /> Edit</a>

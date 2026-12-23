@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    @include('partials.head', ['title' => \App\Models\Certificate::TYPES[$c->type].' · '.$s->name, 'index' => false])
+    @include('partials.head', ['title' => \App\Models\Certificate::TYPES[$c->type].', '.$s->name, 'index' => false])
     <style>@media print { .no-print { display: none !important; } body { background: #fff !important; } .sheet { box-shadow: none !important; } @page { size: A4; margin: 12mm; } }</style>
 </head>
 <body class="bg-canvas p-4">
@@ -14,7 +14,7 @@
         <header class="text-center">
             <x-school-badge :school="$school" size="lg" class="mx-auto" />
             <h1 class="mt-3 text-2xl font-bold break-words">{{ $school->name }}</h1>
-            <p class="text-sm text-muted">{{ collect([$school->address, $school->city, $school->phone])->filter()->join(' · ') }}</p>
+            <p class="text-sm text-muted">{{ collect([$school->address, $school->city, $school->phone])->filter()->join(', ') }}</p>
             <p class="font-display mt-6 inline-block border-b-2 border-ink pb-1 text-2xl tracking-wide">{{ \App\Models\Certificate::TYPES[$c->type] }}</p>
         </header>
         <div class="mt-4 flex justify-between text-sm"><span>Serial no. <span class="font-mono font-semibold">{{ $c->serial_no }}</span></span><span>Date: {{ $c->issued_on->format('d M Y') }}</span></div>

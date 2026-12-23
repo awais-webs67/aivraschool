@@ -12,7 +12,7 @@
         <x-stat label="Unpaid" :value="money($totals['unpaid'])" icon="clock" tone="danger" />
     </div>
 
-    <form method="GET" class="card mt-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+    <form method="GET" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
         <div>
             <label for="q" class="label">Search</label>
             <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input" placeholder="School, invoice no. or reference">
@@ -51,7 +51,7 @@
                                 <td class="tabular font-medium text-ink">{{ money($subscription->amount) }}</td>
                                 <td>
                                     <span class="badge {{ $subscription->paymentBadge() }}">{{ ucfirst($subscription->payment_status) }}</span>
-                                    @if ($subscription->paid_at)<p class="mt-0.5 text-xs text-muted">{{ $subscription->paid_at->format('d M Y') }}{{ $subscription->payment_method ? ' · '.\Illuminate\Support\Str::headline($subscription->payment_method) : '' }}</p>@endif
+                                    @if ($subscription->paid_at)<p class="mt-0.5 text-xs text-muted">{{ $subscription->paid_at->format('d M Y') }}{{ $subscription->payment_method ? ', '.\Illuminate\Support\Str::headline($subscription->payment_method) : '' }}</p>@endif
                                 </td>
                                 <td>
                                     <div class="flex justify-end gap-1">

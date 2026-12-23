@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Register · '.$section->label()" :subheading="$month->format('F Y')">
+<x-layouts.school :heading="'Register, '.$section->label()" :subheading="$month->format('F Y')">
     <x-slot:actions>
         <a href="{{ route('school.attendance.mark', $section) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Mark today</a>
         <a href="{{ route('school.attendance.register', [$section, 'month' => $month->copy()->subMonth()->format('Y-m')]) }}" class="btn btn-secondary" aria-label="Previous month"><x-icon name="arrow-left" size="4" /></a>
@@ -42,7 +42,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="border-t border-line px-5 py-3 text-xs text-muted">P present · A absent · L late · Lv leave · H half day. Below 75% is shown in red.</p>
+            <p class="border-t border-line px-5 py-3 text-xs text-muted">P present, A absent, L late, Lv leave, H half day. Below 75% is shown in red.</p>
         @endif
     </div>
 </x-layouts.school>

@@ -1,5 +1,5 @@
 <x-layouts.admin heading="Activity log" subheading="A record of who did what, by your team and inside school portals.">
-    <form method="GET" class="card mb-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
+    <form method="GET" class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
         <div>
             <label for="q" class="label">Search</label>
             <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input" placeholder="Text or person">

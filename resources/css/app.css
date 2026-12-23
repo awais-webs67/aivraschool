@@ -155,13 +155,15 @@
     .alert-info { @apply border-info/20 bg-info-tint text-info; }
 
     /* App sidebar navigation */
+    /* Sidebar: white, quiet; the current page gets the blue tint */
     .nav-link {
-        @apply relative flex items-center gap-3 rounded px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/[.07] hover:text-white;
+        @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-steel transition-colors hover:bg-chip hover:text-ink;
     }
-    .nav-link[aria-current='page'] { @apply bg-white text-navy; }
+    .nav-link svg { @apply text-muted; }
+    .nav-link[aria-current='page'] { @apply bg-brand-tint text-brand-text; }
     .nav-link[aria-current='page'] svg { @apply text-brand; }
     .nav-link > span:not(.badge) { @apply min-w-0; }
-    .nav-section { @apply px-3 pt-5 pb-1.5 text-xs font-medium text-white/50; }
+    .nav-section { @apply px-3 pt-5 pb-1 text-xs font-medium text-muted; }
 
     /* Rows of figures (x-stat in a grid) read as one strip with dividers, not a set of identical cards */
     .grid:has(> .stat) { @apply gap-px! overflow-hidden rounded-lg border border-line bg-line; }

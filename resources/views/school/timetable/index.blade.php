@@ -45,7 +45,7 @@
                                     <td class="px-2 py-2 align-top">
                                         @if ($e)
                                             <p class="font-medium text-ink">{{ $e->subject?->name ?? '—' }}</p>
-                                            <p class="text-xs text-muted">{{ $teacher ? $e->section?->label() : ($e->staff?->name ?? 'No teacher') }}{{ $e->room ? ' · '.$e->room : '' }}</p>
+                                            <p class="text-xs text-muted">{{ $teacher ? $e->section?->label() : ($e->staff?->name ?? 'No teacher') }}{{ $e->room ? ', '.$e->room : '' }}</p>
                                         @else
                                             <span class="text-xs text-line-strong">Free</span>
                                         @endif

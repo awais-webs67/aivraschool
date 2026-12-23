@@ -14,26 +14,26 @@
         <div class="text-center">
             <x-school-badge :school="$school" class="mx-auto" />
             <p class="mt-2 font-bold break-words">{{ $school->name }}</p>
-            <p class="text-xs text-muted">{{ collect([$school->address, $school->phone])->filter()->join(' · ') }}</p>
+            <p class="text-xs text-muted">{{ collect([$school->address, $school->phone])->filter()->join(', ') }}</p>
             <p class="mt-3 inline-block rounded bg-ink px-2 py-0.5 text-xs font-semibold text-white">FEE RECEIPT</p>
         </div>
         <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             <dt class="text-muted">Receipt no.</dt><dd class="font-mono font-semibold">{{ $first->receipt_no }}</dd>
             <dt class="text-muted">Date</dt><dd>{{ $first->paid_on->format('d M Y') }}</dd>
             @if ($family)
-                <dt class="text-muted">Family</dt><dd class="font-semibold">{{ $family->code }} · {{ $family->headName() }}</dd>
+                <dt class="text-muted">Family</dt><dd class="font-semibold">{{ $family->code }}, {{ $family->headName() }}</dd>
                 <dt class="text-muted">Children</dt><dd>{{ $payments->pluck('student')->unique('id')->map(fn ($s) => $s->name.' ('.$s->classLabel().')')->join(', ') }}</dd>
             @else
                 <dt class="text-muted">Student</dt><dd class="font-semibold">{{ $student->name }} ({{ $student->admission_no }})</dd>
                 <dt class="text-muted">Class</dt><dd>{{ $student->classLabel() }}</dd>
             @endif
-            <dt class="text-muted">Paid by</dt><dd>{{ \App\Models\FeePayment::METHODS[$first->method] ?? $first->method }}{{ $first->reference ? ' · '.$first->reference : '' }}</dd>
+            <dt class="text-muted">Paid by</dt><dd>{{ \App\Models\FeePayment::METHODS[$first->method] ?? $first->method }}{{ $first->reference ? ', '.$first->reference : '' }}</dd>
         </dl>
         <table class="mt-4 w-full">
             <thead><tr class="border-y border-line text-left text-xs text-muted"><th class="py-1.5">For</th><th class="py-1.5 text-right">Amount</th></tr></thead>
             <tbody>
                 @foreach ($payments as $p)
-                    <tr class="border-b border-line"><td class="py-1.5">@if ($family)<span class="font-medium">{{ $p->student?->name }}</span> · @endif{{ $p->invoice?->title }} <span class="text-xs text-muted">{{ $p->invoice?->invoice_no }}</span></td><td class="py-1.5 text-right tabular">{{ money($p->amount, true) }}</td></tr>
+                    <tr class="border-b border-line"><td class="py-1.5">@if ($family)<span class="font-medium">{{ $p->student?->name }}</span>, @endif{{ $p->invoice?->title }} <span class="text-xs text-muted">{{ $p->invoice?->invoice_no }}</span></td><td class="py-1.5 text-right tabular">{{ money($p->amount, true) }}</td></tr>
                 @endforeach
             </tbody>
             <tfoot>

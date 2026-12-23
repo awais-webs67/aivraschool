@@ -15,7 +15,7 @@
                             <a href="{{ route('school.support.show', $ticket) }}" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 transition hover:bg-canvas">
                                 <div class="min-w-[12rem] flex-1">
                                     <p class="truncate font-semibold text-ink">{{ $ticket->subject }}</p>
-                                    <p class="text-xs text-muted"><span class="font-mono">{{ $ticket->number() }}</span> · {{ ($ticket->last_reply_at ?? $ticket->created_at)->diffForHumans() }}</p>
+                                    <p class="text-xs text-muted"><span class="font-mono">{{ $ticket->number() }}</span>, {{ ($ticket->last_reply_at ?? $ticket->created_at)->diffForHumans() }}</p>
                                 </div>
                                 <span class="badge {{ $ticket->statusBadge() }}">{{ $ticket->status === 'answered' ? 'Reply from AivraSol' : \App\Models\SupportTicket::STATUSES[$ticket->status] }}</span>
                             </a>

@@ -117,7 +117,7 @@ anthropic-version: 2023-06-01</pre>
                     <p class="min-w-0 flex-1 text-xs text-muted" data-ai-result="{{ $p->key }}">
                         @if ($test)
                             @if ($test['ok'])
-                                <span class="font-semibold text-success">✓ Working</span> · {{ $test['ms'] }} ms · replied "{{ $test['reply'] }}"
+                                <span class="font-semibold text-success">✓ Working</span>, {{ $test['ms'] }} ms, replied "{{ $test['reply'] }}"
                             @else
                                 <span class="font-semibold text-danger">✗ {{ $test['title'] }}</span> — {{ $test['explanation'] }}
                                 @if (! empty($test['detail']))<span class="mt-1 block font-mono break-words text-muted/80">{{ $test['detail'] }}</span>@endif

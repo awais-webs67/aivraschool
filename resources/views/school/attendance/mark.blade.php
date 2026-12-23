@@ -1,4 +1,4 @@
-<x-layouts.school :heading="'Attendance · '.$section->label()" :subheading="$date->format('l, d M Y')">
+<x-layouts.school :heading="'Attendance, '.$section->label()" :subheading="$date->format('l, d M Y')">
     <x-slot:actions>
         <a href="{{ route('school.attendance.index', ['date' => $date->toDateString()]) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> All classes</a>
         <a href="{{ route('school.attendance.register', [$section, 'month' => $date->format('Y-m')]) }}" class="btn btn-secondary"><x-icon name="calendar" size="4" /> Monthly register</a>
@@ -46,7 +46,7 @@
                 @endforeach
             </ul>
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <p class="text-xs text-muted">P present · A absent · L late · Lv leave · H half day</p>
+                <p class="text-xs text-muted">P present, A absent, L late, Lv leave, H half day</p>
                 @if ($canEdit)<button class="btn btn-primary">Save attendance</button>@endif
             </div>
         </form>

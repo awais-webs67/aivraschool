@@ -1,4 +1,4 @@
-<x-layouts.school :heading="$student->name" :subheading="$student->classLabel().($student->section?->classTeacher ? ' · Class teacher: '.$student->section->classTeacher->name : '')">
+<x-layouts.school :heading="$student->name" :subheading="$student->classLabel().($student->section?->classTeacher ? ', Class teacher: '.$student->section->classTeacher->name : '')">
     <x-slot:actions><a href="{{ route('school.parent.home') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> My children</a></x-slot:actions>
 
     <nav class="sticky top-16 z-10 -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label="Sections">
@@ -19,7 +19,7 @@
             @if ($recentAttendance->isNotEmpty())
                 <div class="flex flex-wrap gap-1.5 border-t border-line px-5 py-4">
                     @foreach ($recentAttendance as $r)
-                        <span class="badge {{ \App\Models\StudentAttendance::badge($r->status) }}" title="{{ \App\Models\StudentAttendance::STATUSES[$r->status] }}">{{ $r->date->format('d M') }} · {{ \App\Models\StudentAttendance::SHORT[$r->status] }}</span>
+                        <span class="badge {{ \App\Models\StudentAttendance::badge($r->status) }}" title="{{ \App\Models\StudentAttendance::STATUSES[$r->status] }}">{{ $r->date->format('d M') }}, {{ \App\Models\StudentAttendance::SHORT[$r->status] }}</span>
                     @endforeach
                 </div>
             @endif

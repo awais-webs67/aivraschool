@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    @include('partials.head', ['title' => 'Report cards · '.$section->label(), 'index' => false])
+    @include('partials.head', ['title' => 'Report cards, '.$section->label(), 'index' => false])
     <style>@media print { .no-print { display: none !important; } body { background: #fff !important; } .card-page { break-after: page; box-shadow: none !important; border: 0 !important; margin: 0 !important; } @page { size: A4; margin: 12mm; } }</style>
 </head>
 <body class="bg-canvas p-4">
@@ -16,7 +16,7 @@
                 <x-school-badge :school="$school" size="lg" />
                 <div class="min-w-0 flex-1">
                     <h1 class="text-xl font-bold break-words">{{ $school->name }}</h1>
-                    <p class="text-xs text-muted">{{ collect([$school->address, $school->phone])->filter()->join(' · ') }}</p>
+                    <p class="text-xs text-muted">{{ collect([$school->address, $school->phone])->filter()->join(', ') }}</p>
                 </div>
                 <div class="text-right"><p class="text-xs text-muted uppercase">Report card</p><p class="font-semibold">{{ $exam->name }}</p></div>
             </header>
@@ -53,7 +53,7 @@
                 @if ($r['failed'])<p class="text-xs text-danger">Needs improvement in: {{ implode(', ', $r['failed']) }}</p>@endif
             </div>
             <footer class="mt-16 grid grid-cols-3 gap-6 text-center text-xs text-muted">
-                <p class="border-t border-line pt-1">Class teacher{{ $section->classTeacher ? ' · '.$section->classTeacher->name : '' }}</p>
+                <p class="border-t border-line pt-1">Class teacher{{ $section->classTeacher ? ', '.$section->classTeacher->name : '' }}</p>
                 <p class="border-t border-line pt-1">Principal</p>
                 <p class="border-t border-line pt-1">Parent</p>
             </footer>

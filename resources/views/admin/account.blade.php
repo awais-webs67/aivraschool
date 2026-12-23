@@ -17,7 +17,7 @@
                 <div><dt class="text-xs text-muted">Name</dt><dd class="text-ink">{{ $user->name }}</dd></div>
                 <div><dt class="text-xs text-muted">Email</dt><dd class="break-words text-ink">{{ $user->email }}</dd></div>
                 <div><dt class="text-xs text-muted">Role</dt><dd><span class="badge badge-brand">{{ $user->roleLabel() }}</span></dd></div>
-                <div><dt class="text-xs text-muted">Last sign-in</dt><dd class="text-ink">{{ $user->last_login_at?->format('d M Y, h:i A') ?? '—' }}{{ $user->last_login_ip ? ' · '.$user->last_login_ip : '' }}</dd></div>
+                <div><dt class="text-xs text-muted">Last sign-in</dt><dd class="text-ink">{{ $user->last_login_at?->format('d M Y, h:i A') ?? '—' }}{{ $user->last_login_ip ? ', '.$user->last_login_ip : '' }}</dd></div>
             </dl>
         </section>
 
@@ -96,7 +96,7 @@
                         <span class="grid size-9 shrink-0 place-items-center rounded-full bg-chip text-steel"><x-icon name="globe" size="4" /></span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-medium text-ink">{{ \App\Support\UserAgent::describe($s->user_agent) }}</p>
-                            <p class="truncate text-xs text-muted">{{ $s->ip_address }} · active {{ \Illuminate\Support\Carbon::createFromTimestamp($s->last_activity)->diffForHumans() }}</p>
+                            <p class="truncate text-xs text-muted">{{ $s->ip_address }}, active {{ \Illuminate\Support\Carbon::createFromTimestamp($s->last_activity)->diffForHumans() }}</p>
                         </div>
                         @if ($s->id === $currentSession)<span class="badge badge-success">This device</span>@endif
                     </li>
@@ -119,8 +119,8 @@
                     <li class="flex items-center gap-3 px-5 py-3">
                         <span class="grid size-8 shrink-0 place-items-center rounded-full {{ $log->action === 'login.failed' ? 'bg-danger-tint text-danger' : 'bg-success-tint text-success' }}"><x-icon :name="$log->action === 'login.failed' ? 'x' : 'check'" size="4" /></span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm text-ink">{{ $log->action === 'login.failed' ? 'Failed attempt' : 'Signed in' }} · {{ \App\Support\UserAgent::describe($log->user_agent) }}</p>
-                            <p class="truncate text-xs text-muted">{{ $log->created_at->format('d M Y, h:i A') }} · {{ $log->ip_address ?? '—' }}</p>
+                            <p class="truncate text-sm text-ink">{{ $log->action === 'login.failed' ? 'Failed attempt' : 'Signed in' }}, {{ \App\Support\UserAgent::describe($log->user_agent) }}</p>
+                            <p class="truncate text-xs text-muted">{{ $log->created_at->format('d M Y, h:i A') }}, {{ $log->ip_address ?? '—' }}</p>
                         </div>
                     </li>
                 @empty

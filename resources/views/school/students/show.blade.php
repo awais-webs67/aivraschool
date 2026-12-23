@@ -1,5 +1,5 @@
 @php $canManage = auth('school')->user()->allows('students.manage'); @endphp
-<x-layouts.school :heading="$student->name" :subheading="$student->admission_no.' · '.$student->classLabel().($student->roll_no ? ' · Roll '.$student->roll_no : '')">
+<x-layouts.school :heading="$student->name" :subheading="$student->admission_no.', '.$student->classLabel().($student->roll_no ? ', Roll '.$student->roll_no : '')">
     <x-slot:actions>
         <a href="{{ route('school.students.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Students</a>
         @if ($canManage)
@@ -36,7 +36,7 @@
             @if ($family)
                 <section class="card">
                     <div class="card-header">
-                        <div class="min-w-0"><h2 class="card-title">Family</h2><p class="mt-0.5 truncate text-sm text-muted">{{ $family->code }} · {{ $siblings->where('status', 'active')->count() + 1 }} {{ str('child')->plural($siblings->where('status', 'active')->count() + 1) }} studying</p></div>
+                        <div class="min-w-0"><h2 class="card-title">Family</h2><p class="mt-0.5 truncate text-sm text-muted">{{ $family->code }}, {{ $siblings->where('status', 'active')->count() + 1 }} {{ str('child')->plural($siblings->where('status', 'active')->count() + 1) }} studying</p></div>
                         @if (auth('school')->user()->allows('families'))<a href="{{ route('school.families.show', $family) }}" class="btn btn-ghost btn-sm">Open</a>@endif
                     </div>
                     @if ($siblings->isNotEmpty())
@@ -105,7 +105,7 @@
                         'Blood group' => $student->blood_group,
                         'Previous school' => $student->previous_school,
                         'Medical notes' => $student->medical_notes,
-                        'Left / passed out' => $student->left_on ? $student->left_on->format('d M Y').($student->left_reason ? ' · '.$student->left_reason : '') : null,
+                        'Left / passed out' => $student->left_on ? $student->left_on->format('d M Y').($student->left_reason ? ', '.$student->left_reason : '') : null,
                     ] as $label => $value)
                         <div><dt class="text-xs text-muted">{{ $label }}</dt><dd class="break-words whitespace-pre-line text-ink">{{ $value ?: '—' }}</dd></div>
                     @endforeach
@@ -120,7 +120,7 @@
                         <ul class="divide-y divide-line border-b border-line">
                             @foreach ($parents as $p)
                                 <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                                    <span class="min-w-0 flex-1"><span class="font-medium text-ink">{{ $p->name }}</span> <span class="text-muted">· phone {{ $p->phone }}{{ $p->email ? ' · '.$p->email : '' }}</span></span>
+                                    <span class="min-w-0 flex-1"><span class="font-medium text-ink">{{ $p->name }}</span> <span class="text-muted">· phone {{ $p->phone }}{{ $p->email ? ', '.$p->email : '' }}</span></span>
                                     <span class="text-xs text-muted">last sign-in {{ $p->last_login_at?->diffForHumans() ?? 'never' }}</span>
                                     <form method="POST" action="{{ route('school.students.parent.destroy', [$student, $p]) }}" data-confirm="Remove {{ $p->name }}'s access to {{ $student->name }}?">@csrf @method('DELETE')<button class="btn btn-ghost btn-sm text-danger">Remove</button></form>
                                 </li>

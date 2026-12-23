@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head>
-    @include('partials.head', ['title' => 'Apply for admission · '.$school->name, 'description' => 'Apply online for admission to '.$school->name.'.'])
+    @include('partials.head', ['title' => 'Apply for admission, '.$school->name, 'description' => 'Apply online for admission to '.$school->name.'.'])
 </head>
 <body class="min-h-full bg-canvas px-4 py-10">
     <main class="mx-auto w-full max-w-2xl">

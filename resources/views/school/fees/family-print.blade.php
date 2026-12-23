@@ -10,7 +10,7 @@
     <div class="no-print mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ $single && $families->isNotEmpty() ? route('school.families.show', $families->first()) : route('school.families.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a>
-            <p class="text-sm text-body">{{ $families->count() }} family {{ str('voucher')->plural($families->count()) }}{{ $month ? ' · families with a voucher for '.$month->format('F Y') : '' }} · 3 copies each (bank, school, parent). Each lists everything the family owes.</p>
+            <p class="text-sm text-body">{{ $families->count() }} family {{ str('voucher')->plural($families->count()) }}{{ $month ? ', families with a voucher for '.$month->format('F Y') : '' }}, 3 copies each (bank, school, parent). Each lists everything the family owes.</p>
         </div>
         <button type="button" data-print class="btn btn-primary"><x-icon name="printer" size="4" /> Print</button>
     </div>
@@ -39,13 +39,13 @@
                         <dt class="text-muted">Due date</dt><dd class="font-semibold">{{ $due?->format('d M Y') }}</dd>
                     </dl>
                     <table class="mt-2 w-full">
-                        <thead><tr class="border-b border-line text-left text-muted"><th class="py-0.5 font-normal">Child · for</th><th class="py-0.5 text-right font-normal">Amount</th></tr></thead>
+                        <thead><tr class="border-b border-line text-left text-muted"><th class="py-0.5 font-normal">Child, for</th><th class="py-0.5 text-right font-normal">Amount</th></tr></thead>
                         @foreach ($rows->groupBy('student_id') as $childRows)
                             @php $child = $childRows->first()->student; @endphp
-                            <tr><td colspan="2" class="pt-1 font-semibold">{{ $child->name }} <span class="font-normal text-muted">· {{ $child->classLabel() }} · {{ $child->admission_no }}</span></td></tr>
+                            <tr><td colspan="2" class="pt-1 font-semibold">{{ $child->name }} <span class="font-normal text-muted">· {{ $child->classLabel() }}, {{ $child->admission_no }}</span></td></tr>
                             @foreach ($childRows as $inv)
                                 <tr>
-                                    <td class="pl-2">{{ $inv->title }} <span class="text-muted">{{ $inv->invoice_no }}{{ (float) $inv->discount > 0 ? ' · less '.number_format((float) $inv->discount) : '' }}{{ (float) $inv->paid > 0 ? ' · paid '.number_format((float) $inv->paid) : '' }}</span></td>
+                                    <td class="pl-2">{{ $inv->title }} <span class="text-muted">{{ $inv->invoice_no }}{{ (float) $inv->discount > 0 ? ', less '.number_format((float) $inv->discount) : '' }}{{ (float) $inv->paid > 0 ? ', paid '.number_format((float) $inv->paid) : '' }}</span></td>
                                     <td class="text-right tabular">{{ number_format($inv->balance()) }}</td>
                                 </tr>
                             @endforeach

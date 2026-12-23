@@ -31,7 +31,7 @@
                         <a href="{{ route('admin.tickets.show', $ticket->id) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition hover:bg-canvas">
                             <div class="min-w-[12rem] flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $ticket->subject }}</p>
-                                <p class="truncate text-sm text-muted"><span class="font-mono text-xs">{{ $ticket->number() }}</span> · {{ $ticket->school?->name ?? 'Deleted school' }} · {{ \App\Models\SupportTicket::CATEGORIES[$ticket->category] ?? $ticket->category }}</p>
+                                <p class="truncate text-sm text-muted"><span class="font-mono text-xs">{{ $ticket->number() }}</span>, {{ $ticket->school?->name ?? 'Deleted school' }}, {{ \App\Models\SupportTicket::CATEGORIES[$ticket->category] ?? $ticket->category }}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="badge {{ $ticket->priorityBadge() }}">{{ \App\Models\SupportTicket::PRIORITIES[$ticket->priority] }}</span>

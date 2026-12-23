@@ -3,7 +3,7 @@
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">
             <div class="card-header flex-wrap gap-2">
-                <h2 class="card-title">Visitors · {{ $date->format('d M Y') }}</h2>
+                <h2 class="card-title">Visitors, {{ $date->format('d M Y') }}</h2>
                 <form method="GET"><input type="date" name="date" value="{{ $date->toDateString() }}" class="input w-auto py-1.5 text-sm" aria-label="Date" data-autosubmit></form>
             </div>
             <ul class="divide-y divide-line">
@@ -11,7 +11,7 @@
                     <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                         <div class="min-w-[11rem] flex-1">
                             <p class="font-medium text-ink">{{ $v->name }}{{ $v->people > 1 ? ' +'.($v->people - 1) : '' }}</p>
-                            <p class="text-xs text-muted">{{ $v->purpose }}{{ $v->to_meet ? ' · to meet '.$v->to_meet : '' }}{{ $v->phone ? ' · '.$v->phone : '' }}</p>
+                            <p class="text-xs text-muted">{{ $v->purpose }}{{ $v->to_meet ? ', to meet '.$v->to_meet : '' }}{{ $v->phone ? ', '.$v->phone : '' }}</p>
                         </div>
                         <p class="text-xs text-muted tabular">{{ $v->in_at->format('h:i A') }} – {{ $v->out_at?->format('h:i A') ?? '…' }}</p>
                         @unless ($v->out_at)

@@ -24,7 +24,7 @@
                     </div>
                 </fieldset>
             @endforeach
-            <p class="text-xs text-muted md:col-span-2">1 weak · 2 needs work · 3 good · 4 very good · 5 excellent</p>
+            <p class="text-xs text-muted md:col-span-2">1 weak, 2 needs work, 3 good, 4 very good, 5 excellent</p>
             <x-form.textarea name="strengths" label="What went well" rows="2" />
             <x-form.textarea name="improvements" label="To improve" rows="2" />
         </div>
@@ -54,7 +54,7 @@
                         <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
                             <div class="min-w-[12rem] flex-1">
                                 <p class="font-semibold text-ink">{{ $o->staff?->name }} <span class="badge badge-brand ml-1">{{ $o->overall }}/5</span></p>
-                                <p class="text-xs text-muted">{{ $o->date->format('d M Y') }}{{ $o->section ? ' · '.$o->section->label() : '' }}{{ $o->subject ? ' · '.$o->subject->name : '' }} · by {{ $o->observer?->name }}</p>
+                                <p class="text-xs text-muted">{{ $o->date->format('d M Y') }}{{ $o->section ? ', '.$o->section->label() : '' }}{{ $o->subject ? ', '.$o->subject->name : '' }}, by {{ $o->observer?->name }}</p>
                                 <div class="mt-2 flex flex-wrap gap-1">@foreach ($o->ratings as $k => $v)<span class="badge badge-neutral">{{ \App\Models\Observation::AREAS[$k] ?? $k }}: {{ $v }}</span>@endforeach</div>
                                 @if ($o->strengths)<p class="mt-2 text-sm text-body"><span class="font-medium text-success">Went well:</span> {{ $o->strengths }}</p>@endif
                                 @if ($o->improvements)<p class="mt-1 text-sm text-body"><span class="font-medium text-warning">To improve:</span> {{ $o->improvements }}</p>@endif

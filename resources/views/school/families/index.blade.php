@@ -2,13 +2,13 @@
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat label="Families" :value="number_format($counts['families'])" icon="home-alt" tone="brand" />
         <x-stat label="With 2 or more children" :value="number_format($counts['multi'])" icon="users" tone="info" />
-        <x-stat label="Children in those families" :value="number_format($counts['siblings'])" icon="users" tone="success" />
+        <x-stat label="Children in those families" :value="number_format($counts['siblings'])" icon="users" tone="neutral" />
         @if ($fees)
             <x-stat label="Families with fees due" :value="number_format($counts['owing'])" icon="banknotes" tone="danger" />
         @endif
     </div>
 
-    <form method="GET" class="card mt-6 grid gap-3 p-4 md:grid-cols-[1fr_auto_auto_auto] {{ $fees ? 'xl:grid-cols-[1fr_auto_auto_auto_auto_auto]' : '' }}">
+    <form method="GET" class="mt-6 grid gap-3 md:grid-cols-[1fr_auto_auto_auto] {{ $fees ? 'xl:grid-cols-[1fr_auto_auto_auto_auto_auto]' : '' }}">
         <label for="q" class="sr-only">Search</label>
         <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Family no., parent, phone or child" class="input">
         <select name="size" class="input md:w-40" aria-label="Children">
@@ -46,11 +46,11 @@
                             <span class="grid h-10 min-w-14 shrink-0 place-items-center rounded-lg bg-brand-tint px-2 font-mono text-xs font-semibold text-brand-text">{{ $f->code }}</span>
                             <div class="min-w-[12rem] flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $f->headName() }}</p>
-                                <p class="truncate text-xs text-muted">{{ collect([$f->mainPhone(), $f->city])->filter()->join(' · ') ?: 'No phone' }}</p>
+                                <p class="truncate text-xs text-muted">{{ collect([$f->mainPhone(), $f->city])->filter()->join(', ') ?: 'No phone' }}</p>
                             </div>
                             <div class="flex min-w-0 flex-[2] flex-wrap gap-1">
                                 @forelse ($f->activeStudents as $child)
-                                    <span class="badge badge-neutral max-w-full truncate">{{ $child->name }} · {{ $child->schoolClass?->name }}{{ $child->section ? '-'.$child->section->name : '' }}</span>
+                                    <span class="badge badge-neutral max-w-full truncate">{{ $child->name }}, {{ $child->schoolClass?->name }}{{ $child->section ? '-'.$child->section->name : '' }}</span>
                                 @empty
                                     <span class="text-xs text-muted">No studying children</span>
                                 @endforelse

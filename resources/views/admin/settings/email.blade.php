@@ -39,7 +39,7 @@
             <section class="card">
                 <div class="card-header"><h2 class="card-title">Common settings</h2></div>
                 <dl class="card-body space-y-2 text-sm">
-                    @foreach (['Gmail' => 'smtp.gmail.com · 587 · TLS · App Password', 'Outlook / Microsoft 365' => 'smtp.office365.com · 587 · TLS', 'cPanel / hPanel mail' => 'mail.yourdomain.com · 465 · SSL', 'Zoho' => 'smtp.zoho.com · 465 · SSL'] as $provider => $values)
+                    @foreach (['Gmail' => 'smtp.gmail.com, 587, TLS, App Password', 'Outlook / Microsoft 365' => 'smtp.office365.com, 587, TLS', 'cPanel / hPanel mail' => 'mail.yourdomain.com, 465, SSL', 'Zoho' => 'smtp.zoho.com, 465, SSL'] as $provider => $values)
                         <div><dt class="font-semibold text-ink">{{ $provider }}</dt><dd class="text-muted">{{ $values }}</dd></div>
                     @endforeach
                 </dl>

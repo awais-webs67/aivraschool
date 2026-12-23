@@ -4,7 +4,7 @@
         @can('schools.manage')<a href="{{ route('admin.schools.create') }}" class="btn btn-primary"><x-icon name="plus" size="4" /> Add school</a>@endcan
     </x-slot:actions>
 
-    <form method="GET" class="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto]">
+    <form method="GET" class="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
         <label class="sr-only" for="q">Search</label>
         <div class="relative">
             <x-icon name="search" size="4" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
@@ -55,7 +55,7 @@
                                 </td>
                                 <td>
                                     <p>{{ $school->principal_name ?? '—' }}</p>
-                                    <p class="text-xs text-muted">{{ collect([$school->city, $school->phone])->filter()->join(' · ') }}</p>
+                                    <p class="text-xs text-muted">{{ collect([$school->city, $school->phone])->filter()->join(', ') }}</p>
                                 </td>
                                 <td>{{ $school->plan?->name ?? '—' }}</td>
                                 <td><div class="flex flex-wrap gap-1">@include('admin.partials.school-status')</div></td>

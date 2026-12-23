@@ -21,7 +21,7 @@
                                 <span class="badge {{ $a->isLive() ? 'badge-success' : 'badge-neutral' }}">{{ $a->isLive() ? 'Live' : ($a->is_active ? 'Scheduled / ended' : 'Off') }}</span>
                             </p>
                             <p class="mt-1 line-clamp-2 text-sm text-body">{{ $a->body }}</p>
-                            <p class="mt-1 text-xs text-muted">{{ $a->audienceLabel() }} · {{ $a->starts_on?->format('d M Y') ?? 'Now' }} – {{ $a->ends_on?->format('d M Y') ?? 'no end' }}</p>
+                            <p class="mt-1 text-xs text-muted">{{ $a->audienceLabel() }}, {{ $a->starts_on?->format('d M Y') ?? 'Now' }} – {{ $a->ends_on?->format('d M Y') ?? 'no end' }}</p>
                         </div>
                         <div class="flex gap-1">
                             <a href="{{ route('admin.announcements.edit', $a) }}" class="btn btn-ghost btn-sm" title="Edit"><x-icon name="pencil" size="4" /><span class="sr-only">Edit</span></a>

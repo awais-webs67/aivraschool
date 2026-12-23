@@ -21,7 +21,7 @@
                     <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                         <a href="{{ route('school.fees.student', $s) }}" class="min-w-[11rem] flex-1 hover:underline">
                             <p class="truncate font-medium text-ink">{{ $s->name }}</p>
-                            <p class="truncate text-xs text-muted">{{ $s->classLabel() }} · {{ $s->father_name }} · since {{ \Illuminate\Support\Carbon::parse($r->since)->format('d M Y') }}</p>
+                            <p class="truncate text-xs text-muted">{{ $s->classLabel() }}, {{ $s->father_name }}, since {{ \Illuminate\Support\Carbon::parse($r->since)->format('d M Y') }}</p>
                         </a>
                         @if ($phone = $s->parentPhone())
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="btn btn-ghost btn-sm"><x-icon name="phone" size="4" /> {{ $phone }}</a>

@@ -56,7 +56,6 @@ class DashboardController extends Controller
             'announcements' => $user->isTeacher() ? collect() : Announcement::query()->visibleTo($school)->latest()->limit(5)->get(),
             'notices' => Notice::query()->live()->forStaff()->orderByDesc('is_pinned')->latest('publish_on')->limit(4)->get(),
             'setup' => $user->allows('setup') ? $this->setupSteps($school) : [],
-            'modules' => collect(config('skooline.modules'))->map(fn (array $m, string $key) => $m + ['key' => $key, 'enabled' => $school->hasModule($key)]),
             // The principal sees the whole school; a school admin sees only what their modules cover.
             'overview' => $user->isTeacher() ? null : $this->overview($school, $user),
             'teaching' => $user->staff ? $this->teacherDay($user->staff) : null,

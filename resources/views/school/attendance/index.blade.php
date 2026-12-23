@@ -26,7 +26,7 @@
                             <span class="grid size-10 shrink-0 place-items-center rounded-full {{ $m ? 'bg-success-tint text-success' : 'bg-chip text-muted' }}"><x-icon :name="$m ? 'check' : 'clock'" size="5" /></span>
                             <div class="min-w-[9rem] flex-1">
                                 <p class="font-semibold text-ink">{{ $section->label() }}</p>
-                                <p class="text-xs text-muted">{{ $n }} students{{ $section->classTeacher ? ' · '.$section->classTeacher->name : '' }}</p>
+                                <p class="text-xs text-muted">{{ $n }} {{ str('student')->plural($n) }}{{ $section->classTeacher ? ', '.$section->classTeacher->name : '' }}</p>
                             </div>
                             @if ($m)
                                 <span class="text-sm text-body">{{ $m->attended }}/{{ $m->total }} present</span>

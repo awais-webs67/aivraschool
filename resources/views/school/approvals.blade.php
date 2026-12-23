@@ -7,7 +7,7 @@
                     <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
                         <div class="min-w-[12rem] flex-1">
                             <p class="font-semibold text-ink">{{ $l->staff?->name }}</p>
-                            <p class="text-sm text-body">{{ \App\Models\LeaveRequest::TYPES[$l->type] ?? $l->type }} · {{ $l->period() }} · {{ $l->days }} {{ str('day')->plural($l->days) }}</p>
+                            <p class="text-sm text-body">{{ \App\Models\LeaveRequest::TYPES[$l->type] ?? $l->type }}, {{ $l->period() }}, {{ $l->days }} {{ str('day')->plural($l->days) }}</p>
                             <p class="text-xs text-muted">{{ $l->reason }}</p>
                         </div>
                         @if ($l->staff_id !== auth('school')->user()->staff?->id)
@@ -28,7 +28,7 @@
             <div class="card-header"><h2 class="card-title">Serious behaviour (14 days)</h2></div>
             <ul class="divide-y divide-line">
                 @forelse ($serious as $i)
-                    <li class="px-5 py-3 text-sm"><a href="{{ student_url($i->student_id) ?? '#' }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a> <span class="text-xs text-muted">{{ $i->student?->classLabel() }} · {{ $i->date->format('d M') }}</span><p class="text-body">{{ $i->category }}: {{ $i->description }}</p></li>
+                    <li class="px-5 py-3 text-sm"><a href="{{ student_url($i->student_id) ?? '#' }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a> <span class="text-xs text-muted">{{ $i->student?->classLabel() }}, {{ $i->date->format('d M') }}</span><p class="text-body">{{ $i->category }}: {{ $i->description }}</p></li>
                 @empty
                     <li class="px-5 py-8 text-center text-sm text-muted">Nothing serious reported.</li>
                 @endforelse

@@ -52,7 +52,7 @@
                                 <div class="min-w-[12rem] flex-1">
                                     <p class="font-medium text-ink">@if ($h->type !== 'homework')<span class="badge {{ $h->type === 'lesson_plan' ? 'badge-warning' : 'badge-info' }} mr-1">{{ \App\Models\Homework::TYPES[$h->type] ?? '' }}</span>@endif<span class="text-brand-text">{{ $h->subject?->name ?? 'General' }}:</span> {{ $h->title }}</p>
                                     @if ($h->details)<p class="mt-0.5 text-sm break-words whitespace-pre-line text-body">{{ $h->details }}</p>@endif
-                                    <p class="mt-1 text-xs text-muted">{{ $h->author?->name }}{{ $h->due_date ? ' · hand in by '.$h->due_date->format('d M') : '' }}</p>
+                                    <p class="mt-1 text-xs text-muted">{{ $h->author?->name }}{{ $h->due_date ? ', hand in by '.$h->due_date->format('d M') : '' }}</p>
                                 </div>
                                 <div class="flex gap-1">
                                     @if ($h->attachment_path)<a href="{{ route('school.homework.file', $h) }}" data-no-progress class="btn btn-ghost btn-sm" title="{{ $h->attachment_name }}"><x-icon name="download" size="4" /><span class="sr-only">Download</span></a>@endif

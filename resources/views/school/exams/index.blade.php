@@ -23,7 +23,7 @@
                         <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-text"><x-icon name="academic-cap" size="5" /></span>
                         <div class="min-w-[10rem] flex-1">
                             <p class="font-semibold text-ink">{{ $exam->name }}</p>
-                            <p class="text-xs text-muted">{{ $exam->starts_on ? $exam->starts_on->format('d M').($exam->ends_on ? ' – '.$exam->ends_on->format('d M Y') : '') : 'No dates' }} · {{ $exam->papers_count }} papers</p>
+                            <p class="text-xs text-muted">{{ $exam->starts_on ? $exam->starts_on->format('d M').($exam->ends_on ? ' – '.$exam->ends_on->format('d M Y') : '') : 'No dates' }}, {{ $exam->papers_count }} papers</p>
                         </div>
                         <div class="flex gap-1">
                             @if ($exam->is_locked)<span class="badge badge-neutral">Locked</span>@endif

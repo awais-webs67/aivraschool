@@ -1,6 +1,6 @@
 @php
     $siteName = 'AivraSol';
-    $fullTitle = filled($title ?? null) ? $title.' | '.$siteName : $siteName.' | School Management System by AivraSol';
+    $fullTitle = filled($title ?? null) ? $title.' | '.$siteName : $siteName.' | School Management System';
     $metaDescription = $description ?? 'AivraSol is an all-in-one school management system: admissions, attendance, fees, exams, staff, timetable and parent communication, with a private portal for every school.';
     $indexable = $index ?? false;
     $canonical = $canonical ?? url()->current();

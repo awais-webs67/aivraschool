@@ -53,7 +53,7 @@
                                 @endif
                             </h2>
                             <p class="mt-2 text-sm break-words whitespace-pre-line text-body">{{ $n->body }}</p>
-                            <p class="mt-2 text-xs text-muted">{{ $n->author?->name }} · {{ $n->publish_on->format('d M Y') }}</p>
+                            <p class="mt-2 text-xs text-muted">{{ $n->author?->name }}, {{ $n->publish_on->format('d M Y') }}</p>
                         </div>
                         <div class="flex gap-1">
                             @if ($n->attachment_path)<a href="{{ route('school.notices.file', $n) }}" data-no-progress class="btn btn-secondary btn-sm"><x-icon name="download" size="4" /> {{ \Illuminate\Support\Str::limit($n->attachment_name, 20) }}</a>@endif

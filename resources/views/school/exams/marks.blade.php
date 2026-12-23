@@ -1,4 +1,4 @@
-<x-layouts.school :heading="$paper->subject?->name.' · '.$section->label()" :subheading="$exam->name.' · out of '.(float) $paper->max_marks.' · pass '.(float) $paper->pass_marks">
+<x-layouts.school :heading="$paper->subject?->name.', '.$section->label()" :subheading="$exam->name.', out of '.(float) $paper->max_marks.', pass '.(float) $paper->pass_marks">
     <x-slot:actions><a href="{{ route('school.exams.show', $exam) }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back</a></x-slot:actions>
 
     @error('marks')<div class="alert alert-danger mb-4"><x-icon name="alert" class="mt-px" /><p>{{ $message }}</p></div>@enderror

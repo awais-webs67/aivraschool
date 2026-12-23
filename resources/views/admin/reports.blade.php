@@ -55,7 +55,7 @@
                                 <p class="truncate font-semibold text-ink">{{ $row['plan']->name }}</p>
                                 <span class="badge badge-neutral">{{ $row['schools'] }} {{ \Illuminate\Support\Str::plural('school', $row['schools']) }}</span>
                             </div>
-                            <p class="mt-0.5 text-xs text-muted">Collected {{ money($row['revenue']) }} · Outstanding {{ money($row['outstanding']) }}</p>
+                            <p class="mt-0.5 text-xs text-muted">Collected {{ money($row['revenue']) }}, Outstanding {{ money($row['outstanding']) }}</p>
                         </li>
                     @endforeach
                 </ul>

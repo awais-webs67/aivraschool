@@ -130,12 +130,12 @@
                             <tbody>
                                 @foreach ($school->subscriptions as $subscription)
                                     <tr>
-                                        <td><p class="font-mono text-xs font-semibold text-ink">{{ $subscription->invoice_number }}</p><p class="text-xs text-muted">{{ $subscription->plan_name }}@if ($subscription->student_count) · {{ $subscription->student_count }} students @endif</p></td>
+                                        <td><p class="font-mono text-xs font-semibold text-ink">{{ $subscription->invoice_number }}</p><p class="text-xs text-muted">{{ $subscription->plan_name }}@if ($subscription->student_count), {{ $subscription->student_count }} students @endif</p></td>
                                         <td class="tabular text-xs">{{ $subscription->starts_at->format('d M Y') }} – {{ $subscription->ends_at?->format('d M Y') ?? 'Lifetime' }}</td>
                                         <td class="tabular font-medium text-ink">{{ money($subscription->amount) }}</td>
                                         <td>
                                             <span class="badge {{ $subscription->paymentBadge() }}">{{ ucfirst($subscription->payment_status) }}</span>
-                                            @if ($subscription->payment_method)<span class="text-xs text-muted"> · {{ \Illuminate\Support\Str::headline($subscription->payment_method) }}</span>@endif
+                                            @if ($subscription->payment_method)<span class="text-xs text-muted">, {{ \Illuminate\Support\Str::headline($subscription->payment_method) }}</span>@endif
                                         </td>
                                         <td class="text-right">
                                             @can('billing')
@@ -205,7 +205,7 @@
                             <span class="grid size-9 place-items-center rounded-full bg-steel text-sm font-semibold text-white">{{ strtoupper(substr($admin->name, 0, 1)) }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-medium text-ink">{{ $admin->name }}</p>
-                                <p class="truncate text-xs text-muted">{{ $admin->email }} · {{ $admin->last_login_at ? 'last login '.$admin->last_login_at->diffForHumans() : 'never signed in' }}</p>
+                                <p class="truncate text-xs text-muted">{{ $admin->email }}, {{ $admin->last_login_at ? 'last login '.$admin->last_login_at->diffForHumans() : 'never signed in' }}</p>
                             </div>
                             @can('schools.manage')
                             <form method="POST" action="{{ route('admin.schools.reset-password', $school) }}" data-confirm="Generate a new password for {{ $admin->email }}?">

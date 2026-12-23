@@ -19,8 +19,8 @@
                     @foreach ($lessons as $e)
                         <li class="grid items-center gap-2 px-5 py-3 md:grid-cols-[1fr_16rem]">
                             <div class="min-w-0">
-                                <p class="font-medium text-ink">{{ $e->period?->name }} · {{ $e->section?->label() }} · {{ $e->subject?->name ?? 'Lesson' }}</p>
-                                <p class="text-xs text-muted">{{ $e->period?->timeRange() }} · usually {{ $e->staff?->name }}</p>
+                                <p class="font-medium text-ink">{{ $e->period?->name }}, {{ $e->section?->label() }}, {{ $e->subject?->name ?? 'Lesson' }}</p>
+                                <p class="text-xs text-muted">{{ $e->period?->timeRange() }}, usually {{ $e->staff?->name }}</p>
                             </div>
                             <select name="sub[{{ $e->id }}]" class="input py-1.5 text-sm" aria-label="Substitute for {{ $e->period?->name }}">
                                 <option value="">No cover</option>
