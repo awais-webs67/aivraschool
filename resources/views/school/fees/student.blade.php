@@ -1,6 +1,6 @@
 <x-layouts.school :heading="'Fees · '.$student->name" :subheading="$student->admission_no.' · '.$student->classLabel().($student->father_name ? ' · s/o '.$student->father_name : '')">
     <x-slot:actions>
-        <a href="{{ route('school.students.show', $student) }}" class="btn btn-ghost">Student profile</a>
+        @if (auth('school')->user()->allows('students.view'))<a href="{{ route('school.students.show', $student) }}" class="btn btn-ghost">Student profile</a>@endif
         <a href="{{ route('school.fees.print', ['q' => $student->admission_no, 'status' => 'open']) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Print open vouchers</a>
     </x-slot:actions>
     @include('school.fees._nav')

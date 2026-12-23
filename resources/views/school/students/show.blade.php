@@ -3,7 +3,6 @@
     <x-slot:actions>
         <a href="{{ route('school.students.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Students</a>
         @if ($canManage)
-            <a href="{{ route('school.students.create', ['sibling_of' => $student->id]) }}" class="btn btn-secondary"><x-icon name="plus" size="4" /> Add sibling</a>
             <a href="{{ route('school.students.edit', $student) }}" class="btn btn-primary"><x-icon name="pencil" size="4" /> Edit</a>
         @endif
     </x-slot:actions>

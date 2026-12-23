@@ -13,7 +13,7 @@ class PasswordResetMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Reset your Skooline password');
+        return new Envelope(subject: 'Reset your AivraSol password');
     }
 
     public function content(): Content

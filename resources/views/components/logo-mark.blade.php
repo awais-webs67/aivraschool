@@ -1,12 +1,13 @@
-@php $id = 'sk'.substr(md5(uniqid('', true)), 0, 6); @endphp
+@php $id = 'av'.substr(md5(uniqid('', true)), 0, 6); @endphp
+{{-- AivraSol mark: an "A" whose crossbar is a rising stroke, in the brand blues --}}
 <svg viewBox="0 0 48 48" aria-hidden="true" {{ $attributes }}>
     <defs>
         <linearGradient id="{{ $id }}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#FF7A45" />
-            <stop offset="1" stop-color="#F0441C" />
+            <stop offset="0" stop-color="#5B93FF" />
+            <stop offset="1" stop-color="#1F5CE6" />
         </linearGradient>
     </defs>
-    <rect width="48" height="48" rx="13" fill="url(#{{ $id }})" />
-    <path d="M33 14.5H20.5a5.75 5.75 0 0 0 0 11.5h7a5.75 5.75 0 0 1 0 11.5H15" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="35" cy="14.5" r="3.2" fill="#fff" />
+    <path d="M7.5 41 21 8.6c1.1-2.7 4.9-2.7 6 0L40.5 41" fill="none" stroke="url(#{{ $id }})" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M14 33.5c6.4-1.2 13.4-4.6 20-10.8" fill="none" stroke="url(#{{ $id }})" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="36.2" cy="21" r="3.1" fill="#5B93FF" />
 </svg>

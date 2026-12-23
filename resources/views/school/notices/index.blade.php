@@ -1,7 +1,7 @@
-<x-layouts.school heading="Notices" subheading="The school notice board.">
+<x-layouts.school heading="Announcements" subheading="News and notices for staff, parents or one class.">
     @if ($canPost)
         <x-slot:actions>
-            <button type="button" class="btn btn-primary" data-toggle="#new-notice"><x-icon name="plus" size="4" /> Post notice</button>
+            <button type="button" class="btn btn-primary" data-toggle="#new-notice"><x-icon name="plus" size="4" /> Post announcement</button>
         </x-slot:actions>
 
         <form id="new-notice" method="POST" action="{{ route('school.notices.store') }}" enctype="multipart/form-data" class="card mb-6" @unless ($errors->any()) hidden @endunless>
@@ -25,13 +25,13 @@
             </div>
             <div class="flex justify-end gap-2 border-t border-line px-5 py-4">
                 <button type="button" class="btn btn-ghost" data-toggle="#new-notice">Cancel</button>
-                <button class="btn btn-primary">Post notice</button>
+                <button class="btn btn-primary">Post announcement</button>
             </div>
         </form>
     @endif
 
     @if ($notices->isEmpty())
-        <div class="card px-4 py-14 text-center text-sm text-muted">No notices yet.</div>
+        <div class="card px-4 py-14 text-center text-sm text-muted">No announcements yet.</div>
     @else
         <div class="space-y-4">
             @foreach ($notices as $n)

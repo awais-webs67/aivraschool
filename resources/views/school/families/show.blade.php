@@ -31,7 +31,7 @@
                             $own = (float) $child->fee_discount;
                         @endphp
                         <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-                            <a href="{{ route('school.students.show', $child) }}" class="flex min-w-[12rem] flex-1 items-center gap-3">
+                            <a href="{{ student_url($child) ?? '#' }}" class="flex min-w-[12rem] flex-1 items-center gap-3">
                                 @include('school.students._avatar', ['s' => $child])
                                 <span class="min-w-0">
                                     <span class="block truncate font-semibold text-ink hover:underline">{{ $child->name }}</span>
@@ -63,7 +63,7 @@
                 @if ($former->isNotEmpty())
                     <div class="border-t border-line px-5 py-3 text-sm text-muted">
                         Left or passed out:
-                        @foreach ($former as $s)<a href="{{ route('school.students.show', $s) }}" class="text-brand-text hover:underline">{{ $s->name }}</a> <span class="text-xs">({{ \App\Models\Student::STATUSES[$s->status] }})</span>@if (! $loop->last), @endif @endforeach
+                        @foreach ($former as $s)<a href="{{ student_url($s) ?? '#' }}" class="text-brand-text hover:underline">{{ $s->name }}</a> <span class="text-xs">({{ \App\Models\Student::STATUSES[$s->status] }})</span>@if (! $loop->last), @endif @endforeach
                     </div>
                 @endif
                 @if ($canManage)

@@ -1,7 +1,7 @@
 <x-layouts.auth :home-url="route('home')">
     <x-slot:aside>
         <p class="eyebrow text-brand">First-time setup</p>
-        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">Welcome to <span class="text-brand">Skooline</span>.</h2>
+        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">Welcome to <span class="text-brand">AivraSol</span>.</h2>
         <p class="mt-5 text-white/70">The database is ready. Create the Super Admin account that will manage schools, plans and subscriptions.</p>
     </x-slot:aside>
 

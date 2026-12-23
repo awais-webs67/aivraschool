@@ -9,34 +9,43 @@
     @include('partials.head', ['title' => ($title ?? $heading).' · '.$school->name])
 </head>
 <body class="min-h-full">
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 bg-ink lg:block">
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy lg:block">
         @include('school.partials.sidebar', ['school' => $school, 'user' => $user])
     </aside>
 
     <div id="mobile-nav" class="drawer drawer-left lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="drawer-backdrop" data-drawer-close></div>
-        <aside class="drawer-panel w-72 bg-ink">
+        <aside class="drawer-panel w-72 bg-navy">
             <button type="button" class="drawer-close absolute top-3 right-3 z-10 text-white/70 hover:bg-white/10 hover:text-white" data-drawer-close aria-label="Close menu"><x-icon name="x" /></button>
             @include('school.partials.sidebar', ['school' => $school, 'user' => $user])
         </aside>
     </div>
 
     <div class="lg:pl-64">
-        <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/85 px-4 backdrop-blur-xl sm:px-6">
+        <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-white px-4 sm:px-6">
             <button type="button" class="hamburger -ml-2 shrink-0 lg:hidden" data-drawer-open="#mobile-nav" aria-controls="mobile-nav" aria-expanded="false" aria-label="Menu">
                 <span></span><span></span><span></span>
             </button>
-            <x-school-badge :school="$school" size="sm" class="hidden sm:grid lg:hidden" />
-            <p class="truncate font-semibold text-ink">{{ $school->name }}</p>
-            @if ($session = \App\Models\AcademicSession::current())
-                <span class="badge badge-neutral hidden sm:inline-flex">Session {{ $session->name }}</span>
-            @endif
-            <div class="ml-auto flex items-center gap-3">
-                <span class="hidden text-right sm:block">
-                    <span class="block text-sm font-medium text-ink">{{ $user->name }}</span>
-                    <span class="block text-xs text-muted">{{ $user->roleLabel() }}</span>
-                </span>
-                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand font-semibold text-white shadow-brand">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+            <p class="truncate font-semibold text-ink lg:hidden">{{ $school->name }}</p>
+            <div class="relative ml-auto">
+                <button type="button" class="flex items-center gap-2.5 rounded-md py-1 pr-1.5 pl-1 transition-colors hover:bg-chip" data-menu="#account-menu" aria-haspopup="true" aria-expanded="false">
+                    <span class="grid size-8 shrink-0 place-items-center rounded-full bg-navy text-sm font-semibold text-white">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <span class="hidden text-left sm:block">
+                        <span class="block max-w-44 truncate text-sm leading-tight font-medium text-ink">{{ $user->name }}</span>
+                        <span class="block text-xs leading-tight text-muted">{{ $user->roleLabel() }}</span>
+                    </span>
+                    <x-icon name="chevron-down" size="4" class="text-muted" />
+                </button>
+                <div id="account-menu" class="menu right-0 w-56" role="menu" hidden>
+                    <p class="truncate px-3 pt-1.5 pb-2 text-xs text-muted sm:hidden">{{ $user->name }}, {{ $user->roleLabel() }}</p>
+                    @foreach (\App\Support\SchoolMenu::account($user) as $item)
+                        <a href="{{ route($item['route']) }}" class="menu-item justify-start" role="menuitem"><x-icon :name="$item['icon']" size="4" class="text-muted" /> {{ $item['label'] }}</a>
+                    @endforeach
+                    <form method="POST" action="{{ route('school.logout') }}" class="mt-1 border-t border-line pt-1">
+                        @csrf
+                        <button class="menu-item justify-start" role="menuitem"><x-icon name="logout" size="4" class="text-muted" /> Sign out</button>
+                    </form>
+                </div>
             </div>
         </header>
 

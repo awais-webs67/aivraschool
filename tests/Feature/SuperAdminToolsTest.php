@@ -246,6 +246,6 @@ class SuperAdminToolsTest extends TestCase
         $this->get(route('admin.dashboard'))->assertRedirect(route('admin.system'));
         $this->get(route('admin.schools.index'))->assertRedirect(route('admin.system'));
         $this->get(route('admin.system'))->assertOk()->assertSee('Run updates');
-        $this->get($this->schoolUrl('greenfield', 'login'))->assertStatus(503)->assertSee('updating Skooline');
+        $this->get($this->schoolUrl('greenfield', 'login'))->assertStatus(503)->assertSee('updating AivraSol');
     }
 }

@@ -1,10 +1,10 @@
-<x-layouts.marketing title="Register Your School" description="Register your school on Skooline in a few minutes. Choose a plan or start a free trial and get your own school portal for admissions, attendance, fees and exams.">
+<x-layouts.marketing title="Register Your School" description="Register your school on AivraSol in a few minutes. Choose a plan or start a free trial and get your own school portal for admissions, attendance, fees and exams.">
     <section class="relative overflow-hidden border-b border-line bg-canvas">
         <div aria-hidden="true" class="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,#000_20%,transparent_70%)]"></div>
         <div class="container-x relative px-4 py-10 sm:px-6 md:py-14 lg:px-8">
             <p class="eyebrow">Get started</p>
             <h1 class="heading-lg mt-2">Register your school</h1>
-            <p class="mt-3 max-w-2xl text-body">Tell us about your school and principal, choose a plan, and get your own Skooline portal.</p>
+            <p class="mt-3 max-w-2xl text-body">Tell us about your school and principal, choose a plan, and get your own AivraSol portal.</p>
         </div>
     </section>
 
@@ -116,7 +116,7 @@
                             <x-form.input name="coupon_code" label="Discount code (optional)" maxlength="40" autocomplete="off" class="mb-4" />
                             <label class="flex items-start gap-2 text-sm text-body">
                                 <input type="checkbox" name="terms" value="1" class="checkbox mt-0.5" @checked(old('terms'))>
-                                <span>I confirm these details are correct and agree to be contacted about Skooline.</span>
+                                <span>I confirm these details are correct and agree to be contacted about AivraSol.</span>
                             </label>
                             @error('terms')<p class="error">{{ $message }}</p>@enderror
                             <button class="btn btn-primary btn-lg mt-4 w-full" @disabled($plans->isEmpty())>Register school <x-icon name="arrow-right" size="4" /></button>

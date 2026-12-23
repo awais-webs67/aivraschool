@@ -45,7 +45,7 @@ class Totp
     }
 
     /** Link the authenticator app reads from the QR code. */
-    public static function uri(string $secret, string $account, string $issuer = 'Skooline'): string
+    public static function uri(string $secret, string $account, string $issuer = 'AivraSol'): string
     {
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$account).'?'.http_build_query(['secret' => $secret, 'issuer' => $issuer, 'digits' => 6, 'period' => 30]);
     }

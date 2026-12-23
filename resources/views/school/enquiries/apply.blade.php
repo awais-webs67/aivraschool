@@ -39,7 +39,7 @@
             </div>
             <div class="flex justify-end border-t border-line px-5 py-4"><button class="btn btn-primary">Send application</button></div>
         </form>
-        <p class="mt-6 text-center text-xs text-muted">Powered by Skooline</p>
+        <p class="mt-6 text-center text-xs text-muted">Powered by AivraSol</p>
     </main>
 </body>
 </html>

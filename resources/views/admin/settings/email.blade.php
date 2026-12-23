@@ -21,7 +21,7 @@
                 <x-form.input name="MAIL_USERNAME" label="Username" :value="$env['MAIL_USERNAME']" autocomplete="off" />
                 <x-secret-input name="MAIL_PASSWORD" label="Password" :value="$env['MAIL_PASSWORD']" hint="Gmail: use an App Password." />
                 <x-form.input name="MAIL_FROM_ADDRESS" type="email" label="From email" :value="$env['MAIL_FROM_ADDRESS'] === 'hello@example.com' ? null : $env['MAIL_FROM_ADDRESS']" required />
-                <x-form.input name="MAIL_FROM_NAME" label="From name" :value="$env['MAIL_FROM_NAME'] ?: 'Skooline'" required />
+                <x-form.input name="MAIL_FROM_NAME" label="From name" :value="$env['MAIL_FROM_NAME'] ?: 'AivraSol'" required />
             </div>
             <div class="flex justify-end border-t border-line px-5 py-4"><button class="btn btn-primary">Save email settings</button></div>
         </form>

@@ -3,7 +3,6 @@
     <form method="GET" class="card mb-4 flex flex-wrap gap-2 p-4" role="search">
         <input type="search" name="q" value="{{ $q }}" class="input min-w-0 flex-1" placeholder="Name, admission no., father's phone or family no." aria-label="Find student or family" autofocus>
         <button class="btn btn-primary">Search</button>
-        <a href="{{ route('school.fees.family.print') }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Family vouchers</a>
     </form>
     @if ($q !== '')
         <div class="card">

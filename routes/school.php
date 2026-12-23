@@ -53,6 +53,9 @@ Route::prefix('{school}')
             Route::post('logout', [School\LoginController::class, 'destroy'])->name('logout');
             Route::post('impersonation/leave', [School\ImpersonationController::class, 'leave'])->name('impersonation.leave');
             Route::get('dashboard', School\DashboardController::class)->name('dashboard');
+            Route::get('account', [School\AccountController::class, 'show'])->name('account');
+            Route::put('account', [School\AccountController::class, 'update'])->name('account.update');
+            Route::put('account/password', [School\AccountController::class, 'password'])->middleware('throttle:6,1')->name('account.password');
 
             // AI assistant: principals analyse, admins can also confirm suggested changes
             Route::middleware('school.can:setup')->group(function () {

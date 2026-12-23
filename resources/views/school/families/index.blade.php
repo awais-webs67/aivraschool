@@ -1,11 +1,4 @@
 <x-layouts.school heading="Families" subheading="Brothers and sisters under one family number, with their parents and fees in one place.">
-    <x-slot:actions>
-        <a href="{{ route('school.students.index') }}" class="btn btn-ghost"><x-icon name="users" size="4" /> Students</a>
-        @if ($fees)
-            <a href="{{ route('school.fees.family.print', ['month' => today()->format('Y-m')]) }}" target="_blank" class="btn btn-secondary"><x-icon name="printer" size="4" /> Family vouchers</a>
-        @endif
-    </x-slot:actions>
-
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat label="Families" :value="number_format($counts['families'])" icon="home-alt" tone="brand" />
         <x-stat label="With 2 or more children" :value="number_format($counts['multi'])" icon="users" tone="info" />

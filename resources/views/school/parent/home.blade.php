@@ -44,7 +44,7 @@
                     @if ($n->attachment_path)<a href="{{ route('school.notices.file', $n) }}" data-no-progress class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-text"><x-icon name="download" size="4" /> {{ $n->attachment_name }}</a>@endif
                 </li>
             @empty
-                <li class="px-5 py-8 text-center text-sm text-muted">No notices right now.</li>
+                <li class="px-5 py-8 text-center text-sm text-muted">No announcements right now.</li>
             @endforelse
         </ul>
     </section>

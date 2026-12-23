@@ -1,4 +1,4 @@
-<x-layouts.school heading="Billing" subheading="Your Skooline plan and invoices from AivraSol.">
+<x-layouts.school heading="Billing" subheading="Your plan and invoices from AivraSol.">
     @php $days = $school->daysLeft(); @endphp
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="card self-start">

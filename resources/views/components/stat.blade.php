@@ -1,23 +1,12 @@
 @props(['label', 'value', 'icon' => 'chart', 'tone' => 'brand', 'hint' => null])
+{{-- One figure. Several in a grid read as a single strip with dividers (see .stat in app.css). Tone colours the figure only when it is a warning or good news. --}}
 @php
-    $tones = [
-        'brand' => 'bg-brand-tint text-brand-text',
-        'success' => 'bg-success-tint text-success',
-        'info' => 'bg-info-tint text-info',
-        'warning' => 'bg-warning-tint text-warning',
-        'danger' => 'bg-danger-tint text-danger',
-        'neutral' => 'bg-chip text-steel',
-    ];
+    $figure = ['danger' => 'text-danger', 'success' => 'text-success', 'warning' => 'text-warning'][$tone] ?? 'text-ink';
 @endphp
-<div {{ $attributes->merge(['class' => 'card flex items-start gap-4 p-5']) }}>
-    <span class="grid size-11 shrink-0 place-items-center rounded-md {{ $tones[$tone] ?? $tones['brand'] }}">
-        <x-icon :name="$icon" />
-    </span>
-    <div class="min-w-0">
-        <p class="text-sm text-muted">{{ $label }}</p>
-        <p class="font-display tabular mt-1 text-xl leading-tight break-words text-ink sm:text-2xl">{{ $value }}</p>
-        @if ($hint)
-            <p class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
-        @endif
-    </div>
+<div {{ $attributes->merge(['class' => 'stat min-w-0']) }}>
+    <p class="flex items-center gap-1.5 text-sm text-muted"><x-icon :name="$icon" size="4" class="text-muted/80" /> <span class="truncate">{{ $label }}</span></p>
+    <p class="tabular mt-1 text-xl leading-tight font-semibold break-words sm:text-2xl {{ $figure }}">{{ $value }}</p>
+    @if ($hint)
+        <p class="mt-1 text-xs text-muted">{{ $hint }}</p>
+    @endif
 </div>

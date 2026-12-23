@@ -38,7 +38,7 @@
                 <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-3">
                     <div class="min-w-[12rem] flex-1">
                         <p class="flex flex-wrap items-center gap-2">
-                            <a href="{{ route('school.students.show', $i->student_id) }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a>
+                            <a href="{{ student_url($i->student_id) ?? '#' }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a>
                             <span class="text-xs text-muted">{{ $i->student?->classLabel() }}</span>
                             <span class="badge {{ $i->badge() }}">{{ $i->kind === 'merit' ? 'Merit' : \App\Models\Incident::SEVERITIES[$i->severity] }}</span>
                         </p>

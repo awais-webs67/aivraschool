@@ -31,8 +31,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * The school's home screen. The principal gets the whole school at a glance; teachers, the
- * accountant and the receptionist get their own day.
+ * The school's home screen. The principal gets the whole school at a glance, a school admin only
+ * the parts their modules cover, a teacher their own day.
  */
 class DashboardController extends Controller
 {
@@ -56,7 +56,8 @@ class DashboardController extends Controller
             'notices' => Notice::query()->live()->forStaff()->orderByDesc('is_pinned')->latest('publish_on')->limit(4)->get(),
             'setup' => $user->allows('setup') ? $this->setupSteps($school) : [],
             'modules' => collect(config('skooline.modules'))->map(fn (array $m, string $key) => $m + ['key' => $key, 'enabled' => $school->hasModule($key)]),
-            'overview' => $user->isPrincipal() || $user->allows('reports') ? $this->overview($school, $user) : null,
+            // The principal sees the whole school; a school admin sees only what their modules cover.
+            'overview' => $user->isTeacher() ? null : $this->overview($school, $user),
             'teaching' => $user->staff ? $this->teacherDay($user->staff) : null,
             'fees' => $user->allows('fees.manage') ? $this->fees() : null,
             'office' => $user->allows('front_office') ? $this->office() : null,
@@ -95,12 +96,12 @@ class DashboardController extends Controller
             ->orderBy('sort_order')->get();
 
         $alerts = array_filter([
-            $notMarked->isNotEmpty() ? ['alert', 'warning', $notMarked->count().' '.str('class')->plural($notMarked->count()).' without attendance today', route('school.attendance.index')] : null,
+            $notMarked->isNotEmpty() && $user->allows('attendance.all') ? ['alert', 'warning', $notMarked->count().' '.str('class')->plural($notMarked->count()).' without attendance today', route('school.attendance.index')] : null,
             $uncovered > 0 && $user->allows('timetable.manage') ? ['users', 'danger', $uncovered.' '.str('lesson')->plural($uncovered).' of absent teachers have no cover', route('school.timetable.substitutions')] : null,
-            ($pending = LeaveRequest::query()->where('status', 'pending')->count()) ? ['calendar', 'brand', $pending.' leave '.str('request')->plural($pending).' waiting for you', route('school.leave.index')] : null,
+            ($pending = LeaveRequest::query()->where('status', 'pending')->count()) && $user->allows('approvals') ? ['calendar', 'brand', $pending.' leave '.str('request')->plural($pending).' waiting for you', route('school.leave.index')] : null,
             ($complaints = Complaint::query()->where('status', 'open')->count()) && $user->allows('front_office') ? ['chat', 'warning', $complaints.' open '.str('complaint')->plural($complaints), route('school.visitors.complaints')] : null,
             ($followUps = Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereDate('follow_up_on', '<=', $today)->count()) && $user->allows('admissions') ? ['clipboard', 'info', $followUps.' admission '.str('enquiry')->plural($followUps).' to follow up', route('school.enquiries.index')] : null,
-            ($noDiary = $sections->whereIn('id', $withStudents)->whereNotIn('id', Homework::query()->whereDate('date', $today)->pluck('section_id'))->count()) && now()->hour >= 12 && $school->hasModule('homework') ? ['book-open', 'neutral', $noDiary.' '.str('class')->plural($noDiary).' with no diary today', route('school.homework.index')] : null,
+            ($noDiary = $sections->whereIn('id', $withStudents)->whereNotIn('id', Homework::query()->whereDate('date', $today)->pluck('section_id'))->count()) && now()->hour >= 12 && $user->allows('homework') ? ['book-open', 'neutral', $noDiary.' '.str('class')->plural($noDiary).' with no diary today', route('school.homework.index')] : null,
         ]);
 
         return [

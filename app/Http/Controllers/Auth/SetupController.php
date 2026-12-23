@@ -40,6 +40,6 @@ class SetupController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('admin.dashboard')->with('success', 'Welcome to Skooline. Your Super Admin account is ready.');
+        return redirect()->route('admin.dashboard')->with('success', 'Welcome to AivraSol. Your Super Admin account is ready.');
     }
 }

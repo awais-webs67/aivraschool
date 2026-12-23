@@ -21,7 +21,7 @@ class HomePageTest extends TestCase
 
         $this->get('http://localhost/')
             ->assertOk()
-            ->assertSee('Skooline')
+            ->assertSee('AivraSol')
             ->assertSee('AivraSol')
             ->assertSee('Starter')
             ->assertSee('For small schools')

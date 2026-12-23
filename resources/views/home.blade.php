@@ -1,4 +1,4 @@
-<x-layouts.marketing title="All-in-One School Management System" description="Skooline is an all-in-one school management system for admissions, attendance, fees, exams, staff, timetable and parent communication. Every school gets its own private portal. Book a free demo.">
+<x-layouts.marketing title="All-in-One School Management System" description="AivraSol is an all-in-one school management system for admissions, attendance, fees, exams, staff, timetable and parent communication. Every school gets its own private portal. Book a free demo.">
     @push('head')
         <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @endpush
@@ -34,7 +34,7 @@
             </div>
 
             {{-- Product preview: an HTML mock of the school dashboard --}}
-            <div data-reveal style="--delay: 200ms" class="relative mx-auto w-full max-w-xl lg:max-w-none" role="img" aria-label="Preview of the Skooline school dashboard">
+            <div data-reveal style="--delay: 200ms" class="relative mx-auto w-full max-w-xl lg:max-w-none" role="img" aria-label="Preview of the AivraSol school dashboard">
                 <div class="relative rounded-xl border border-line bg-white/90 p-2 shadow-pop backdrop-blur">
                     <div class="flex items-center gap-1.5 px-2 pt-1 pb-2.5">
                         <span class="size-2.5 rounded-full bg-[#FF5F57]"></span><span class="size-2.5 rounded-full bg-[#FEBC2E]"></span><span class="size-2.5 rounded-full bg-[#28C840]"></span>
@@ -42,7 +42,7 @@
                     </div>
                     <div class="flex overflow-hidden rounded-lg border border-line">
                         <div class="hidden w-36 shrink-0 flex-col gap-1 bg-ink p-3 sm:flex">
-                            <div class="mb-3 flex items-center gap-1.5"><x-logo-mark class="size-5" /><span class="font-display text-sm text-white">Skoo<span class="text-brand">line</span></span></div>
+                            <div class="mb-3 flex items-center gap-1.5"><x-logo-mark class="size-5" /><span class="font-display text-sm text-white">AivraSol</span></div>
                             @foreach (['home' => 'Dashboard', 'users' => 'Students', 'check-circle' => 'Attendance', 'banknotes' => 'Fees', 'academic-cap' => 'Exams', 'chat' => 'Messages'] as $icon => $label)
                                 <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-[10.5px] {{ $loop->first ? 'bg-white/10 text-white' : 'text-white/55' }}"><x-icon :name="$icon" size="3" class="shrink-0" /> {{ $label }}</div>
                             @endforeach
@@ -142,7 +142,7 @@
                 ],
                 [
                     'eyebrow' => 'Academics', 'title' => 'From attendance to report card, without spreadsheets.',
-                    'text' => 'Teachers enter attendance and marks once. Skooline calculates grades, positions and report cards in your school\'s own format.',
+                    'text' => 'Teachers enter attendance and marks once. AivraSol calculates grades, positions and report cards in your school\'s own format.',
                     'points' => ['Daily and period-wise attendance with absence alerts', 'Exams, grading, GPA and positions', 'Printable report cards, admit cards and date sheets', 'Homework, diary and timetable for every class'],
                     'icon' => 'academic-cap',
                 ],
@@ -249,11 +249,11 @@
         <div class="container-x relative">
             <div data-reveal class="max-w-2xl">
                 <p class="eyebrow text-brand">Go live in days, not months</p>
-                <h2 class="font-display mt-3 text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">How schools join Skooline</h2>
+                <h2 class="font-display mt-3 text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">How schools join AivraSol</h2>
             </div>
             <ol class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
                 @foreach ([
-                    ['Book a demo', 'See Skooline with your own workflow and choose the plan that fits your school.'],
+                    ['Book a demo', 'See AivraSol with your own workflow and choose the plan that fits your school.'],
                     ['We set up your portal', 'Your school\'s private portal is created and we help import your students, staff and fee data.'],
                     ['Start managing', 'Your admin signs in, adds staff and classes, and the whole school runs on one system.'],
                 ] as $i => [$title, $text])
@@ -345,7 +345,7 @@
             <div data-reveal>
                 <p class="eyebrow">Security & privacy</p>
                 <h2 class="heading-lg mt-3">Your school's data stays your school's data.</h2>
-                <p class="mt-4 text-lg leading-relaxed text-body">Every record in Skooline belongs to exactly one school. Other schools can never see your students, staff or fee records, and every page checks who is signed in.</p>
+                <p class="mt-4 text-lg leading-relaxed text-body">Every record in AivraSol belongs to exactly one school. Other schools can never see your students, staff or fee records, and every page checks who is signed in.</p>
             </div>
             <div class="grid grid-cols-2 gap-3 sm:gap-4">
                 @foreach ([
@@ -369,7 +369,7 @@
         <section class="section" aria-labelledby="testimonials-title">
             <div class="container-x">
                 <div data-reveal class="mx-auto max-w-2xl text-center">
-                    <p class="eyebrow">Schools on Skooline</p>
+                    <p class="eyebrow">Schools on AivraSol</p>
                     <h2 id="testimonials-title" class="heading-lg mt-3">What schools say</h2>
                 </div>
                 <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -421,7 +421,7 @@
                     <div aria-hidden="true" class="glow animate-float-slow -bottom-24 -left-24 size-80 bg-brand/30"></div>
                     <div class="relative">
                         <p class="eyebrow text-brand">Free demo</p>
-                        <h2 class="font-display mt-3 text-3xl leading-tight sm:text-4xl lg:text-5xl">See Skooline running your school.</h2>
+                        <h2 class="font-display mt-3 text-3xl leading-tight sm:text-4xl lg:text-5xl">See AivraSol running your school.</h2>
                         <p class="mt-5 text-white/70">Tell us about your school and our team will contact you to set up a personal demo and free trial.</p>
                         <ul class="mt-8 space-y-3 text-sm text-white/85">
                             @foreach (['Personal walkthrough for your staff', 'Help importing your existing data', 'A plan that fits your school size'] as $point)
@@ -448,7 +448,7 @@
                             <x-form.input name="students" type="number" min="1" label="Number of students" />
                             <x-form.textarea name="message" label="Anything we should know?" class="sm:col-span-2" rows="3" />
                             <button class="btn btn-primary btn-lg sm:col-span-2">Request my free demo <x-icon name="arrow-right" size="4" /></button>
-                            <p class="text-xs text-muted sm:col-span-2">We only use your details to contact you about Skooline.</p>
+                            <p class="text-xs text-muted sm:col-span-2">We only use your details to contact you about AivraSol.</p>
                         </form>
                     @endif
                 </div>

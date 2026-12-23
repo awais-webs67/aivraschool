@@ -1,4 +1,4 @@
-<x-layouts.admin heading="Reports" subheading="Revenue, growth and outstanding payments across Skooline.">
+<x-layouts.admin heading="Reports" subheading="Revenue, growth and outstanding payments across AivraSol.">
     <x-slot:actions>
         <div class="flex rounded-md border border-line-strong bg-white p-0.5 text-sm">
             @foreach ([6, 12, 24] as $m)

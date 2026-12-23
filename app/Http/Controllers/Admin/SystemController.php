@@ -30,7 +30,7 @@ class SystemController extends Controller
         return view('admin.system', [
             'pending' => DatabaseStatus::pending(),
             'checks' => [
-                'Skooline version' => config('skooline.version'),
+                'AivraSol version' => config('skooline.version'),
                 'PHP version' => PHP_VERSION,
                 'Laravel version' => app()->version(),
                 'Database' => DB::connection()->getDriverName().' '.$this->databaseVersion(),

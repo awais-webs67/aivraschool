@@ -20,7 +20,7 @@ class InvoiceMail extends Mailable
         return new Envelope(subject: match ($this->kind) {
             'reminder' => "Reminder: invoice {$number} is unpaid",
             'receipt' => "Payment received for invoice {$number}",
-            default => "Your Skooline invoice {$number}",
+            default => "Your AivraSol invoice {$number}",
         });
     }
 
@@ -32,7 +32,7 @@ class InvoiceMail extends Mailable
         $lines = match ($this->kind) {
             'reminder' => ["This is a friendly reminder that invoice {$s->invoice_number} for {$school?->name} is still unpaid."],
             'receipt' => ["Thank you! We received your payment for {$school?->name}."],
-            default => ["Here is the invoice for {$school?->name}'s Skooline subscription."],
+            default => ["Here is the invoice for {$school?->name}'s AivraSol subscription."],
         };
         if ($s->isOpen()) {
             $lines[] = 'Open the invoice to view or print it'.(InvoiceController::canPayOnline() ? ', or pay online by card.' : '. Payment details are on the invoice.');

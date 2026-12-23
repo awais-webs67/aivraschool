@@ -2,7 +2,6 @@
 <x-layouts.school heading="Students" :subheading="$limit ? number_format($counts['active']).' of '.number_format($limit).' students on your plan.' : 'All students of your school.'">
     @if ($canManage)
         <x-slot:actions>
-            <a href="{{ route('school.families.index') }}" class="btn btn-secondary"><x-icon name="home-alt" size="4" /> Families</a>
             <a href="{{ route('school.students.promote') }}" class="btn btn-secondary"><x-icon name="arrow-right" size="4" /> Promote</a>
             <a href="{{ route('school.students.import') }}" class="btn btn-secondary"><x-icon name="upload" size="4" /> Import</a>
             <a href="{{ route('school.students.create') }}" class="btn btn-primary"><x-icon name="plus" size="4" /> Admit student</a>

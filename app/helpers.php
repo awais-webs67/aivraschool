@@ -25,3 +25,20 @@ if (! function_exists('current_school')) {
         return app(CurrentSchool::class)->get();
     }
 }
+
+if (! function_exists('student_url')) {
+    /**
+     * Where a student's name should link for the signed-in person: the profile if they can open it,
+     * else the student's fees (fees admins), else nowhere (null).
+     */
+    function student_url(\App\Models\Student|int $student): ?string
+    {
+        $user = auth('school')->user();
+
+        return match (true) {
+            (bool) $user?->allows('students.view') => route('school.students.show', $student),
+            (bool) $user?->allows('fees.manage') => route('school.fees.student', $student),
+            default => null,
+        };
+    }
+}

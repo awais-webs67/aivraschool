@@ -28,7 +28,7 @@
             <div class="card-header"><h2 class="card-title">Serious behaviour (14 days)</h2></div>
             <ul class="divide-y divide-line">
                 @forelse ($serious as $i)
-                    <li class="px-5 py-3 text-sm"><a href="{{ route('school.students.show', $i->student_id) }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a> <span class="text-xs text-muted">{{ $i->student?->classLabel() }} · {{ $i->date->format('d M') }}</span><p class="text-body">{{ $i->category }}: {{ $i->description }}</p></li>
+                    <li class="px-5 py-3 text-sm"><a href="{{ student_url($i->student_id) ?? '#' }}" class="font-semibold text-ink hover:text-brand-text">{{ $i->student?->name }}</a> <span class="text-xs text-muted">{{ $i->student?->classLabel() }} · {{ $i->date->format('d M') }}</span><p class="text-body">{{ $i->category }}: {{ $i->description }}</p></li>
                 @empty
                     <li class="px-5 py-8 text-center text-sm text-muted">Nothing serious reported.</li>
                 @endforelse

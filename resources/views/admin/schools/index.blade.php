@@ -1,4 +1,4 @@
-<x-layouts.admin heading="Schools" subheading="Every school subscribed to Skooline. Each one has its own portal and fully separate data.">
+<x-layouts.admin heading="Schools" subheading="Every school subscribed to AivraSol. Each one has its own portal and fully separate data.">
     <x-slot:actions>
         @can('schools.view')<a data-no-progress href="{{ route('admin.schools.export', request()->query()) }}" class="btn btn-secondary"><x-icon name="download" size="4" /> Export CSV</a>@endcan
         @can('schools.manage')<a href="{{ route('admin.schools.create') }}" class="btn btn-primary"><x-icon name="plus" size="4" /> Add school</a>@endcan
@@ -35,7 +35,7 @@
             <div class="flex flex-col items-center px-4 py-16 text-center">
                 <span class="grid size-14 place-items-center rounded-full bg-brand-tint text-brand-text"><x-icon name="building" size="7" /></span>
                 <p class="mt-4 text-lg font-semibold text-ink">{{ array_filter($filters) ? 'No schools match these filters' : 'No schools yet' }}</p>
-                <p class="mt-1 text-sm text-muted">{{ array_filter($filters) ? 'Try a different search or clear the filters.' : 'Add a school to give it its own Skooline portal.' }}</p>
+                <p class="mt-1 text-sm text-muted">{{ array_filter($filters) ? 'Try a different search or clear the filters.' : 'Add a school to give it its own AivraSol portal.' }}</p>
                 @unless (array_filter($filters))
                     @can('schools.manage')<a href="{{ route('admin.schools.create') }}" class="btn btn-primary mt-5"><x-icon name="plus" size="4" /> Add school</a>@endcan
                 @endunless

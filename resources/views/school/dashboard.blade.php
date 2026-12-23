@@ -1,4 +1,4 @@
-<x-layouts.school heading="Dashboard" :subheading="'Welcome, '.$user->name.' · '.today()->format('l, d M Y')">
+<x-layouts.school heading="Today" :subheading="today()->format('l, j F Y')">
     @php $remaining = collect($setup)->where('done', false)->count(); @endphp
 
     @foreach ($announcements as $a)
@@ -7,7 +7,7 @@
             <div class="min-w-0">
                 <p class="font-semibold">{{ $a->title }}</p>
                 <p class="mt-0.5 whitespace-pre-line opacity-90">{{ $a->body }}</p>
-                <p class="mt-1 text-xs opacity-70">From AivraSol · {{ $a->created_at->format('d M Y') }}</p>
+                <p class="mt-1 text-xs opacity-70">From AivraSol, {{ $a->created_at->format('j M Y') }}</p>
             </div>
         </div>
     @endforeach
@@ -45,16 +45,30 @@
     @endif
 
     @if ($overview)
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            <x-stat label="Students" :value="number_format($overview['students'])" icon="users" tone="brand" :hint="$overview['newAdmissions'].' new this month'" />
-            <x-stat label="Present today" :value="$overview['attendance'] !== null ? $overview['attendance'].'%' : 'Not marked'" icon="check-circle" :tone="$overview['attendance'] === null ? 'neutral' : ($overview['attendance'] >= 85 ? 'success' : 'warning')" :hint="$overview['attendance'] !== null ? $overview['absentToday'].' absent' : null" />
-            <x-stat label="Staff in today" :value="($overview['staff'] - $overview['staffAway']).' / '.$overview['staff']" icon="briefcase" tone="info" :hint="$overview['staffAway'] ? $overview['staffAway'].' absent or on leave' : null" />
-            @if ($fees)
-                <x-stat label="Fees this month" :value="money($fees['month'])" icon="banknotes" tone="success" :hint="$fees['billed'] > 0 ? round($fees['month'] / $fees['billed'] * 100).'% of '.money($fees['billed']) : money($fees['today']).' today'" />
-            @else
-                <x-stat label="Session" :value="$session?->name ?? 'Not set'" icon="calendar" tone="neutral" />
-            @endif
-        </div>
+        @php
+            $figures = array_filter([
+                $user->allows('students.view'),
+                $user->allows('attendance.all'),
+                $user->allows('staff.attendance'),
+                $fees && $user->isPrincipal(),
+            ]);
+        @endphp
+        @if ($figures)
+            <div class="grid grid-cols-2 {{ count($figures) >= 4 ? 'xl:grid-cols-4' : (count($figures) === 3 ? 'xl:grid-cols-3' : '') }}">
+                @if ($user->allows('students.view'))
+                    <x-stat label="Students" :value="number_format($overview['students'])" icon="users" :hint="$overview['newAdmissions'].' new this month'" />
+                @endif
+                @if ($user->allows('attendance.all'))
+                    <x-stat label="Present today" :value="$overview['attendance'] !== null ? $overview['attendance'].'%' : 'Not marked'" icon="check-circle" :tone="$overview['attendance'] === null ? 'neutral' : ($overview['attendance'] >= 85 ? 'success' : 'warning')" :hint="$overview['attendance'] !== null ? $overview['absentToday'].' absent' : null" />
+                @endif
+                @if ($user->allows('staff.attendance'))
+                    <x-stat label="Staff in today" :value="($overview['staff'] - $overview['staffAway']).' of '.$overview['staff']" icon="briefcase" :hint="$overview['staffAway'] ? $overview['staffAway'].' absent or on leave' : null" />
+                @endif
+                @if ($fees && $user->isPrincipal())
+                    <x-stat label="Fees this month" :value="money($fees['month'])" icon="banknotes" :hint="$fees['billed'] > 0 ? round($fees['month'] / $fees['billed'] * 100).'% of '.money($fees['billed']).' billed' : money($fees['today']).' today'" />
+                @endif
+            </div>
+        @endif
 
         @if ($overview['alerts'])
             <section class="card mt-6">
@@ -72,6 +86,7 @@
         @endif
 
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
+            @if ($user->allows('attendance.all'))
             <section class="card">
                 <div class="card-header"><h2 class="card-title">Attendance, last school days</h2></div>
                 <div class="card-body">
@@ -90,6 +105,8 @@
                     @endif
                 </div>
             </section>
+            @endif
+            @if ($user->allows('students.view'))
             <section class="card">
                 <div class="card-header"><h2 class="card-title">Students by class</h2></div>
                 <ul class="card-body space-y-2">
@@ -105,6 +122,7 @@
                     @endforelse
                 </ul>
             </section>
+            @endif
         </div>
     @endif
 
@@ -147,8 +165,8 @@
         </div>
     @endif
 
-    @if ($fees && ! $overview)
-        <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    @if ($fees && ! $user->isPrincipal())
+        <div class="mt-6 grid grid-cols-2 xl:grid-cols-4">
             <x-stat label="Collected today" :value="money($fees['today'])" icon="banknotes" tone="success" />
             <x-stat label="This month" :value="money($fees['month'])" icon="chart" tone="brand" />
             <x-stat label="Billed this month" :value="money($fees['billed'])" icon="credit-card" tone="neutral" />
@@ -156,8 +174,8 @@
         </div>
     @endif
 
-    @if ($office && ! $overview)
-        <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+    @if ($office && ! $user->isPrincipal())
+        <div class="mt-6 grid grid-cols-2 xl:grid-cols-3">
             <x-stat label="Visitors today" :value="$office['visitors']" icon="users" tone="info" />
             <x-stat label="New enquiries today" :value="$office['enquiries']" icon="clipboard" tone="brand" />
             <x-stat label="Follow-ups due" :value="$office['followUps']" icon="clock" tone="warning" />
@@ -166,12 +184,12 @@
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
         <section class="card">
-            <div class="card-header"><h2 class="card-title">Notices</h2>@if (Route::has('school.notices.index'))<a href="{{ route('school.notices.index') }}" class="text-sm font-semibold text-brand-text">All notices</a>@endif</div>
+            <div class="card-header"><h2 class="card-title">Announcements</h2>@if (Route::has('school.notices.index'))<a href="{{ route('school.notices.index') }}" class="text-sm font-semibold text-brand-text">All announcements</a>@endif</div>
             <ul class="divide-y divide-line">
                 @forelse ($notices as $n)
                     <li class="px-5 py-3"><p class="text-sm font-medium text-ink">{{ $n->title }}</p><p class="line-clamp-2 text-xs text-muted">{{ $n->body }}</p></li>
                 @empty
-                    <li class="px-5 py-6 text-sm text-muted">No notices.</li>
+                    <li class="px-5 py-6 text-sm text-muted">No announcements.</li>
                 @endforelse
             </ul>
         </section>

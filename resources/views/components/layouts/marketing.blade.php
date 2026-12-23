@@ -20,7 +20,7 @@
 
     <header data-scroll-header class="sticky top-0 z-40 border-b border-transparent bg-white/80 backdrop-blur-xl transition duration-300 data-scrolled:border-line data-scrolled:shadow-[0_6px_24px_-12px_rgba(17,22,27,.18)]">
         <div class="container-x flex h-16 items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
-            <a href="{{ route('home') }}" aria-label="Skooline home"><x-logo tagline /></a>
+            <a href="{{ route('home') }}" aria-label="AivraSol home"><x-logo tagline /></a>
 
             <nav class="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
                 @foreach ($links as $href => $label)
@@ -96,7 +96,7 @@
         {{ $slot }}
     </main>
 
-    <footer class="relative overflow-hidden bg-ink text-white">
+    <footer class="relative overflow-hidden bg-navy text-white">
         <div aria-hidden="true" class="glow -top-40 left-1/2 size-[30rem] -translate-x-1/2 bg-brand/15"></div>
         <div class="container-x relative grid gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
             <div class="sm:col-span-2 lg:col-span-1">
@@ -127,7 +127,7 @@
         <div class="relative border-t border-white/10">
             <div class="container-x flex flex-col gap-2 px-4 py-6 text-xs text-white/45 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
                 <p>&copy; {{ date('Y') }} AivraSol. All rights reserved.</p>
-                <p class="flex flex-wrap gap-x-4 gap-y-1"><a href="{{ route('privacy') }}" class="transition hover:text-white">Privacy Policy</a><a href="{{ route('terms') }}" class="transition hover:text-white">Terms of Service</a><span>Skooline is a trademark of AivraSol.</span></p>
+                <p class="flex flex-wrap gap-x-4 gap-y-1"><a href="{{ route('privacy') }}" class="transition hover:text-white">Privacy Policy</a><a href="{{ route('terms') }}" class="transition hover:text-white">Terms of Service</a></p>
             </div>
         </div>
     </footer>

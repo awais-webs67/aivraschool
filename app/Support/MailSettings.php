@@ -33,7 +33,7 @@ class MailSettings
             'mail.mailers.smtp.scheme' => $encryption === 'ssl' ? 'smtps' : 'smtp',
             'mail.mailers.smtp.timeout' => 15,
             'mail.from.address' => EnvFile::get('MAIL_FROM_ADDRESS', config('mail.from.address')),
-            'mail.from.name' => EnvFile::get('MAIL_FROM_NAME', 'Skooline'),
+            'mail.from.name' => EnvFile::get('MAIL_FROM_NAME', 'AivraSol'),
         ]);
     }
 

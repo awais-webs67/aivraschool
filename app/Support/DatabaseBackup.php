@@ -23,7 +23,7 @@ class DatabaseBackup
         $gz = gzopen($path, 'w6');
 
         $put = fn (string $sql) => gzwrite($gz, $sql);
-        $put('-- Skooline database backup '.now()->toDateTimeString()."\n-- Import into an empty database (phpMyAdmin → Import).\n\n");
+        $put('-- AivraSol database backup '.now()->toDateTimeString()."\n-- Import into an empty database (phpMyAdmin → Import).\n\n");
         if ($mysql) {
             $put("SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
         }

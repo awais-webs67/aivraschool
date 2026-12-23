@@ -39,7 +39,8 @@ class FeeController extends Controller
             'defaulters' => FeeInvoice::query()->open()->whereDate('due_date', '<', today())->distinct()->count('student_id'),
             'generated' => (clone $thisMonth)->count(),
             'students' => Student::query()->active()->count(),
-            'recent' => FeePayment::query()->with('student')->latest('id')->limit(8)->get(),
+            // One line per receipt (a receipt can pay several vouchers, or several children of a family).
+            'recent' => FeePayment::query()->with('student')->latest('id')->limit(60)->get()->groupBy('receipt_no')->take(8),
             'hasSetup' => FeeStructure::query()->exists(),
         ]);
     }

@@ -13,48 +13,66 @@ use Illuminate\Support\Facades\Route;
  */
 class SchoolMenu
 {
-    /** section => [route, active pattern, icon, label, ability (null = everyone), module] */
+    /**
+     * The work areas of the school portal. Each person sees only the items they can open
+     * (SchoolAccess), so a fees admin sees Fees and nothing else, a teacher their class work.
+     * section => [route, active pattern, icon, label, ability, plan module]
+     */
     public const ITEMS = [
-        'Overview' => [
-            ['school.dashboard', 'school.dashboard', 'home', 'Dashboard', 'staff.self', null],
+        '' => [
+            ['school.dashboard', 'school.dashboard', 'home', 'Home', 'staff.self', null],
             ['school.parent.home', 'school.parent.*', 'home', 'My children', 'parent', null],
             ['school.approvals', 'school.approvals*', 'check-circle', 'Approvals', 'approvals', null],
             ['school.ai.index', 'school.ai.*', 'sparkles', 'AI assistant', 'setup', 'ai'],
         ],
-        'People' => [
+        'Students' => [
+            ['school.enquiries.index', 'school.enquiries.*', 'clipboard', 'Admissions', 'admissions', 'admissions'],
             ['school.students.index', 'school.students.*', 'users', 'Students', 'students.view', 'students'],
             ['school.families.index', 'school.families.*', 'home-alt', 'Families', 'families', 'students'],
-            ['school.enquiries.index', 'school.enquiries.*', 'clipboard', 'Admissions', 'admissions', 'admissions'],
-            ['school.staff.index', 'school.staff.*', 'briefcase', 'Staff', 'staff.manage', null],
         ],
-        'Daily' => [
+        'Daily work' => [
             ['school.attendance.index', 'school.attendance.*', 'check-circle', 'Attendance', 'attendance.take', 'attendance'],
-            ['school.leave.index', 'school.leave.*', 'calendar', 'Leave', 'staff.self', null],
+            ['school.homework.index', 'school.homework.*', 'book-open', 'Diary & homework', 'homework', 'homework'],
             ['school.timetable.index', 'school.timetable.*', 'calendar', 'Timetable', 'timetable.view', 'timetable'],
-            ['school.homework.index', 'school.homework.*', 'book-open', 'Homework & diary', 'homework', 'homework'],
-            ['school.notices.index', 'school.notices.*', 'chat', 'Notices', 'notices.read', 'communication'],
+            ['school.notices.index', 'school.notices.*', 'chat', 'Announcements', 'notices.read', 'communication'],
         ],
         'Results & money' => [
             ['school.exams.index', 'school.exams.*', 'academic-cap', 'Exams & results', 'marks.enter', 'exams'],
             ['school.fees.index', 'school.fees.*', 'banknotes', 'Fees', 'fees.manage', 'fees'],
+            ['school.expenses.index', 'school.expenses.*', 'calculator', 'Expenses', 'expenses', 'fees'],
             ['school.reports.index', 'school.reports.*', 'chart', 'Reports', 'reports', 'reports'],
         ],
         'Office' => [
+            ['school.staff.index', 'school.staff.*', 'briefcase', 'Staff', 'staff.manage', null],
             ['school.discipline.index', 'school.discipline.*', 'alert', 'Discipline', 'discipline', null],
             ['school.observations.index', 'school.observations.*', 'eye', 'Class observations', 'observations', null],
             ['school.certificates.index', 'school.certificates.*', 'identification', 'Certificates & ID cards', 'certificates', 'certificates'],
             ['school.visitors.index', 'school.visitors.*', 'clipboard', 'Front office', 'front_office', null],
         ],
-        'School setup' => [
+        'Settings' => [
             ['school.setup.profile', 'school.setup.profile*', 'building', 'School profile', 'setup', null],
             ['school.setup.sessions', 'school.setup.sessions*', 'calendar', 'Academic sessions', 'setup', null],
             ['school.setup.classes', 'school.setup.classes*', 'layers', 'Classes & sections', 'setup', null],
             ['school.setup.subjects', 'school.setup.subjects*', 'book-open', 'Subjects', 'setup', null],
             ['school.access.index', 'school.access.*', 'key', 'Admins & access', 'access.manage', null],
-            ['school.billing', 'school.billing', 'credit-card', 'Billing', 'setup', null],
-            ['school.support.index', 'school.support.*', 'chat', 'Help & support', 'setup', null],
         ],
     ];
+
+    /** The person's own items, in the account menu: [route, icon, label, ability]. */
+    public const ACCOUNT = [
+        ['school.account', 'user-circle', 'My account', null],
+        ['school.leave.index', 'calendar', 'My leave', 'leave.request'],
+        ['school.billing', 'credit-card', 'Billing', 'setup'],
+        ['school.support.index', 'chat', 'Help & support', 'setup'],
+    ];
+
+    /** @return list<array{route: string, icon: string, label: string}> */
+    public static function account(User $user): array
+    {
+        return collect(self::ACCOUNT)
+            ->filter(fn ($i) => Route::has($i[0]) && ($i[3] === null || $user->allows($i[3])) && ! ($i[0] === 'school.leave.index' && $user->isPrincipal()))
+            ->map(fn ($i) => ['route' => $i[0], 'icon' => $i[1], 'label' => $i[2]])->values()->all();
+    }
 
     /** @return array<string, list<array{route: string, active: string, icon: string, label: string}>> */
     public static function for(User $user, School $school): array
@@ -76,15 +94,5 @@ class SchoolMenu
         }
 
         return $menu;
-    }
-
-    /** Modules in the plan that don't have a page yet. */
-    public static function comingNext(School $school): array
-    {
-        $built = collect(self::ITEMS)->flatten(1)->filter(fn ($i) => $i[5] && Route::has($i[0]))->pluck(5)->all();
-
-        return collect(config('skooline.modules'))
-            ->filter(fn ($m, $key) => $school->hasModule($key) && ! in_array($key, $built, true))
-            ->all();
     }
 }
