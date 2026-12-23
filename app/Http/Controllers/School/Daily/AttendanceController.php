@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,7 +27,7 @@ class AttendanceController extends Controller
     {
         $date = $this->date($request->query('date'));
         $sections = $this->sections();
-        $marked = StudentAttendance::query()->whereDate('date', $date)->whereIn('section_id', $sections->pluck('id'))
+        $marked = StudentAttendance::query()->whereOn('date', $date)->whereIn('section_id', $sections->pluck('id'))
             ->selectRaw('section_id, count(*) as total, sum(case when status in (\'present\', \'late\', \'half_day\') then 1 else 0 end) as attended')
             ->groupBy('section_id')->get()->keyBy('section_id');
         $strength = Student::query()->active()->whereIn('section_id', $sections->pluck('id'))
@@ -43,7 +42,7 @@ class AttendanceController extends Controller
                 'students' => (int) $strength->sum(),
                 'marked' => (int) $marked->sum('total'),
                 'attended' => (int) $marked->sum('attended'),
-                'absent' => StudentAttendance::query()->whereDate('date', $date)->whereIn('section_id', $sections->pluck('id'))->where('status', 'absent')->count(),
+                'absent' => StudentAttendance::query()->whereOn('date', $date)->whereIn('section_id', $sections->pluck('id'))->where('status', 'absent')->count(),
             ],
         ]);
     }
@@ -57,7 +56,7 @@ class AttendanceController extends Controller
             'section' => $section->load('schoolClass'),
             'date' => $date,
             'students' => $section->students()->active()->orderByRaw('CAST(roll_no AS UNSIGNED), roll_no')->orderBy('name')->get(),
-            'records' => StudentAttendance::query()->where('section_id', $section->id)->whereDate('date', $date)->get()->keyBy('student_id'),
+            'records' => StudentAttendance::query()->where('section_id', $section->id)->whereOn('date', $date)->get()->keyBy('student_id'),
             'canEdit' => $this->canEditDate($date),
         ]);
     }
@@ -78,17 +77,19 @@ class AttendanceController extends Controller
         $ids = $section->students()->active()->pluck('id')->all();
         $userId = $request->user('school')->id;
 
-        DB::transaction(function () use ($data, $ids, $section, $date, $userId) {
-            foreach ($data['status'] as $studentId => $status) {
-                if (! in_array((int) $studentId, $ids, true)) {
-                    continue; // not (or no longer) in this section
-                }
-                StudentAttendance::updateOrCreate(
-                    ['student_id' => (int) $studentId, 'date' => $date->toDateString()],
-                    ['section_id' => $section->id, 'status' => $status, 'remark' => $data['remark'][$studentId] ?? null, 'marked_by' => $userId],
-                );
-            }
-        });
+        // One query for the whole class (a row per student, updated if the day was already marked).
+        $now = now();
+        $rows = collect($data['status'])
+            ->filter(fn ($status, $studentId) => in_array((int) $studentId, $ids, true)) // not (or no longer) in this section
+            ->map(fn ($status, $studentId) => [
+                'school_id' => $section->school_id, 'student_id' => (int) $studentId, 'date' => $date->toDateString(),
+                'section_id' => $section->id, 'status' => $status, 'remark' => $data['remark'][$studentId] ?? null,
+                'marked_by' => $userId, 'created_at' => $now, 'updated_at' => $now,
+            ])->values()->all();
+
+        if ($rows !== []) {
+            StudentAttendance::query()->upsert($rows, ['student_id', 'date'], ['section_id', 'status', 'remark', 'marked_by', 'updated_at']);
+        }
 
         $absent = collect($data['status'])->filter(fn ($s) => $s === 'absent')->count();
         Activity::log('attendance.marked', "Attendance for {$section->label()} on {$date->format('d M Y')}: {$absent} absent");

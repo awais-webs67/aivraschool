@@ -34,7 +34,7 @@ class Notice extends Model
     /** Notices showing today. */
     public function scopeLive(Builder $query): void
     {
-        $query->whereDate('publish_on', '<=', today())
+        $query->whereOn('publish_on', '<=', today())
             ->where(fn ($q) => $q->whereNull('expires_on')->orWhereDate('expires_on', '>=', today()));
     }
 

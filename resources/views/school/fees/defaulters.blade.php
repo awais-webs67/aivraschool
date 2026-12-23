@@ -13,7 +13,7 @@
         @if ($rows->isEmpty())
             <p class="px-5 py-14 text-center text-sm text-muted">No defaulters. Well done!</p>
         @else
-            <div class="card-header"><p class="text-sm text-body">{{ $rows->count() }} students owe <span class="font-semibold text-danger">{{ money($rows->sum('owed')) }}</span></p></div>
+            <div class="card-header"><p class="text-sm text-body">{{ number_format($total['students']) }} {{ str('student')->plural($total['students']) }} owe <span class="font-semibold text-danger">{{ money($total['owed']) }}</span></p></div>
             <ul class="divide-y divide-line">
                 @foreach ($rows as $r)
                     @php $s = $students[$r->student_id] ?? null; @endphp
@@ -30,6 +30,7 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($rows->hasPages())<div class="border-t border-line px-4 py-3">{{ $rows->links() }}</div>@endif
         @endif
     </div>
 </x-layouts.school>

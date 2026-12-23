@@ -39,7 +39,7 @@ class LeaveController extends Controller
             'canApprove' => $canApprove,
             'staff' => $user->staff,
             'pending' => $canApprove ? LeaveRequest::query()->where('status', 'pending')->count() : 0,
-            'onLeaveToday' => $canApprove ? LeaveRequest::query()->with('staff')->where('status', 'approved')->whereDate('from_date', '<=', today())->whereDate('to_date', '>=', today())->get() : collect(),
+            'onLeaveToday' => $canApprove ? LeaveRequest::query()->with('staff')->where('status', 'approved')->whereOn('from_date', '<=', today())->whereOn('to_date', '>=', today())->get() : collect(),
         ]);
     }
 
@@ -58,7 +58,7 @@ class LeaveController extends Controller
         $from = Carbon::parse($data['from_date']);
         $to = Carbon::parse($data['to_date']);
         $overlap = LeaveRequest::query()->where('staff_id', $staff->id)->where('status', '!=', 'rejected')
-            ->whereDate('from_date', '<=', $to)->whereDate('to_date', '>=', $from)->exists();
+            ->whereOn('from_date', '<=', $to)->whereOn('to_date', '>=', $from)->exists();
         if ($overlap) {
             return back()->withInput()->withErrors(['from_date' => 'You already applied for leave on some of these days.']);
         }

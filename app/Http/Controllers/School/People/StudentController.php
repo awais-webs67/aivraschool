@@ -106,7 +106,7 @@ class StudentController extends Controller
 
         $session = AcademicSession::current();
         $since = $session?->starts_on ?? today()->subMonths(3);
-        $attendance = StudentAttendance::query()->where('student_id', $student->id)->whereDate('date', '>=', $since)->get();
+        $attendance = StudentAttendance::query()->where('student_id', $student->id)->whereOn('date', '>=', $since)->get();
 
         return view('school.students.show', [
             'student' => $student->load('schoolClass', 'section.classTeacher'),

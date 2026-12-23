@@ -35,7 +35,7 @@ class EnquiryController extends Controller
             'status' => $status,
             'filters' => $filters,
             'counts' => Enquiry::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
-            'dueToday' => Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereDate('follow_up_on', '<=', today())->count(),
+            'dueToday' => Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereOn('follow_up_on', '<=', today())->count(),
             'classes' => SchoolClass::query()->ordered()->pluck('name', 'id'),
             'applyUrl' => route('school.apply'),
         ]);

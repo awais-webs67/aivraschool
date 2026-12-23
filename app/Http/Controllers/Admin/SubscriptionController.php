@@ -51,8 +51,8 @@ class SubscriptionController extends Controller
                 ->where('invoice_number', 'like', "%{$term}%")
                 ->orWhere('payment_reference', 'like', "%{$term}%")
                 ->orWhereHas('school', fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('slug', 'like', "%{$term}%"))))
-            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('starts_at', '>=', $d))
-            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('starts_at', '<=', $d));
+            ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereOn('starts_at', '>=', $d))
+            ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereOn('starts_at', '<=', $d));
     }
 
     public function store(StoreSubscriptionRequest $request, School $school, SubscriptionManager $manager): RedirectResponse

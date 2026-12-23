@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Illuminate\Database\Migrations\Migrator;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -19,6 +20,13 @@ class DatabaseStatus
             return static::$pending;
         }
 
+        // Once the database is up to date for this set of migration files, remember it (in the file cache, so
+        // no database query): every page used to ask information_schema and the migrations table.
+        $key = static::cacheKey();
+        if (Cache::store('file')->get($key)) {
+            return static::$pending = [];
+        }
+
         try {
             $migrator = app(Migrator::class);
 
@@ -26,9 +34,12 @@ class DatabaseStatus
                 return static::$pending = ['(migrations table missing — import database/skooline.sql first)'];
             }
 
-            $files = $migrator->getMigrationFiles([database_path('migrations')]);
+            $pending = array_values(array_diff(array_keys($migrator->getMigrationFiles([database_path('migrations')])), $migrator->getRepository()->getRan()));
+            if ($pending === []) {
+                Cache::store('file')->forever($key, true);
+            }
 
-            return static::$pending = array_values(array_diff(array_keys($files), $migrator->getRepository()->getRan()));
+            return static::$pending = $pending;
         } catch (Throwable) {
             return static::$pending = [];
         }
@@ -39,8 +50,17 @@ class DatabaseStatus
         return static::pending() !== [];
     }
 
+    /** Forget the answer (after running updates, or when the database was restored from a backup). */
     public static function forget(): void
     {
         static::$pending = null;
+        Cache::store('file')->forget(static::cacheKey());
+    }
+
+    protected static function cacheKey(): string
+    {
+        $files = glob(database_path('migrations/*.php')) ?: [];
+
+        return 'database-up-to-date:'.md5(implode('|', array_map('basename', $files)));
     }
 }

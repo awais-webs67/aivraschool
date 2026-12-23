@@ -41,6 +41,8 @@ $PHP artisan migrate --force
 echo "→ Refreshing caches"
 $PHP artisan optimize:clear >/dev/null
 $PHP artisan config:cache
+$PHP artisan route:cache
+$PHP artisan event:cache
 $PHP artisan view:cache
 
 echo "→ Maintenance mode off"

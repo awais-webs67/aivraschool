@@ -28,6 +28,7 @@ use App\Models\Visitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -57,7 +58,7 @@ class DashboardController extends Controller
             'notices' => Notice::query()->live()->forStaff()->orderByDesc('is_pinned')->latest('publish_on')->limit(4)->get(),
             'setup' => $user->allows('setup') ? $this->setupSteps($school) : [],
             // The principal sees the whole school; a school admin sees only what their modules cover.
-            'overview' => $user->isTeacher() ? null : $this->overview($school, $user),
+            'overview' => $user->isTeacher() ? null : $this->cachedOverview($school, $user),
             'teaching' => $user->staff ? $this->teacherDay($user->staff) : null,
             'fees' => $user->allows('fees.manage') ? $this->fees() : null,
             'office' => $user->allows('front_office') ? $this->office() : null,
@@ -65,25 +66,49 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * The overview, kept for a minute (about 40 queries over the school's attendance, students and staff).
+     * The cache holds plain arrays only: Laravel refuses to rebuild objects from the cache, for safety.
+     */
+    protected function cachedOverview(School $school, User $user): array
+    {
+        $plain = Cache::remember("school-overview:{$school->id}:{$user->id}", 60, function () use ($school, $user) {
+            $o = $this->overview($school, $user);
+
+            return [
+                ...$o,
+                'trend' => $o['trend']->map(fn ($t) => ['date' => $t['date']->toDateString(), 'percent' => $t['percent']])->values()->all(),
+                'strength' => $o['strength']->map(fn ($r) => ['name' => $r->name, 'n' => (int) $r->n])->values()->all(),
+                'notMarked' => $o['notMarked']->count(),
+            ];
+        });
+
+        return [
+            ...$plain,
+            'trend' => collect($plain['trend'])->map(fn ($t) => ['date' => Carbon::parse($t['date']), 'percent' => $t['percent']]),
+            'strength' => collect($plain['strength'])->map(fn ($r) => (object) $r),
+        ];
+    }
+
     /** Principal's morning view: numbers, alerts and trends. */
     protected function overview(School $school, User $user): array
     {
         $today = today()->toDateString();
         $students = Student::query()->active()->count();
-        $marked = StudentAttendance::query()->whereDate('date', $today)->count();
-        $attended = StudentAttendance::query()->whereDate('date', $today)->whereIn('status', StudentAttendance::ATTENDED)->count();
+        $marked = StudentAttendance::query()->whereOn('date', $today)->count();
+        $attended = StudentAttendance::query()->whereOn('date', $today)->whereIn('status', StudentAttendance::ATTENDED)->count();
         $staff = Staff::query()->active()->count();
-        $staffAway = StaffAttendance::query()->whereDate('date', $today)->whereIn('status', ['absent', 'leave'])->count();
+        $staffAway = StaffAttendance::query()->whereOn('date', $today)->whereIn('status', ['absent', 'leave'])->count();
 
         $sections = Section::query()->with('schoolClass', 'classTeacher')->get();
-        $markedSections = StudentAttendance::query()->whereDate('date', $today)->distinct()->pluck('section_id');
+        $markedSections = StudentAttendance::query()->whereOn('date', $today)->distinct()->pluck('section_id');
         $withStudents = Student::query()->active()->distinct()->pluck('section_id');
         $notMarked = $sections->whereIn('id', $withStudents)->whereNotIn('id', $markedSections);
 
         // Lessons of absent teachers today with no substitute.
-        $absentIds = StaffAttendance::query()->whereDate('date', $today)->whereIn('status', ['absent', 'leave'])->pluck('staff_id');
+        $absentIds = StaffAttendance::query()->whereOn('date', $today)->whereIn('status', ['absent', 'leave'])->pluck('staff_id');
         $uncovered = $absentIds->isEmpty() ? 0 : TimetableEntry::query()->where('day', today()->dayOfWeekIso)->whereIn('staff_id', $absentIds)
-            ->whereDoesntHave('substitutions', fn ($q) => $q->whereDate('date', $today))->count();
+            ->whereDoesntHave('substitutions', fn ($q) => $q->whereOn('date', $today))->count();
 
         // Attendance % for the last 14 school days with records.
         $trend = StudentAttendance::query()->where('date', '>=', today()->subDays(20)->toDateString())
@@ -100,8 +125,8 @@ class DashboardController extends Controller
             $uncovered > 0 && $user->allows('timetable.manage') ? ['users', 'danger', $uncovered.' '.str('lesson')->plural($uncovered).' of absent teachers have no cover', route('school.timetable.substitutions')] : null,
             ($pending = LeaveRequest::query()->where('status', 'pending')->count()) && $user->allows('approvals') ? ['calendar', 'brand', $pending.' leave '.str('request')->plural($pending).' waiting for you', route('school.leave.index')] : null,
             ($complaints = Complaint::query()->where('status', 'open')->count()) && $user->allows('front_office') ? ['chat', 'warning', $complaints.' open '.str('complaint')->plural($complaints), route('school.visitors.complaints')] : null,
-            ($followUps = Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereDate('follow_up_on', '<=', $today)->count()) && $user->allows('admissions') ? ['clipboard', 'info', $followUps.' admission '.str('enquiry')->plural($followUps).' to follow up', route('school.enquiries.index')] : null,
-            ($noDiary = $sections->whereIn('id', $withStudents)->whereNotIn('id', Homework::query()->whereDate('date', $today)->pluck('section_id'))->count()) && now()->hour >= 12 && $user->allows('homework') ? ['book-open', 'neutral', $noDiary.' '.str('class')->plural($noDiary).' with no diary today', route('school.homework.index')] : null,
+            ($followUps = Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereOn('follow_up_on', '<=', $today)->count()) && $user->allows('admissions') ? ['clipboard', 'info', $followUps.' admission '.str('enquiry')->plural($followUps).' to follow up', route('school.enquiries.index')] : null,
+            ($noDiary = $sections->whereIn('id', $withStudents)->whereNotIn('id', Homework::query()->whereOn('date', $today)->pluck('section_id'))->count()) && now()->hour >= 12 && $user->allows('homework') ? ['book-open', 'neutral', $noDiary.' '.str('class')->plural($noDiary).' with no diary today', route('school.homework.index')] : null,
         ]);
 
         return [
@@ -123,14 +148,14 @@ class DashboardController extends Controller
     {
         $day = today()->dayOfWeekIso;
         $lessons = TimetableEntry::query()->with('period', 'section.schoolClass', 'subject')->where('day', $day)->where('staff_id', $staff->id)->get();
-        $covers = Substitution::query()->with('entry.period', 'entry.section.schoolClass', 'entry.subject')->whereDate('date', today())->where('substitute_staff_id', $staff->id)->get();
+        $covers = Substitution::query()->with('entry.period', 'entry.section.schoolClass', 'entry.subject')->whereOn('date', today())->where('substitute_staff_id', $staff->id)->get();
         $classOf = Section::query()->with('schoolClass')->where('class_teacher_id', $staff->id)->get();
 
         return [
             'lessons' => $lessons->map(fn ($e) => ['entry' => $e, 'cover' => false])
                 ->merge($covers->map(fn ($s) => ['entry' => $s->entry, 'cover' => true]))
                 ->sortBy(fn ($l) => (string) $l['entry']?->period?->starts_at)->values(),
-            'classOf' => $classOf->map(fn ($s) => [$s, StudentAttendance::query()->where('section_id', $s->id)->whereDate('date', today())->exists()]),
+            'classOf' => $classOf->map(fn ($s) => [$s, StudentAttendance::query()->where('section_id', $s->id)->whereOn('date', today())->exists()]),
             'myLeave' => LeaveRequest::query()->where('staff_id', $staff->id)->latest('id')->first(),
             'unread' => $staff->user && $staff->user->allows('messages') ? array_sum(Conversation::unreadCounts($staff->user)) : 0,
         ];
@@ -139,11 +164,11 @@ class DashboardController extends Controller
     protected function fees(): array
     {
         $month = today()->startOfMonth()->toDateString();
-        $billed = (float) FeeInvoice::query()->where('status', '!=', 'cancelled')->whereDate('month', $month)->sum('total');
+        $billed = (float) FeeInvoice::query()->where('status', '!=', 'cancelled')->whereOn('month', $month)->sum('total');
         $collected = (float) FeePayment::query()->where('paid_on', '>=', $month)->sum('amount');
 
         return [
-            'today' => (float) FeePayment::query()->whereDate('paid_on', today())->sum('amount'),
+            'today' => (float) FeePayment::query()->whereOn('paid_on', today())->sum('amount'),
             'month' => $collected,
             'billed' => $billed,
             'outstanding' => (float) FeeInvoice::query()->open()->sum(DB::raw('total - paid')),
@@ -155,7 +180,7 @@ class DashboardController extends Controller
         return [
             'visitors' => Visitor::query()->whereDate('in_at', today())->count(),
             'enquiries' => Enquiry::query()->whereDate('created_at', today())->count(),
-            'followUps' => Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereDate('follow_up_on', '<=', today())->count(),
+            'followUps' => Enquiry::query()->whereNotIn('status', ['admitted', 'lost'])->whereOn('follow_up_on', '<=', today())->count(),
         ];
     }
 

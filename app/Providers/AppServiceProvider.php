@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Support\MailSettings;
 use App\Support\Tenancy\CurrentSchool;
 use App\View\Composers\AdminNotifications;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +30,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // whereOn('date', $day) / whereOn('date', '<', $day) for DATE columns. On MySQL it compares the column
+        // directly so the date index is used; whereDate() wraps the column in DATE() and reads every row of
+        // the school instead. SQLite keeps dates as text with a time, so it still uses whereDate() there.
+        QueryBuilder::macro('whereOn', function (string $column, mixed $operator, mixed $value = null) {
+            /** @var QueryBuilder $this */
+            if (func_num_args() === 2) {
+                [$value, $operator] = [$operator, '='];
+            }
+            if ($this->getConnection()->getDriverName() === 'sqlite') {
+                return $this->whereDate($column, $operator, $value);
+            }
+
+            return $this->where($column, $operator, $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : $value);
+        });
+
         // Platform permissions (see PlatformUser::PERMISSIONS): @can('billing'), ->middleware('can:billing')
         foreach (array_keys(PlatformUser::PERMISSION_LABELS) as $permission) {
             Gate::define($permission, fn ($user) => $user instanceof PlatformUser && ($user->is_active ?? true) && $user->hasPermission($permission));

@@ -85,7 +85,7 @@ class FeeService
         $month = $month->copy()->startOfMonth();
         $heads = FeeHead::query()->whereIn('id', $headIds)->get()->keyBy('id');
         $structure = FeeStructure::query()->whereIn('fee_head_id', $headIds)->get()->groupBy('class_id');
-        $already = FeeInvoice::query()->whereDate('month', $month)->where('status', '!=', 'cancelled')
+        $already = FeeInvoice::query()->whereOn('month', $month)->where('status', '!=', 'cancelled')
             ->whereIn('student_id', $students->pluck('id'))->pluck('student_id')->flip();
 
         $siblings = self::siblingDiscounts($students);

@@ -30,7 +30,7 @@ class HomeworkController extends Controller
             ->sortBy(fn ($s) => [$s->schoolClass?->sort_order, $s->name])->values();
         $sectionId = $request->integer('section') ?: null;
 
-        $homework = Homework::query()->with('section.schoolClass', 'subject', 'author')->whereDate('date', $date)
+        $homework = Homework::query()->with('section.schoolClass', 'subject', 'author')->whereOn('date', $date)
             ->whereIn('section_id', $sections->pluck('id'))
             ->when($sectionId, fn ($q) => $q->where('section_id', $sectionId))
             ->latest('id')->get();

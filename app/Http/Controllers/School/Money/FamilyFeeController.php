@@ -59,7 +59,7 @@ class FamilyFeeController extends Controller
         $owing = Student::query()->whereNotNull('family_id')
             ->when($filters['family'] ?? null, fn ($q, $id) => $q->where('family_id', $id))
             ->when($filters['section_id'] ?? null, fn ($q, $id) => $q->whereIn('family_id', Student::query()->active()->where('section_id', $id)->select('family_id')))
-            ->whereIn('id', FeeInvoice::query()->open()->when($month, fn ($q) => $q->whereDate('month', $month))->select('student_id'))
+            ->whereIn('id', FeeInvoice::query()->open()->when($month, fn ($q) => $q->whereOn('month', $month))->select('student_id'))
             ->distinct()->limit(500)->pluck('family_id');
 
         $families = Family::query()->whereIn('id', $owing)->orderBy('code')->get();

@@ -33,9 +33,9 @@ class ParentPortalController extends Controller
             'children' => $children->map(fn (Student $s) => [
                 'student' => $s,
                 'attendance' => AttendanceController::summarise(StudentAttendance::query()->where('student_id', $s->id)->where('date', '>=', today()->startOfMonth()->toDateString())->get()),
-                'today' => StudentAttendance::query()->where('student_id', $s->id)->whereDate('date', today())->value('status'),
+                'today' => StudentAttendance::query()->where('student_id', $s->id)->whereOn('date', today())->value('status'),
                 'balance' => FeeService::balanceOf($s),
-                'homework' => $s->section_id ? Homework::query()->forParents()->where('section_id', $s->section_id)->whereDate('date', today())->count() : 0,
+                'homework' => $s->section_id ? Homework::query()->forParents()->where('section_id', $s->section_id)->whereOn('date', today())->count() : 0,
             ]),
             'notices' => $this->notices($children),
         ]);

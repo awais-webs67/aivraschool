@@ -36,7 +36,7 @@ class DemoRequestController extends Controller
     {
         return DemoRequest::query()
             ->when($filters['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
-            ->when(($filters['follow_up'] ?? null) === 'due', fn ($q) => $q->whereNotIn('status', ['converted', 'closed'])->whereDate('follow_up_on', '<=', today()))
+            ->when(($filters['follow_up'] ?? null) === 'due', fn ($q) => $q->whereNotIn('status', ['converted', 'closed'])->whereOn('follow_up_on', '<=', today()))
             ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$term}%")->orWhere('school_name', 'like', "%{$term}%")
                 ->orWhere('phone', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%")->orWhere('city', 'like', "%{$term}%")));

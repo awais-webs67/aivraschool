@@ -26,12 +26,12 @@ class StaffAttendanceController extends Controller
 
         $staff = Staff::query()->active()->orderBy('name')->get();
         $onLeave = LeaveRequest::query()->where('status', 'approved')
-            ->whereDate('from_date', '<=', $date)->whereDate('to_date', '>=', $date)->pluck('staff_id')->flip();
+            ->whereOn('from_date', '<=', $date)->whereOn('to_date', '>=', $date)->pluck('staff_id')->flip();
 
         return view('school.attendance.staff', [
             'date' => $date,
             'staff' => $staff,
-            'records' => StaffAttendance::query()->whereDate('date', $date)->get()->keyBy('staff_id'),
+            'records' => StaffAttendance::query()->whereOn('date', $date)->get()->keyBy('staff_id'),
             'onLeave' => $onLeave,
         ]);
     }

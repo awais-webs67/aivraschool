@@ -2,6 +2,8 @@
 @php
     $school = current_school();
     $user = auth('school')->user();
+    // Built once, shown in the desktop sidebar and the phone drawer (it runs a few queries).
+    $sidebar = view('school.partials.sidebar', ['school' => $school, 'user' => $user])->render();
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="h-full">
@@ -10,14 +12,14 @@
 </head>
 <body class="min-h-full">
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white lg:block">
-        @include('school.partials.sidebar', ['school' => $school, 'user' => $user])
+        {!! $sidebar !!}
     </aside>
 
     <div id="mobile-nav" class="drawer drawer-left lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="drawer-backdrop" data-drawer-close></div>
         <aside class="drawer-panel w-72 bg-white">
             <button type="button" class="drawer-close absolute top-3 right-3 z-10 text-muted hover:bg-chip hover:text-ink" data-drawer-close aria-label="Close menu"><x-icon name="x" /></button>
-            @include('school.partials.sidebar', ['school' => $school, 'user' => $user])
+            {!! $sidebar !!}
         </aside>
     </div>
 

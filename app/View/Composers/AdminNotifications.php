@@ -35,7 +35,7 @@ class AdminNotifications
 
         if ($user->can('leads')) {
             $new = DemoRequest::query()->where('status', 'new')->count();
-            $due = DemoRequest::query()->whereNotIn('status', ['converted', 'closed'])->whereDate('follow_up_on', '<=', today())->count();
+            $due = DemoRequest::query()->whereNotIn('status', ['converted', 'closed'])->whereOn('follow_up_on', '<=', today())->count();
             $items[] = ['icon' => 'inbox', 'count' => $new, 'label' => 'new demo requests', 'route' => route('admin.demo-requests.index', ['status' => 'new']), 'key' => 'leads'];
             $items[] = ['icon' => 'clock', 'count' => $due, 'label' => 'lead follow-ups due', 'route' => route('admin.demo-requests.index', ['follow_up' => 'due']), 'key' => null];
         }

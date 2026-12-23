@@ -46,6 +46,22 @@ class DashboardTest extends TestCase
         $this->get($this->portal('approvals'))->assertOk()->assertSee('Doctor');
     }
 
+    public function test_home_figures_come_back_from_a_real_cache(): void
+    {
+        // Production caches in the database (or Redis), where objects can't be rebuilt from the cache.
+        config(['cache.default' => 'database']);
+        $school = $this->fullSchool();
+        $school->run(function () {
+            $section = SchoolClass::create(['name' => 'Class 1'])->sections()->create(['name' => 'A']);
+            $kid = Student::create(['name' => 'Ali', 'class_id' => $section->class_id, 'section_id' => $section->id, 'father_phone' => '0300 1234567']);
+            StudentAttendance::create(['student_id' => $kid->id, 'section_id' => $section->id, 'date' => today()->subDay(), 'status' => 'present']);
+        });
+        $this->actingAsRole($school);
+
+        $this->get($this->portal('dashboard'))->assertOk()->assertSee('Students by class');
+        $this->get($this->portal('dashboard'))->assertOk()->assertSee('Students by class')->assertSee('Class 1');
+    }
+
     public function test_teacher_sees_own_day(): void
     {
         $school = $this->fullSchool();

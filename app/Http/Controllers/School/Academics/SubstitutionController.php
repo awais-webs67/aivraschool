@@ -31,7 +31,7 @@ class SubstitutionController extends Controller
             ->where('day', $date->dayOfWeekIso)->whereIn('staff_id', $absent)->get()
             ->sortBy(fn ($e) => [(string) $e->period?->starts_at, $e->section?->label()])->values();
 
-        $existing = Substitution::query()->whereDate('date', $date)->get()->keyBy('timetable_entry_id');
+        $existing = Substitution::query()->whereOn('date', $date)->get()->keyBy('timetable_entry_id');
 
         return view('school.timetable.substitutions', [
             'date' => $date,
@@ -60,7 +60,7 @@ class SubstitutionController extends Controller
                 }
                 $staffId
                     ? Substitution::updateOrCreate(['timetable_entry_id' => $entry->id, 'date' => $date], ['absent_staff_id' => $entry->staff_id, 'substitute_staff_id' => $staffId, 'created_by' => $request->user('school')->id])
-                    : Substitution::query()->where('timetable_entry_id', $entry->id)->whereDate('date', $date)->delete();
+                    : Substitution::query()->where('timetable_entry_id', $entry->id)->whereOn('date', $date)->delete();
             }
         });
 
@@ -72,8 +72,8 @@ class SubstitutionController extends Controller
     /** Staff marked absent or on leave that day, or with approved leave. */
     protected function absentStaffIds(Carbon $date): array
     {
-        return StaffAttendance::query()->whereDate('date', $date)->whereIn('status', ['absent', 'leave'])->pluck('staff_id')
-            ->merge(LeaveRequest::query()->where('status', 'approved')->whereDate('from_date', '<=', $date)->whereDate('to_date', '>=', $date)->pluck('staff_id'))
+        return StaffAttendance::query()->whereOn('date', $date)->whereIn('status', ['absent', 'leave'])->pluck('staff_id')
+            ->merge(LeaveRequest::query()->where('status', 'approved')->whereOn('from_date', '<=', $date)->whereOn('to_date', '>=', $date)->pluck('staff_id'))
             ->unique()->values()->all();
     }
 
@@ -81,7 +81,7 @@ class SubstitutionController extends Controller
     protected function freeTeachers(TimetableEntry $entry, Carbon $date, array $absent, Collection $existing): Collection
     {
         $busy = TimetableEntry::query()->where('day', $entry->day)->where('period_id', $entry->period_id)->whereNotNull('staff_id')->pluck('staff_id')
-            ->merge(Substitution::query()->whereDate('date', $date)->where('timetable_entry_id', '!=', $entry->id)
+            ->merge(Substitution::query()->whereOn('date', $date)->where('timetable_entry_id', '!=', $entry->id)
                 ->whereHas('entry', fn ($q) => $q->where('period_id', $entry->period_id))->pluck('substitute_staff_id'))
             ->merge($absent)->unique()->all();
 

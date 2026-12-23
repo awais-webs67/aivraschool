@@ -118,6 +118,8 @@ class SystemController extends Controller
             // On the live server, pre-build config and page templates so every request is faster.
             if (app()->isProduction()) {
                 Artisan::call('config:cache');
+                Artisan::call('route:cache');
+                Artisan::call('event:cache');
                 Artisan::call('view:cache');
             }
         } catch (Throwable $e) {

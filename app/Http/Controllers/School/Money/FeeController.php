@@ -28,15 +28,15 @@ class FeeController extends Controller
     public function index(): View
     {
         $month = today()->startOfMonth();
-        $thisMonth = FeeInvoice::query()->where('status', '!=', 'cancelled')->whereDate('month', $month);
+        $thisMonth = FeeInvoice::query()->where('status', '!=', 'cancelled')->whereOn('month', $month);
 
         return view('school.fees.index', [
             'month' => $month,
             'billed' => (float) (clone $thisMonth)->sum('total'),
             'collectedMonth' => (float) FeePayment::query()->whereBetween('paid_on', [$month->toDateString(), today()->toDateString()])->sum('amount'),
-            'collectedToday' => (float) FeePayment::query()->whereDate('paid_on', today())->sum('amount'),
+            'collectedToday' => (float) FeePayment::query()->whereOn('paid_on', today())->sum('amount'),
             'outstanding' => (float) FeeInvoice::query()->open()->sum(DB::raw('total - paid')),
-            'defaulters' => FeeInvoice::query()->open()->whereDate('due_date', '<', today())->distinct()->count('student_id'),
+            'defaulters' => FeeInvoice::query()->open()->whereOn('due_date', '<', today())->distinct()->count('student_id'),
             'generated' => (clone $thisMonth)->count(),
             'students' => Student::query()->active()->count(),
             // One line per receipt (a receipt can pay several vouchers, or several children of a family).
@@ -172,13 +172,15 @@ class FeeController extends Controller
     public function defaulters(Request $request): View|StreamedResponse
     {
         $sectionId = $request->integer('section_id') ?: null;
-        $rows = FeeInvoice::query()->open()->whereDate('due_date', '<', today())
-            ->when($sectionId, fn ($q) => $q->whereHas('student', fn ($s) => $s->where('section_id', $sectionId)))
-            ->selectRaw('student_id, sum(total - paid) as owed, count(*) as vouchers, min(due_date) as since')
-            ->groupBy('student_id')->orderByDesc('owed')->get();
-        $students = Student::query()->with('schoolClass', 'section')->whereIn('id', $rows->pluck('student_id'))->get()->keyBy('id');
+        $overdue = FeeInvoice::query()->open()->whereOn('due_date', '<', today())
+            ->when($sectionId, fn ($q) => $q->whereIn('student_id', Student::query()->where('section_id', $sectionId)->select('id')));
+        $grouped = (clone $overdue)->selectRaw('student_id, sum(total - paid) as owed, count(*) as vouchers, min(due_date) as since')
+            ->groupBy('student_id')->orderByDesc('owed');
 
         if ($request->query('export')) {
+            $rows = $grouped->get();
+            $students = Student::query()->with('schoolClass', 'section')->whereIn('id', $rows->pluck('student_id'))->get()->keyBy('id');
+
             return response()->streamDownload(function () use ($rows, $students) {
                 $out = fopen('php://output', 'w');
                 fputcsv($out, ['Admission no', 'Name', 'Class', 'Father', 'Phone', 'Vouchers', 'Owed', 'Unpaid since']);
@@ -190,7 +192,16 @@ class FeeController extends Controller
             }, 'fee-defaulters-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
         }
 
-        return view('school.fees.defaulters', ['rows' => $rows, 'students' => $students, 'groups' => Section::grouped(), 'sectionId' => $sectionId]);
+        // A big school can have hundreds of defaulters: 50 a page, biggest first; totals for all of them.
+        $rows = $grouped->paginate(50)->withQueryString();
+
+        return view('school.fees.defaulters', [
+            'rows' => $rows,
+            'students' => Student::query()->with('schoolClass', 'section')->whereIn('id', $rows->pluck('student_id'))->get()->keyBy('id'),
+            'total' => ['students' => (clone $overdue)->distinct()->count('student_id'), 'owed' => (float) (clone $overdue)->sum(DB::raw('total - paid'))],
+            'groups' => Section::grouped(),
+            'sectionId' => $sectionId,
+        ]);
     }
 
     protected function invoiceFilters(Request $request): array
@@ -206,7 +217,7 @@ class FeeController extends Controller
     protected function filteredInvoices(array $filters)
     {
         return FeeInvoice::query()
-            ->when($filters['month'] ?? null, fn ($q, $m) => $q->whereDate('month', Carbon::createFromFormat('!Y-m', $m)))
+            ->when($filters['month'] ?? null, fn ($q, $m) => $q->whereOn('month', Carbon::createFromFormat('!Y-m', $m)))
             ->when($filters['section_id'] ?? null, fn ($q, $id) => $q->whereHas('student', fn ($s) => $s->where('section_id', $id)))
             ->when(($filters['status'] ?? null) === 'open', fn ($q) => $q->open())
             ->when(in_array($filters['status'] ?? null, array_keys(FeeInvoice::STATUSES), true), fn ($q) => $q->where('status', $filters['status']))
