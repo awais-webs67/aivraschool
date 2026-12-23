@@ -127,6 +127,9 @@
     @endif
 
     @if ($teaching)
+        @if ($teaching['unread'])
+            <a href="{{ route('school.messages.index') }}" class="alert alert-info mt-6 hover:border-brand/40"><x-icon name="chat" class="mt-px" /><p><span class="font-semibold">{{ $teaching['unread'] }} new {{ str('message')->plural($teaching['unread']) }}</span> from parents. Open messages</p></a>
+        @endif
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
             <section class="card">
                 <div class="card-header"><h2 class="card-title">My lessons today</h2>@if (Route::has('school.timetable.index') && $user->allows('timetable.view'))<a href="{{ route('school.timetable.index') }}" class="text-sm font-semibold text-brand-text">Full timetable</a>@endif</div>
@@ -153,6 +156,7 @@
                             @elseif ($user->allows('attendance.take'))
                                 <a href="{{ route('school.attendance.mark', $section) }}" class="btn btn-primary btn-sm">Take attendance</a>
                             @endif
+                            @if ($user->allows('homework'))<a href="{{ route('school.homework.index', ['section' => $section->id]) }}" class="btn btn-secondary btn-sm">Diary</a>@endif
                         </li>
                     @empty
                         <li class="px-5 py-6 text-sm text-muted">You are not a class teacher.</li>
@@ -182,7 +186,7 @@
         </div>
     @endif
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-2">
+    <div class="mt-6 grid gap-6 {{ $birthdays->isNotEmpty() ? 'xl:grid-cols-2' : '' }}">
         <section class="card">
             <div class="card-header"><h2 class="card-title">Announcements</h2>@if (Route::has('school.notices.index'))<a href="{{ route('school.notices.index') }}" class="text-sm font-semibold text-brand-text">All announcements</a>@endif</div>
             <ul class="divide-y divide-line">
@@ -193,16 +197,16 @@
                 @endforelse
             </ul>
         </section>
-        <section class="card">
-            <div class="card-header"><h2 class="card-title">Birthdays today</h2></div>
-            <ul class="divide-y divide-line">
-                @forelse ($birthdays as [$name, $what])
-                    <li class="flex items-center gap-3 px-5 py-2.5 text-sm"><span aria-hidden="true">🎂</span><span class="min-w-0 flex-1 truncate font-medium text-ink">{{ $name }}</span><span class="text-xs text-muted">{{ $what }}</span></li>
-                @empty
-                    <li class="px-5 py-6 text-sm text-muted">No birthdays today.</li>
-                @endforelse
-            </ul>
-        </section>
+        @if ($birthdays->isNotEmpty())
+            <section class="card">
+                <div class="card-header"><h2 class="card-title">Birthdays today</h2></div>
+                <ul class="divide-y divide-line">
+                    @foreach ($birthdays as [$name, $what])
+                        <li class="flex items-center gap-3 px-5 py-2.5 text-sm"><span class="min-w-0 flex-1 truncate font-medium text-ink">{{ $name }}</span><span class="text-xs text-muted">{{ $what }}</span></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     </div>
 
     @if ($user->allows('setup'))

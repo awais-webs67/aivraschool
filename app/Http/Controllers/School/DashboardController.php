@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicSession;
 use App\Models\Announcement;
 use App\Models\Complaint;
+use App\Models\Conversation;
 use App\Models\Enquiry;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
@@ -132,6 +133,7 @@ class DashboardController extends Controller
                 ->sortBy(fn ($l) => (string) $l['entry']?->period?->starts_at)->values(),
             'classOf' => $classOf->map(fn ($s) => [$s, StudentAttendance::query()->where('section_id', $s->id)->whereDate('date', today())->exists()]),
             'myLeave' => LeaveRequest::query()->where('staff_id', $staff->id)->latest('id')->first(),
+            'unread' => $staff->user && $staff->user->allows('messages') ? array_sum(Conversation::unreadCounts($staff->user)) : 0,
         ];
     }
 

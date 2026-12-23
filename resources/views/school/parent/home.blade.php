@@ -1,4 +1,10 @@
-<x-layouts.school heading="My children" :subheading="'Welcome, '.auth('school')->user()->name.'.'">
+@php $due = collect($children)->sum('balance'); @endphp
+<x-layouts.school heading="My children" :subheading="$due > 0 ? 'Fees due for the family: '.money($due).'.' : 'All fees are paid.'">
+    @if (auth('school')->user()->allows('messages'))
+        <x-slot:actions>
+            <a href="{{ route('school.messages.create') }}" class="btn btn-secondary"><x-icon name="chat" size="4" /> Message a teacher</a>
+        </x-slot:actions>
+    @endif
     @if ($children->isEmpty())
         <div class="card px-4 py-14 text-center text-sm text-muted">No children are linked to your login yet. Please contact the school office.</div>
     @else
@@ -10,13 +16,13 @@
                         @include('school.students._avatar', ['s' => $s, 'size' => 'size-14 text-lg'])
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-lg font-semibold text-ink">{{ $s->name }}</p>
-                            <p class="text-sm text-muted">{{ $s->classLabel() }}{{ $s->roll_no ? ' · Roll '.$s->roll_no : '' }}</p>
+                            <p class="text-sm text-muted">{{ $s->classLabel() }}{{ $s->roll_no ? ', roll '.$s->roll_no : '' }}</p>
                         </div>
                         <x-icon name="chevron-right" size="5" class="text-muted" />
                     </div>
                     <dl class="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
                         <div>
-                            <dd class="font-display text-xl {{ $c['today'] === 'absent' ? 'text-danger' : 'text-ink' }}">{{ $c['today'] ? \App\Models\StudentAttendance::STATUSES[$c['today']] : '—' }}</dd>
+                            <dd class="font-display text-xl {{ $c['today'] === 'absent' ? 'text-danger' : ($c['today'] ? 'text-ink' : 'text-base text-muted') }}">{{ $c['today'] ? \App\Models\StudentAttendance::STATUSES[$c['today']] : 'Not marked' }}</dd>
                             <dt class="text-xs text-muted">Today</dt>
                         </div>
                         <div>
@@ -35,7 +41,7 @@
     @endif
 
     <section class="card mt-6">
-        <div class="card-header"><h2 class="card-title">School notices</h2></div>
+        <div class="card-header"><h2 class="card-title">Announcements</h2></div>
         <ul class="divide-y divide-line">
             @forelse ($notices as $n)
                 <li class="px-5 py-3">
