@@ -13,8 +13,8 @@
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <x-form.input name="email" type="email" label="Email address" :value="$email" required autocomplete="username" />
-        <x-form.input name="password" type="password" label="New password" required autocomplete="new-password" hint="At least 8 characters with letters and numbers." />
-        <x-form.input name="password_confirmation" type="password" label="Repeat new password" required autocomplete="new-password" />
+        <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" label="New password" required autocomplete="new-password" hint="At least 8 characters with letters and numbers." />
+        <x-form.input name="password_confirmation" type="password" data-match="password" label="Repeat new password" required autocomplete="new-password" />
         <button class="btn btn-primary w-full">Save new password</button>
     </form>
 </x-layouts.auth>

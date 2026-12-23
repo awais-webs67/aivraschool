@@ -56,7 +56,7 @@ class SchoolProvisioningTest extends TestCase
             'billing_mode' => 'paid',
             'starts_at' => '2026-01-01',
             'payment_status' => 'paid',
-            'admin_password' => 'chosen-password',
+            'admin_password' => 'chosen-pass-1',
         ]))->assertSessionHasNoErrors();
 
         $school = School::where('slug', 'greenfield')->firstOrFail();

@@ -7,11 +7,11 @@ use App\Models\Family;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * Gives a parent a portal login for a student and the rest of their family.
@@ -45,7 +45,7 @@ class ParentLoginController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
-            'password' => ['nullable', Password::min(8)->letters()->numbers()],
+            'password' => ['nullable', PasswordRules::school()],
         ]);
         $phone = User::normalizePhone($data['phone']);
         if (! $phone) {

@@ -632,3 +632,139 @@ document.addEventListener('click', (event) => {
 document.addEventListener('change', (event) => {
     if (event.target.matches('[data-autosubmit]')) event.target.form?.requestSubmit();
 });
+
+/* ------------------------------------------------------------------ Live form checks
+ * Problems show while filling a form, not only after sending it:
+ * - password fields with data-rules="min:8 letter number" list their rules and tick each one off as it is met;
+ * - a field with data-match="password" says whether it matches that field;
+ * - other fields are checked when left (and again while being corrected): required, email, phone, lengths, ranges;
+ * - a form with a problem is not sent; the first field with a problem gets the focus.
+ * The server checks everything again. Forms can opt out with data-no-live-check.
+ */
+const ruleText = { min: (n) => `At least ${n} characters`, letter: () => 'A letter (a–z)', number: () => 'A number (0–9)', upper: () => 'A capital letter (A–Z)', symbol: () => 'A symbol, like ! or #' };
+const ruleTest = { min: (v, n) => v.length >= Number(n), letter: (v) => /[a-z]/i.test(v), number: (v) => /\d/.test(v), upper: (v) => /[A-Z]/.test(v), symbol: (v) => /[^a-z0-9]/i.test(v) };
+const parseRules = (input) => (input.dataset.rules || '').split(/\s+/).filter(Boolean).map((r) => { const [name, arg] = r.split(':'); return { name, arg }; });
+
+const fieldLabel = (field) => {
+    const label = field.id && document.querySelector(`label[for="${CSS.escape(field.id)}"]`);
+    const text = (label?.childNodes[0]?.textContent || field.getAttribute('aria-label') || field.placeholder || 'this').trim();
+    return text.replace(/\s*\*$/, '').replace(/\s*\(.*\)$/, '');
+};
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+
+function liveMessage(field) {
+    const v = field.validity;
+    if (v.valid) return '';
+    if (v.valueMissing) {
+        if (field.type === 'checkbox') return 'Tick this to continue.';
+        if (field.tagName === 'SELECT' || field.type === 'radio') return `Choose ${lowerFirst(fieldLabel(field))}.`;
+        if (field.type === 'file') return 'Choose a file.';
+        return `Enter ${lowerFirst(fieldLabel(field))}.`;
+    }
+    if (v.customError) return field.validationMessage;
+    if (v.typeMismatch && field.type === 'email') return 'Enter an email like name@school.com.';
+    if (v.typeMismatch) return 'Check this entry.';
+    if (v.tooShort) return `Use at least ${field.minLength} characters (now ${field.value.length}).`;
+    if (v.tooLong) return `Use at most ${field.maxLength} characters.`;
+    if (v.rangeUnderflow) return `Enter ${field.min} or more.`;
+    if (v.rangeOverflow) return `Enter ${field.max} or less.`;
+    if (v.stepMismatch) return field.step === '1' || !field.step ? 'Enter a whole number.' : 'Check the number.';
+    if (v.badInput) return field.type === 'number' ? 'Enter a number.' : 'Check this entry.';
+    if (v.patternMismatch) return field.title || 'Check the format.';
+    return field.validationMessage;
+}
+
+// Extra checks the browser can't do by itself.
+function customCheck(field) {
+    let message = '';
+    if (field.matches('[data-rules]') && field.value !== '') {
+        const missing = parseRules(field).filter((r) => !ruleTest[r.name]?.(field.value, r.arg));
+        const short = { min: (n) => `at least ${n} characters`, letter: () => 'a letter', number: () => 'a number', upper: () => 'a capital letter', symbol: () => 'a symbol' };
+        if (missing.length) message = 'Add ' + missing.map((r) => short[r.name]?.(r.arg) ?? r.name).join(' and ') + '.';
+    } else if (field.matches('[data-match]') && field.value !== '') {
+        const other = field.form?.querySelector(`[name="${CSS.escape(field.dataset.match)}"]`);
+        if (other && other.value !== field.value) message = "The two passwords don't match yet.";
+    } else if (field.type === 'tel' && field.value.trim() !== '') {
+        const digits = field.value.replace(/\D/g, '').length;
+        if (digits < 10 || digits > 13) message = 'Enter a full phone number, like 0300 1234567.';
+    }
+    field.setCustomValidity(message);
+}
+
+function messageEl(field) {
+    const box = field.closest('[data-field]') || field.parentElement;
+    let el = box.querySelector(':scope > .error[data-live]');
+    if (!el) {
+        el = document.createElement('p');
+        el.className = 'error';
+        el.dataset.live = '';
+        el.id = (field.id || field.name.replace(/\W/g, '-')) + '-live-error';
+        el.setAttribute('aria-live', 'polite');
+        box.append(el);
+    }
+    return el;
+}
+
+function showState(field) {
+    customCheck(field);
+    const message = liveMessage(field);
+    const box = field.closest('[data-field]') || field.parentElement;
+    box.querySelectorAll(':scope > .error:not([data-live])').forEach((el) => el.remove()); // the server's old message
+    const el = messageEl(field);
+    el.textContent = message;
+    el.hidden = !message;
+    field.classList.toggle('input-error', !!message);
+    message ? field.setAttribute('aria-invalid', 'true') : field.removeAttribute('aria-invalid');
+    if (message) field.setAttribute('aria-describedby', el.id);
+    return !message;
+}
+
+// Password rule checklists, built under each password field that has data-rules.
+document.querySelectorAll('input[data-rules]').forEach((input) => {
+    const list = document.createElement('ul');
+    list.className = 'password-rules';
+    list.setAttribute('aria-label', 'Password rules');
+    const items = parseRules(input).map((rule) => {
+        const li = document.createElement('li');
+        li.textContent = ruleText[rule.name]?.(rule.arg) ?? rule.name;
+        list.append(li);
+        return [rule, li];
+    });
+    const hint = input.parentElement.querySelector(':scope > .hint');
+    if (hint && /^At least \d+ characters/.test(hint.textContent.trim())) hint.hidden = true; // the checklist says it better
+    (hint || input).after(list);
+    const update = () => items.forEach(([rule, li]) => li.classList.toggle('is-met', ruleTest[rule.name]?.(input.value, rule.arg) ?? false));
+    input.addEventListener('input', update);
+    update();
+});
+
+const liveFields = 'input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea';
+document.addEventListener('focusout', (event) => {
+    const field = event.target;
+    if (!field.matches?.(liveFields) || !field.form || field.form.matches('[data-no-live-check]') || field.form.method.toLowerCase() === 'get') return;
+    if (field.value === '' && !field.dataset.touched && !field.required) return;
+    field.dataset.touched = '1';
+    showState(field);
+});
+document.addEventListener('input', (event) => {
+    const field = event.target;
+    if (!field.matches?.(liveFields) || !field.form) return;
+    if (field.dataset.touched || field.matches('[data-rules], [data-match]') && field.value.length > 0 && field.dataset.touched) showState(field);
+    // Typing a new password re-checks its confirmation.
+    if (field.matches('[data-rules]')) field.form.querySelectorAll(`[data-match="${CSS.escape(field.name)}"]`).forEach((c) => c.dataset.touched && showState(c));
+});
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'get' || form.matches('[data-no-live-check]')) return;
+    const fields = [...form.querySelectorAll(liveFields)].filter((f) => !f.disabled && f.offsetParent !== null);
+    let first = null;
+    fields.forEach((f) => { f.dataset.touched = '1'; if (!showState(f) && !first) first = f; });
+    if (first) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        first.focus();
+        first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+}, true);
+// Our messages replace the browser's own pop-ups.
+document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => { if (!form.matches('[data-no-live-check]')) form.noValidate = true; });

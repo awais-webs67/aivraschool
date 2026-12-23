@@ -14,7 +14,7 @@
                 <x-form.input name="name" label="Full name" :value="$admin->name" required maxlength="120" />
                 <x-form.input name="email" type="email" label="Email (used to sign in)" :value="$admin->email" required maxlength="150" autocomplete="off" />
                 <x-form.input name="phone" type="tel" label="Phone (optional)" :value="$admin->phone" maxlength="30" hint="Can also be used to sign in." />
-                <x-form.input name="password" type="password" :label="$editing ? 'New password' : 'Password'" :required="! $editing" autocomplete="new-password"
+                <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" :label="$editing ? 'New password' : 'Password'" :required="! $editing" autocomplete="new-password"
                     :hint="$editing ? 'Leave blank to keep the current password.' : 'At least 8 characters with letters and numbers. Share it with them privately.'" />
             </div>
         </section>

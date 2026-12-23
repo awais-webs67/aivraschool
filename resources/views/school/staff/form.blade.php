@@ -69,7 +69,7 @@
                             Signs in as a <strong>teacher</strong>: their own classes' attendance, diary, marks and parents.@if ($canAccess) To make someone a school admin, use <a href="{{ route('school.access.index') }}" class="font-semibold text-brand-text underline">Admins & access</a>.@endif
                         @endif
                     </p>
-                    <x-form.input name="password" type="password" :label="$member->user ? 'New password' : 'Password'" :required="! $member->user" autocomplete="new-password"
+                    <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" :label="$member->user ? 'New password' : 'Password'" :required="! $member->user" autocomplete="new-password"
                         :hint="$member->user ? 'Leave blank to keep the current password.' : 'At least 8 characters with letters and numbers. Share it with them privately.'" />
                 </div>
             </div>

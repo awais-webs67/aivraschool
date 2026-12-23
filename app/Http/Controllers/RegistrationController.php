@@ -11,6 +11,7 @@ use App\Services\InvoiceCalculator;
 use App\Services\RegistrationService;
 use App\Services\Stripe;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -284,7 +285,7 @@ class RegistrationController extends Controller
             'principal_address' => ['nullable', 'string', 'max:255'],
             'principal_bio' => ['nullable', 'string', 'max:1000'],
             'principal_photo' => Uploads::PHOTO_RULES,
-            'password' => ['required', 'string', 'min:8', 'max:100', 'confirmed'],
+            'password' => ['required', 'string', 'max:100', 'confirmed', PasswordRules::school()],
             'plan_id' => ['required', 'integer'],
             'terms' => ['accepted'],
             'coupon_code' => ['nullable', 'string', 'max:40'],

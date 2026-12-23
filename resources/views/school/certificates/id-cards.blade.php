@@ -21,7 +21,7 @@
                     @if ($s->photo_path)
                         <img src="{{ route('school.students.photo', $s) }}" alt="" class="h-24 w-20 shrink-0 rounded object-cover">
                     @else
-                        <span class="grid h-24 w-20 shrink-0 place-items-center rounded bg-chip text-xl font-bold text-muted">{{ $s->initials() }}</span>
+                        <span class="grid h-24 w-20 shrink-0 place-items-center rounded border border-dashed border-line-strong text-[10px] text-muted">Photo</span>
                     @endif
                     <dl class="min-w-0 flex-1 space-y-0.5 text-[11px] leading-tight">
                         <dd class="truncate text-sm font-bold">{{ $s->name }}</dd>

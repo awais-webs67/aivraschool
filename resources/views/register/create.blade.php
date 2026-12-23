@@ -74,8 +74,8 @@
                             </div>
                             <div class="card-body grid gap-5 sm:grid-cols-2">
                                 <x-form.input name="principal_email" type="email" label="Email (username)" required class="sm:col-span-2" autocomplete="email" />
-                                <x-form.input name="password" type="password" label="Password" required autocomplete="new-password" hint="At least 8 characters." />
-                                <x-form.input name="password_confirmation" type="password" label="Repeat password" required autocomplete="new-password" />
+                                <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" label="Password" required autocomplete="new-password" hint="At least 8 characters." />
+                                <x-form.input name="password_confirmation" type="password" data-match="password" label="Repeat password" required autocomplete="new-password" />
                             </div>
                         </section>
                     </div>

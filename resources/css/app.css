@@ -120,6 +120,12 @@
     .input-error { @apply border-danger focus:border-danger focus:ring-danger/15; }
     .hint { @apply mt-1.5 text-xs text-muted; }
     .error { @apply mt-1.5 text-xs font-medium text-danger; }
+    /* Password rules ticking off while typing (app.js) */
+    .password-rules { @apply mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2; }
+    .password-rules li { @apply flex items-center gap-1.5; }
+    .password-rules li::before { content: ''; @apply size-3.5 shrink-0 rounded-full border border-line-strong; }
+    .password-rules li.is-met { @apply text-success; }
+    .password-rules li.is-met::before { @apply border-success bg-success; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5 7 11l5-6'/%3E%3C/svg%3E"); }
     .checkbox { @apply size-4 rounded-sm border-line-strong text-brand accent-brand focus:ring-brand/30; }
 
     /* Surfaces */
@@ -155,15 +161,15 @@
     .alert-info { @apply border-info/20 bg-info-tint text-info; }
 
     /* App sidebar navigation */
-    /* Sidebar: white, quiet; the current page gets the blue tint */
+    /* Sidebar: AivraSol navy; the current page is a white pill */
     .nav-link {
-        @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-steel transition-colors hover:bg-chip hover:text-ink;
+        @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/[.07] hover:text-white;
     }
-    .nav-link svg { @apply text-muted; }
-    .nav-link[aria-current='page'] { @apply bg-brand-tint text-brand-text; }
+    .nav-link svg { @apply text-white/60; }
+    .nav-link[aria-current='page'] { @apply bg-white text-navy; }
     .nav-link[aria-current='page'] svg { @apply text-brand; }
     .nav-link > span:not(.badge) { @apply min-w-0; }
-    .nav-section { @apply px-3 pt-5 pb-1 text-xs font-medium text-muted; }
+    .nav-section { @apply px-3 pt-5 pb-1 text-xs font-medium text-white/50; }
 
     /* Rows of figures (x-stat in a grid) read as one strip with dividers, not a set of identical cards */
     .grid:has(> .stat) { @apply gap-px! overflow-hidden rounded-lg border border-line bg-line; }

@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformUser;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 
 /**
@@ -43,7 +43,7 @@ class AdminPasswordResetController extends Controller
         $data = $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', PasswordRule::min(10)->letters()->numbers()],
+            'password' => ['required', 'confirmed', PasswordRules::platform()],
         ]);
 
         $status = Password::broker('users')->reset($data, function (PlatformUser $user, string $password) {

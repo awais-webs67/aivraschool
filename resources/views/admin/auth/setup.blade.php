@@ -12,8 +12,8 @@
         @csrf
         <x-form.input name="name" label="Full name" required autofocus autocomplete="name" />
         <x-form.input name="email" type="email" label="Email address" required autocomplete="username" />
-        <x-form.input name="password" type="password" label="Password" required autocomplete="new-password" hint="At least 10 characters with letters and numbers." />
-        <x-form.input name="password_confirmation" type="password" label="Confirm password" required autocomplete="new-password" />
+        <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::PLATFORM }}" label="Password" required autocomplete="new-password" hint="At least 10 characters with letters and numbers." />
+        <x-form.input name="password_confirmation" type="password" data-match="password" label="Confirm password" required autocomplete="new-password" />
         <button class="btn btn-primary w-full">Create account and sign in <x-icon name="arrow-right" size="4" /></button>
     </form>
 </x-layouts.auth>

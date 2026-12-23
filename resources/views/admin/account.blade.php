@@ -27,8 +27,8 @@
             <div class="card-header"><h2 class="card-title">Change password</h2></div>
             <div class="card-body space-y-4">
                 <x-form.input name="current_password" id="pw-current" type="password" label="Current password" required autocomplete="current-password" />
-                <x-form.input name="password" type="password" label="New password" required autocomplete="new-password" hint="At least 10 characters with letters and numbers." />
-                <x-form.input name="password_confirmation" type="password" label="Confirm new password" required autocomplete="new-password" />
+                <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::PLATFORM }}" label="New password" required autocomplete="new-password" hint="At least 10 characters with letters and numbers." />
+                <x-form.input name="password_confirmation" type="password" data-match="password" label="Confirm new password" required autocomplete="new-password" />
             </div>
             <div class="flex justify-end border-t border-line px-5 py-4"><button class="btn btn-primary">Update password</button></div>
         </form>

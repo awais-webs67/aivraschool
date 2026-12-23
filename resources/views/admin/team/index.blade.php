@@ -39,7 +39,7 @@
                     <x-form.input name="name" label="Full name" required />
                     <x-form.input name="email" type="email" label="Email (username)" required autocomplete="off" />
                     <x-form.select name="role" label="Role" required value="support" :options="\App\Models\PlatformUser::ROLES" />
-                    <x-form.input name="password" type="password" label="Password" autocomplete="new-password" hint="Leave blank to generate one." />
+                    <x-form.input name="password" type="password" data-rules="{{ \App\Support\PasswordRules::PLATFORM }}" label="Password" autocomplete="new-password" hint="Leave blank to generate one." />
                     <button class="btn btn-primary w-full"><x-icon name="plus" size="4" /> Add member</button>
                 </div>
             </form>

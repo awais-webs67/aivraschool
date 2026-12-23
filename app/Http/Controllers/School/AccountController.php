@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureUserBelongsToSchool;
 use App\Models\User;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use App\Support\Totp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class AccountController extends Controller
         $user = $request->user('school');
         $request->validate([
             'current_password' => ['required', 'current_password:school'],
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => ['required', 'confirmed', PasswordRules::school()],
         ], ['current_password.current_password' => 'Your current password is not right.']);
 
         $user->update(['password' => $request->input('password')]);

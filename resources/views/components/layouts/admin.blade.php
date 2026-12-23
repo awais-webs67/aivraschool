@@ -7,14 +7,14 @@
 </head>
 <body class="min-h-full">
     {{-- Sidebar: fixed on desktop, drawer on mobile --}}
-    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white lg:block">
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy lg:block">
         @include('admin.partials.sidebar', ['user' => $user, 'navBadges' => $navBadges ?? []])
     </aside>
 
     <div id="mobile-nav" class="drawer drawer-left lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="drawer-backdrop" data-drawer-close></div>
-        <aside class="drawer-panel w-72 bg-white">
-            <button type="button" class="drawer-close absolute top-3 right-3 z-10 text-muted hover:bg-chip hover:text-ink" data-drawer-close aria-label="Close menu"><x-icon name="x" /></button>
+        <aside class="drawer-panel w-72 bg-navy">
+            <button type="button" class="drawer-close absolute top-3 right-3 z-10 text-white/70 hover:bg-white/10 hover:text-white" data-drawer-close aria-label="Close menu"><x-icon name="x" /></button>
             @include('admin.partials.sidebar', ['user' => $user, 'navBadges' => $navBadges ?? []])
         </aside>
     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\PasswordRules;
 use App\Support\Uploads;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,7 @@ class StoreSchoolRequest extends FormRequest
 
             'admin_name' => ['required', 'string', 'max:120'],
             'admin_email' => ['required', 'email', 'max:150'],
-            'admin_password' => ['nullable', 'string', 'min:8', 'max:100'],
+            'admin_password' => ['nullable', 'string', 'max:100', PasswordRules::school()],
         ];
     }
 

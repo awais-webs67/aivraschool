@@ -3,8 +3,8 @@
     <a href="{{ route('school.dashboard') }}" class="flex items-center gap-3 pt-5 pr-12 pb-4 pl-5 lg:pr-5" title="{{ $school->name }}">
         <x-school-badge :school="$school" />
         <span class="min-w-0">
-            <span class="line-clamp-2 text-sm leading-snug font-semibold text-ink">{{ $school->name }}</span>
-            @if ($session = \App\Models\AcademicSession::current())<span class="mt-0.5 block text-xs text-muted">Session {{ $session->name }}</span>@endif
+            <span class="line-clamp-2 text-sm leading-snug font-semibold text-white">{{ $school->name }}</span>
+            @if ($session = \App\Models\AcademicSession::current())<span class="mt-0.5 block text-xs text-white/55">Session {{ $session->name }}</span>@endif
         </span>
     </a>
     <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Main">
@@ -20,7 +20,7 @@
             </div>
         @endforeach
     </nav>
-    <div class="flex items-center gap-2 border-t border-line px-5 py-3 text-xs text-muted">
+    <div class="flex items-center gap-2 border-t border-white/10 px-5 py-3 text-xs text-white/55">
         <x-logo-mark class="size-5" /> AivraSol School Management
     </div>
 </div>

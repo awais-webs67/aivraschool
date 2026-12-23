@@ -81,4 +81,20 @@ class SchoolSecurityTest extends TestCase
             ->assertSessionHasErrors(['email' => 'Too many sign-in attempts. Try again in 15 minutes.']);
         $this->assertGuest('school');
     }
+
+    public function test_password_fields_show_the_same_rules_the_server_checks(): void
+    {
+        $school = $this->fullSchool();
+        $this->actingAsRole($school);
+
+        $this->get($this->portal('account'))->assertOk()
+            ->assertSee('data-rules="'.\App\Support\PasswordRules::SCHOOL.'"', false)
+            ->assertSee('data-match="password"', false);
+        $this->get($this->portal('access/admins/create'))->assertSee('data-rules="min:8 letter number"', false);
+
+        // What the form shows as a rule is what the server enforces.
+        $this->put($this->portal('account/password'), ['current_password' => 'secret-pass-1', 'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh'])->assertSessionHasErrors('password');
+        $this->put($this->portal('account/password'), ['current_password' => 'secret-pass-1', 'password' => 'abc12', 'password_confirmation' => 'abc12'])->assertSessionHasErrors('password');
+        $this->put($this->portal('account/password'), ['current_password' => 'secret-pass-1', 'password' => 'abcdefg1', 'password_confirmation' => 'abcdefg1'])->assertSessionHasNoErrors();
+    }
 }

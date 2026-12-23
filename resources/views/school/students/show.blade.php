@@ -132,7 +132,7 @@
                         <x-form.input name="name" id="parent-name" label="Parent's name" :value="$student->father_name ?: $student->guardian_name" required maxlength="120" />
                         <x-form.input name="phone" id="parent-phone" type="tel" label="Phone (used to sign in)" :value="$student->parentPhone()" required maxlength="30" />
                         <x-form.input name="email" id="parent-email" type="email" label="Email (optional)" :value="$student->email" />
-                        <x-form.input name="password" id="parent-password" type="password" label="Password" autocomplete="new-password" :hint="$parents->isEmpty() ? 'At least 8 characters with letters and numbers. Share it with the parent.' : 'Leave blank to keep the current password.'" />
+                        <x-form.input name="password" id="parent-password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" label="Password" autocomplete="new-password" :hint="$parents->isEmpty() ? 'At least 8 characters with letters and numbers. Share it with the parent.' : 'Leave blank to keep the current password.'" />
                         <div class="sm:col-span-2"><button class="btn btn-secondary">{{ $parents->isEmpty() ? 'Create parent login' : 'Update / add parent' }}</button> <span class="text-xs text-muted">Brothers and sisters in the family are linked too.</span></div>
                     </form>
                 </section>

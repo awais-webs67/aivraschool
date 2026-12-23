@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformUser;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ class TeamController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:platform_users,email'],
             'role' => ['required', Rule::in(array_keys(PlatformUser::ROLES))],
-            'password' => ['nullable', 'string', 'min:10', 'max:100'],
+            'password' => ['nullable', 'string', 'max:100', PasswordRules::platform()],
         ]);
 
         $password = ($data['password'] ?? null) ?: Str::password(12, symbols: false);

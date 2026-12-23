@@ -18,7 +18,7 @@
                     @php $n = $unread[$c->id] ?? 0; @endphp
                     <li>
                         <a href="{{ route('school.messages.show', $c) }}" class="flex items-center gap-4 px-5 py-3.5 hover:bg-canvas">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-sm font-semibold text-brand-text">{{ $c->student->initials() }}</span>
+                            @include('school.students._avatar', ['s' => $c->student])
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm {{ $n ? 'font-semibold text-ink' : 'font-medium text-ink' }}">
                                     {{ $c->student->name }}, {{ $c->student->classLabel() }}

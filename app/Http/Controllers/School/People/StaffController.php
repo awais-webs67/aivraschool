@@ -7,6 +7,7 @@ use App\Models\Section;
 use App\Models\Staff;
 use App\Models\User;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -197,7 +198,7 @@ class StaffController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
             'photo' => Uploads::PHOTO_RULES,
             // A new login needs a password; an existing one keeps its password when left blank.
-            'password' => [$login && ! $member?->user ? 'required' : 'nullable', Password::min(8)->letters()->numbers()],
+            'password' => [$login && ! $member?->user ? 'required' : 'nullable', PasswordRules::school()],
         ], ['email.unique' => 'Another portal login already uses this email.']);
 
         // Nobody can lock themselves out.

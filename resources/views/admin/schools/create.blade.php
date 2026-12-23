@@ -52,7 +52,7 @@
                 <div class="card-body grid gap-5 sm:grid-cols-2">
                     <x-form.input name="admin_name" label="Principal's full name" required />
                     <x-form.input name="admin_email" type="email" label="Principal's email (used to sign in)" required autocomplete="off" />
-                    <x-form.input name="admin_password" type="password" label="Password" class="sm:col-span-2" autocomplete="new-password"
+                    <x-form.input name="admin_password" type="password" data-rules="{{ \App\Support\PasswordRules::SCHOOL }}" label="Password" class="sm:col-span-2" autocomplete="new-password"
                         hint="Leave blank to generate a secure password. It will be shown once after saving." />
                 </div>
             </section>

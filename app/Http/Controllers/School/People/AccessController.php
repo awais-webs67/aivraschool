@@ -5,11 +5,11 @@ namespace App\Http\Controllers\School\People;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Activity;
+use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -86,7 +86,7 @@ class AccessController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->where('school_id', $schoolId)->ignore($admin)],
             'phone' => ['nullable', 'string', 'max:30'],
-            'password' => [$admin ? 'nullable' : 'required', Password::min(8)->letters()->numbers()],
+            'password' => [$admin ? 'nullable' : 'required', PasswordRules::school()],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => [Rule::in($available)],
             'is_active' => ['nullable', 'boolean'],
