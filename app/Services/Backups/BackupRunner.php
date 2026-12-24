@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -28,6 +29,10 @@ class BackupRunner
     /** @param  'database'|'files'  $kind */
     public function run(string $kind = 'database', string $trigger = 'schedule', ?int $startedBy = null): BackupRun
     {
+        if (! Schema::hasTable('backup_runs')) {
+            throw new RuntimeException('Run the database updates first (Super Admin → System → Run updates, or php artisan migrate).');
+        }
+
         $lock = Cache::lock('backup-running', 3 * 3600);
         if (! $lock->get()) {
             throw new RuntimeException('Another backup is running. Try again in a few minutes.');

@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RecursiveDirectoryIterator;
@@ -32,11 +33,15 @@ class SystemController extends Controller
 {
     public function index(): View
     {
+        // This page must open before "Run updates" has created new tables: it is where that button is.
+        $backupsReady = Schema::hasTable('backup_runs');
+
         return view('admin.system', [
-            'backups' => BackupRun::query()->with('starter')->latest('started_at')->latest('id')->limit(15)->get(),
-            'lastDb' => BackupRunner::lastGood('database'),
-            'lastFiles' => BackupRunner::lastGood('files'),
-            'stale' => BackupRunner::isStale(),
+            'backupsReady' => $backupsReady,
+            'backups' => $backupsReady ? BackupRun::query()->with('starter')->latest('started_at')->latest('id')->limit(15)->get() : collect(),
+            'lastDb' => $backupsReady ? BackupRunner::lastGood('database') : null,
+            'lastFiles' => $backupsReady ? BackupRunner::lastGood('files') : null,
+            'stale' => $backupsReady && BackupRunner::isStale(),
             'backupSetup' => [
                 'encrypted' => filled(config('backup.password')),
                 'offsite' => filled(config('backup.offsite_disk')),

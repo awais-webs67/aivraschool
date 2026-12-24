@@ -7,7 +7,11 @@
         </div></div>
     @endif
 
-    <section class="card mb-6">
+    @unless ($backupsReady)
+        <div class="alert alert-warning mb-6"><x-icon name="alert" class="mt-px" /><p>Automatic backups start once the database updates below have run. Press <strong>Run updates</strong> first.</p></div>
+    @endunless
+
+    <section class="card mb-6" @unless ($backupsReady) hidden @endunless>
         <div class="card-header flex-wrap gap-3">
             <div>
                 <h2 class="card-title">Automatic backups</h2>

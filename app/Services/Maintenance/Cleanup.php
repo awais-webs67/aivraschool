@@ -119,6 +119,9 @@ class Cleanup
                 $removed++;
             }
         }
+        if (! Schema::hasTable('backup_runs')) {
+            return $removed;
+        }
         // Backups still being written have a "running" record: older ones were interrupted.
         $stuck = BackupRun::query()->where('status', 'running')->where('started_at', '<', now()->subHours(6));
         if (! $dryRun) {

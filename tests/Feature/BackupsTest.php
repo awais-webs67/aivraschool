@@ -14,7 +14,9 @@ use App\Services\Maintenance\Cleanup;
 use App\Support\BackupCipher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
@@ -248,5 +250,24 @@ class BackupsTest extends TestCase
         $this->actingAs($this->superAdmin(['role' => 'support']), 'web');
         $this->get(route('admin.system.backups.download', $run))->assertForbidden();
         $this->post(route('admin.system.backups.run'), ['kind' => 'database'])->assertForbidden();
+    }
+
+    public function test_system_page_opens_before_the_update_that_adds_backups_has_run(): void
+    {
+        // Production right after uploading this version: code is new, the migration hasn't run yet.
+        Schema::drop('backup_runs');
+        DB::table('migrations')->where('migration', '2026_12_08_000001_create_backup_runs')->delete();
+        Cache::flush();
+        $this->actingAs($this->superAdmin(), 'web');
+
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.system'));
+        $this->get(route('admin.system'))->assertOk()->assertSee('Run updates')->assertSee('Automatic backups start once the database updates');
+        $this->post(route('admin.system.backups.run'), ['kind' => 'database'])->assertRedirect();
+        $this->assertSame(['activity log rows' => 0], array_slice(app(Cleanup::class)->run(), 0, 1));
+
+        // Pressing "Run updates" creates the table and the backups section works
+        $this->post(route('admin.system.migrate'))->assertRedirect();
+        $this->get(route('admin.system'))->assertOk()->assertDontSee('Automatic backups start once');
+        $this->assertSame('ok', app(BackupRunner::class)->run('database')->status);
     }
 }
