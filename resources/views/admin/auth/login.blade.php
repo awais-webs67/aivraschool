@@ -1,11 +1,10 @@
 <x-layouts.auth :home-url="route('home')">
     <x-slot:aside>
-        <p class="eyebrow text-brand">Platform control</p>
-        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">Every school.<br>One <span class="text-brand">line</span> of control.</h2>
-        <p class="mt-5 text-white/70">Add schools, manage subscriptions and keep every campus running from the AivraSol Super Admin panel.</p>
+        <h2 class="text-4xl leading-tight font-semibold tracking-tight">AivraSol Super Admin</h2>
+        <p class="mt-5 text-white/75">Schools, plans, billing, support and backups for the whole platform.</p>
         <ul class="mt-8 space-y-3 text-sm text-white/80">
-            @foreach (['Each school\'s data kept fully separate', 'Monthly, yearly, lifetime & per-student plans', 'Suspend, renew or upgrade any school instantly'] as $point)
-                <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full bg-brand/20 text-brand"><x-icon name="check" size="4" /></span>{{ $point }}</li>
+            @foreach (['Each school\'s data kept fully separate', 'Monthly, yearly, lifetime & per-student plans', 'Suspend, renew or upgrade a school in a few clicks'] as $point)
+                <li class="flex items-center gap-3"><x-icon name="check" size="4" class="shrink-0 text-brand-soft" />{{ $point }}</li>
             @endforeach
         </ul>
     </x-slot:aside>
@@ -23,7 +22,7 @@
             </label>
             <a href="{{ route('admin.password.request') }}" class="text-sm font-medium text-brand-text hover:underline">Forgot password?</a>
         </div>
-        <button class="btn btn-primary w-full">Sign in <x-icon name="arrow-right" size="4" /></button>
+        <button class="btn btn-primary w-full">Sign in</button>
     </form>
 
     <p class="mt-8 flex items-center gap-2 text-xs text-muted"><x-icon name="lock" size="4" /> Restricted area. All access is logged.</p>

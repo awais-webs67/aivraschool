@@ -260,7 +260,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "node_modules/qrcode-generator/qrcode.js": {
-    "file": "assets/qrcode-DS1LnS--.js",
+    "file": "assets/qrcode-s9racJVx.js",
     "name": "qrcode",
     "src": "node_modules/qrcode-generator/qrcode.js",
     "isDynamicEntry": true,
@@ -269,7 +269,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-D8uLZrZg.css",
+    "file": "assets/app-m8EondDu.css",
     "name": "app",
     "names": [
       "app.css"
@@ -284,7 +284,8 @@
       "assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2",
       "assets/ibm-plex-sans-latin-ext-600-normal-DOrvGEcy.woff2",
       "assets/ibm-plex-sans-latin-700-normal-Bxkt5Cjx.woff2",
-      "assets/ibm-plex-sans-latin-ext-700-normal-aMgXseD4.woff2"
+      "assets/ibm-plex-sans-latin-ext-700-normal-aMgXseD4.woff2",
+      "assets/noto-nastaliq-urdu-arabic-400-normal-BVDOj1dq.woff2"
     ]
   },
   "resources/css/paper.css": {
@@ -394,8 +395,12 @@
     "file": "assets/ibm-plex-sans-latin-ext-700-normal-aMgXseD4.woff2",
     "src": "resources/fonts/ibm-plex-sans-latin-ext-700-normal.woff2"
   },
+  "resources/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2": {
+    "file": "assets/noto-nastaliq-urdu-arabic-400-normal-BVDOj1dq.woff2",
+    "src": "node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-BXhl3mLy.js",
+    "file": "assets/app-DXQTqCRt.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

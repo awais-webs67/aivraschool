@@ -768,3 +768,22 @@ document.addEventListener('submit', (event) => {
 }, true);
 // Our messages replace the browser's own pop-ups.
 document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => { if (!form.matches('[data-no-live-check]')) form.noValidate = true; });
+
+/* ------------------------------------------------------------------ Website: the attendance register
+ * The homepage register is a real form: P/A radios. Count them and name who is absent.
+ */
+const register = document.querySelector('[data-register]');
+if (register) {
+    const update = () => {
+        const marks = [...register.querySelectorAll('input:checked')];
+        const absent = marks.filter((m) => m.value === 'A').map((m) => m.dataset.name);
+        register.querySelector('[data-present]').textContent = String(marks.length - absent.length);
+        register.querySelector('[data-absent]').textContent = String(absent.length);
+        const names = absent.length > 2 ? `${absent.slice(0, 2).join(', ')} and ${absent.length - 2} more` : absent.join(' and ');
+        register.querySelector('[data-register-note]').textContent = absent.length
+            ? `${names}: parents see the absence in their parent portal.`
+            : 'Everyone is in. The register is saved for the principal to see.';
+    };
+    register.addEventListener('change', update);
+    update();
+}

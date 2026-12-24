@@ -3,8 +3,7 @@
         @if ($school->logo_path)
             <x-school-badge :school="$school" size="lg" class="mb-6" />
         @endif
-        <p class="eyebrow text-brand">School portal</p>
-        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">{{ $school->name }}</h2>
+        <h2 class="text-4xl leading-tight font-semibold tracking-tight">{{ $school->name }}</h2>
         <p class="mt-5 text-white/70">Sign in to manage students, attendance, fees, exams and everything else at your school.</p>
     </x-slot:aside>
 

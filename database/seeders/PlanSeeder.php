@@ -26,7 +26,7 @@ class PlanSeeder extends Seeder
                 'modules' => $standard, 'is_featured' => true, 'sort_order' => 2,
             ],
             [
-                'name' => 'Premium', 'slug' => 'premium', 'tagline' => 'Everything, for multi-campus schools',
+                'name' => 'Premium', 'slug' => 'premium', 'tagline' => 'Every module, for larger schools',
                 'billing_model' => 'yearly', 'price' => 150000, 'max_students' => null, 'max_staff' => null,
                 'max_branches' => 5, 'storage_gb' => 100, 'sms_credits' => 10000, 'modules' => $all, 'sort_order' => 3,
             ],

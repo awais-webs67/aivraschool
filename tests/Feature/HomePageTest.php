@@ -29,6 +29,23 @@ class HomePageTest extends TestCase
             ->assertDontSee('Retired Plan');
     }
 
+    public function test_home_page_only_sells_what_is_built(): void
+    {
+        Plan::factory()->create(['name' => 'Everything', 'modules' => ['students', 'fees', 'library', 'transport', 'hr_payroll']]);
+
+        $html = $this->get('/')->assertOk()
+            ->assertSee('Class 7-B attendance')          // the register in the hero
+            ->assertSee('Not built yet')
+            ->assertSee('name="r4" value="A"', false)    // a real form, works without JavaScript
+            ->getContent();
+
+        // Unbuilt modules appear once, in the "not built yet" line, never as plan features
+        $this->assertSame(1, substr_count($html, 'Library'));
+        $this->assertSame(1, substr_count($html, 'Transport'));
+        $this->assertStringContainsString('Fees &amp; Invoices', $html);
+        $this->assertStringNotContainsString('payroll, every school', $html);
+    }
+
     public function test_visitor_can_request_a_demo(): void
     {
         $this->post('http://localhost/demo-request', [

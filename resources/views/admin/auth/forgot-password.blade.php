@@ -1,7 +1,6 @@
 <x-layouts.auth :home-url="route('home')">
     <x-slot:aside>
-        <p class="eyebrow text-brand">Account security</p>
-        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">Keep the <span class="text-brand">platform</span> safe.</h2>
+        <h2 class="text-4xl leading-tight font-semibold tracking-tight">Keep the platform safe.</h2>
         <p class="mt-5 text-white/70">Every school's data sits behind this panel. Use a strong password and turn on two-factor sign-in.</p>
     </x-slot:aside>
 

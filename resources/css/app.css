@@ -191,24 +191,74 @@
     .eyebrow { @apply text-sm font-semibold tracking-wide text-brand-text; }
     .heading-xl { @apply font-display font-bold tracking-[-0.025em] text-[2.6rem] leading-[1.05] text-ink sm:text-6xl lg:text-[4.25rem]; }
     .heading-lg { @apply font-display font-bold tracking-[-0.02em] text-3xl leading-tight text-ink sm:text-4xl lg:text-[2.75rem]; }
-    .bg-grid {
-        background-image: linear-gradient(to right, rgba(17, 22, 27, .06) 1px, transparent 1px), linear-gradient(to bottom, rgba(17, 22, 27, .06) 1px, transparent 1px);
-        background-size: 44px 44px;
-    }
-    .bg-grid-dark {
-        background-image: linear-gradient(to right, rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, .06) 1px, transparent 1px);
-        background-size: 44px 44px;
-    }
-    .glow { @apply pointer-events-none absolute rounded-full blur-3xl; }
+    /*
+     * Website. One idea carries it: the school's own paperwork (the attendance register, the
+     * printed question paper, the three-part fee voucher) shown as AivraSol screens. Navy and the
+     * action blue from the app; IBM Plex Sans throughout; no decoration that isn't information.
+     */
+    .site-h1 { @apply text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.025em] text-ink sm:text-[3.25rem] lg:text-[3.6rem]; text-wrap: balance; }
+    .site-h2 { @apply text-[1.9rem] leading-[1.15] font-semibold tracking-[-0.02em] text-ink sm:text-[2.35rem]; text-wrap: balance; }
+    .font-urdu { font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif; line-height: 2.1; }
+    .site-hero { @apply border-b border-line; background: linear-gradient(#fff, #fff 70%, var(--color-canvas)); }
 
-    /* Scroll reveal: only hidden once JS is running (html.js), so content never disappears without it */
-    .js [data-reveal] {
-        opacity: 0;
-        transform: translate3d(0, 22px, 0);
-        transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1);
-        transition-delay: var(--delay, 0ms);
-    }
-    .js [data-reveal].is-visible { opacity: 1; transform: none; }
+    /* The attendance register: ruled rows, a margin line, P and A marks */
+    .register { @apply rounded-lg border border-line-strong bg-white shadow-card; }
+    .register-head { @apply flex items-end justify-between gap-4 border-b-2 border-navy px-5 py-4; }
+    .register-rows { counter-reset: none; }
+    .register-row { @apply grid items-center border-b border-brand-soft; grid-template-columns: 3rem minmax(0, 1fr) auto; }
+    .register-roll { @apply self-stretch border-r-2 border-danger/50 py-2.5 text-center text-sm text-muted; }
+    .register-name { @apply truncate px-4 text-[0.95rem] text-ink; }
+    .register-mark { @apply flex gap-1.5 pr-4; }
+    .register-mark label { @apply relative cursor-pointer; }
+    .register-mark input { @apply absolute inset-0 cursor-pointer opacity-0; }
+    .register-mark span[aria-hidden] { @apply grid size-9 place-items-center rounded-md border border-line-strong text-sm font-semibold text-muted transition-colors; }
+    .register-mark input:hover + span { @apply border-brand text-brand-text; }
+    .register-mark input:focus-visible + span { @apply ring-2 ring-brand ring-offset-1; }
+    .register-mark input[value='P']:checked + span { @apply border-success bg-success text-white; }
+    .register-mark input[value='A']:checked + span { @apply border-danger bg-danger text-white; }
+    .register-foot { @apply space-y-1 rounded-b-lg bg-canvas px-5 py-4; }
+
+    /* A school day, by the clock */
+    .day { @apply border-l-2 border-line-strong; }
+    .day-item { @apply relative grid gap-x-8 gap-y-2 pb-12 pl-8 last:pb-0 sm:grid-cols-[6.5rem_1fr]; }
+    .day-item::before { content: ''; @apply absolute top-1.5 -left-[7px] size-3 rounded-full border-2 border-brand bg-white; }
+    .day-time { @apply pt-0.5 text-sm font-semibold text-brand-text; }
+    .day-screen { @apply mt-4 max-w-md divide-y divide-line rounded-md border border-line bg-white text-sm text-ink; }
+    .day-screen li { @apply px-3.5 py-2; }
+
+    /* Exams: printed sheets, and the five steps (a real sequence) */
+    .paper-sheet-demo { @apply rounded-sm bg-white p-5 text-ink sm:p-6; box-shadow: 0 1px 0 rgba(255, 255, 255, .1), 0 20px 40px -20px rgba(0, 0, 0, .5); }
+    .steps { counter-reset: step; @apply space-y-6; }
+    .steps li { counter-increment: step; @apply relative pl-12; }
+    .steps li::before { content: counter(step); @apply absolute top-0 left-0 grid size-8 place-items-center rounded-full border border-white/30 text-sm font-semibold text-white; }
+
+    /* The fee voucher: three copies, torn along the dashed lines */
+    .voucher { @apply grid overflow-hidden rounded-lg border border-line-strong bg-white md:grid-cols-3; }
+    .voucher-copy { @apply p-5; }
+    .voucher-copy + .voucher-copy { border-left: 2px dashed var(--color-line-strong); }
+
+    .included { @apply grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4; }
+    .included ul li { @apply relative pl-4; }
+    .included ul li::before { content: ''; @apply absolute top-[0.6em] left-0 size-1.5 rounded-full bg-brand; }
+
+    .plans { @apply grid gap-5 md:grid-cols-2; }
+    .plan { @apply flex flex-col rounded-lg border border-line-strong bg-white p-6 text-ink sm:p-8; }
+    .plan-featured { @apply border-navy bg-navy text-white; }
+    .plan-list { @apply mt-6 flex-1 space-y-2 border-t border-current/15 pt-6 text-sm; }
+    .plan-list li { @apply relative pl-6; }
+    .plan-list li::before { content: ''; @apply absolute top-[0.35em] left-0 h-2 w-3.5 -rotate-45 border-b-2 border-l-2 border-success; }
+    .plan-featured .plan-list li::before { @apply border-brand-soft; }
+
+    .url-bar { @apply flex max-w-md items-center gap-2 rounded-full border border-line-strong bg-white px-4 py-2.5 text-sm text-muted; }
+    .facts { @apply grid gap-x-10 gap-y-8 sm:grid-cols-2; }
+    .facts > div { @apply border-t-2 border-navy pt-3; }
+
+    .faq { @apply border-t border-line; }
+    .faq details { @apply border-b border-line; }
+    .faq summary { @apply flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold text-ink; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq details[open] summary svg { transform: rotate(180deg); }
+    .faq details p { @apply max-w-[64ch] pb-5 leading-relaxed text-body; }
 
     /* Animated hamburger: three bars morph into an X when aria-expanded="true" */
     .hamburger { @apply relative grid size-10 place-items-center rounded-md text-ink transition hover:bg-chip; }

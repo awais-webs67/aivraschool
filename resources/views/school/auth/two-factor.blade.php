@@ -1,7 +1,6 @@
 <x-layouts.auth>
     <x-slot:aside>
-        <p class="eyebrow text-brand">School portal</p>
-        <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">{{ $school->name }}</h2>
+        <h2 class="text-4xl leading-tight font-semibold tracking-tight">{{ $school->name }}</h2>
         <p class="mt-5 text-white/70">Two-step sign-in keeps student and fee records safe even if a password is stolen.</p>
     </x-slot:aside>
 
