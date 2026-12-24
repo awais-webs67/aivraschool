@@ -131,7 +131,7 @@ CREATE TABLE `cache` (
 
 /*!40000 ALTER TABLE `cache` DISABLE KEYS */;
 INSERT INTO `cache` VALUES
-('skooline-cache-platform-settings','a:0:{}',2113430562);
+('skooline-cache-platform-settings','a:0:{}',2113470264);
 /*!40000 ALTER TABLE `cache` ENABLE KEYS */;
 DROP TABLE IF EXISTS `cache_locks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -376,6 +376,7 @@ CREATE TABLE `exam_marks` (
   `student_id` bigint(20) unsigned NOT NULL,
   `marks` decimal(6,2) DEFAULT NULL,
   `is_absent` tinyint(1) NOT NULL DEFAULT 0,
+  `paper_set` char(1) DEFAULT NULL,
   `remarks` varchar(150) DEFAULT NULL,
   `entered_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -394,6 +395,34 @@ CREATE TABLE `exam_marks` (
 
 /*!40000 ALTER TABLE `exam_marks` DISABLE KEYS */;
 /*!40000 ALTER TABLE `exam_marks` ENABLE KEYS */;
+DROP TABLE IF EXISTS `exam_question_marks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `exam_question_marks` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `exam_subject_id` bigint(20) unsigned NOT NULL,
+  `student_id` bigint(20) unsigned NOT NULL,
+  `paper_question_id` bigint(20) unsigned NOT NULL,
+  `marks` decimal(5,2) DEFAULT NULL,
+  `chosen` tinyint(3) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `exam_question_marks_unique` (`exam_subject_id`,`student_id`,`paper_question_id`),
+  KEY `exam_question_marks_school_id_foreign` (`school_id`),
+  KEY `exam_question_marks_student_id_foreign` (`student_id`),
+  KEY `exam_question_marks_paper_question_id_foreign` (`paper_question_id`),
+  KEY `exam_question_marks_exam_subject_id_paper_question_id_index` (`exam_subject_id`,`paper_question_id`),
+  CONSTRAINT `exam_question_marks_exam_subject_id_foreign` FOREIGN KEY (`exam_subject_id`) REFERENCES `exam_subjects` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `exam_question_marks_paper_question_id_foreign` FOREIGN KEY (`paper_question_id`) REFERENCES `paper_questions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `exam_question_marks_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `exam_question_marks_student_id_foreign` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `exam_question_marks` DISABLE KEYS */;
+/*!40000 ALTER TABLE `exam_question_marks` ENABLE KEYS */;
 DROP TABLE IF EXISTS `exam_subjects`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -403,6 +432,7 @@ CREATE TABLE `exam_subjects` (
   `exam_id` bigint(20) unsigned NOT NULL,
   `class_id` bigint(20) unsigned NOT NULL,
   `subject_id` bigint(20) unsigned NOT NULL,
+  `question_paper_id` bigint(20) unsigned DEFAULT NULL,
   `max_marks` decimal(6,2) NOT NULL DEFAULT 100.00,
   `pass_marks` decimal(6,2) NOT NULL DEFAULT 33.00,
   `paper_date` date DEFAULT NULL,
@@ -413,8 +443,10 @@ CREATE TABLE `exam_subjects` (
   KEY `exam_subjects_school_id_foreign` (`school_id`),
   KEY `exam_subjects_class_id_foreign` (`class_id`),
   KEY `exam_subjects_subject_id_foreign` (`subject_id`),
+  KEY `exam_subjects_question_paper_id_foreign` (`question_paper_id`),
   CONSTRAINT `exam_subjects_class_id_foreign` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE,
   CONSTRAINT `exam_subjects_exam_id_foreign` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `exam_subjects_question_paper_id_foreign` FOREIGN KEY (`question_paper_id`) REFERENCES `question_papers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `exam_subjects_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE,
   CONSTRAINT `exam_subjects_subject_id_foreign` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -836,7 +868,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
@@ -873,7 +905,8 @@ INSERT INTO `migrations` VALUES
 (30,'2026_12_03_000001_add_two_factor_to_school_users',1),
 (31,'2026_12_04_000001_move_uploads_into_school_folders',1),
 (32,'2026_12_05_000001_add_month_index_to_fee_invoices',1),
-(33,'2026_12_06_000001_create_question_papers',1);
+(33,'2026_12_06_000001_create_question_papers',1),
+(34,'2026_12_07_000001_link_question_papers_to_marks',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 DROP TABLE IF EXISTS `notices`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1090,10 +1123,10 @@ CREATE TABLE `plans` (
 
 /*!40000 ALTER TABLE `plans` DISABLE KEYS */;
 INSERT INTO `plans` VALUES
-(1,'Starter','starter','For small schools getting started',NULL,'monthly',4000.00,0.00,NULL,0.00,14,'trial',NULL,200,25,1,5,500,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\"]',1,1,0,1,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
-(2,'Standard','standard','Pay only for active students',NULL,'per_student',0.00,50.00,NULL,0.00,14,'trial',NULL,NULL,150,1,20,2000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\",\"timetable\",\"homework\",\"hr_payroll\",\"accounts\",\"library\",\"mobile_apps\"]',1,1,1,2,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
-(3,'Premium','premium','Everything, for multi-campus schools',NULL,'yearly',150000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,5,100,10000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,1,0,3,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
-(4,'Lifetime','lifetime','One-time license with yearly support',NULL,'lifetime',450000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,3,50,0,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,0,0,4,'2026-12-24 00:02:42','2026-12-24 00:02:42');
+(1,'Starter','starter','For small schools getting started',NULL,'monthly',4000.00,0.00,NULL,0.00,14,'trial',NULL,200,25,1,5,500,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\"]',1,1,0,1,'2026-12-24 11:04:24','2026-12-24 11:04:24'),
+(2,'Standard','standard','Pay only for active students',NULL,'per_student',0.00,50.00,NULL,0.00,14,'trial',NULL,NULL,150,1,20,2000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\",\"timetable\",\"homework\",\"hr_payroll\",\"accounts\",\"library\",\"mobile_apps\"]',1,1,1,2,'2026-12-24 11:04:24','2026-12-24 11:04:24'),
+(3,'Premium','premium','Everything, for multi-campus schools',NULL,'yearly',150000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,5,100,10000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,1,0,3,'2026-12-24 11:04:24','2026-12-24 11:04:24'),
+(4,'Lifetime','lifetime','One-time license with yearly support',NULL,'lifetime',450000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,3,50,0,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,0,0,4,'2026-12-24 11:04:24','2026-12-24 11:04:24');
 /*!40000 ALTER TABLE `plans` ENABLE KEYS */;
 DROP TABLE IF EXISTS `platform_users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

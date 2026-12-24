@@ -53,6 +53,7 @@ class PaperContentController extends Controller
         $this->editable($request, $paper, $section);
         $section->delete();
         $this->renumber($paper->sections()->get());
+        $this->relabel($paper);
 
         return $this->saved($request, $paper);
     }
@@ -61,6 +62,7 @@ class PaperContentController extends Controller
     {
         $this->editable($request, $paper, $section);
         $this->move($paper->sections()->get(), $section, $request->input('direction') === 'up' ? -1 : 1);
+        $this->relabel($paper);
 
         return $this->saved($request, $paper);
     }
@@ -346,6 +348,19 @@ class PaperContentController extends Controller
         $paper->unsetRelation('sections');
 
         return response()->json(['state' => self::state($paper->fresh())] + $extra);
+    }
+
+    /** Sections still named "Section B: …" / "حصہ ب: …" follow their new place; titles the teacher wrote stay. */
+    protected function relabel(QuestionPaper $paper): void
+    {
+        foreach ($paper->sections()->get()->values() as $i => $section) {
+            $letter = $paper->isUrdu() ? (PaperSection::LETTERS_UR[$i] ?? null) : ($i < 26 ? chr(65 + $i) : null);
+            $pattern = $paper->isUrdu() ? '/^حصہ ('.implode('|', PaperSection::LETTERS_UR).'): /u' : '/^Section [A-Z]: /';
+            if ($letter && preg_match($pattern, $section->title)) {
+                $title = preg_replace($pattern, ($paper->isUrdu() ? 'حصہ ' : 'Section ').$letter.': ', $section->title, 1);
+                $title === $section->title ?: $section->forceFill(['title' => $title])->save();
+            }
+        }
     }
 
     protected function renumber($items): void

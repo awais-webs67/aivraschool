@@ -5,6 +5,7 @@ namespace App\Http\Controllers\School\Academics;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Exam;
+use App\Models\ExamSubject;
 use App\Models\PaperQuestion;
 use App\Models\PaperSection;
 use App\Models\QuestionPaper;
@@ -13,6 +14,7 @@ use App\Models\Section;
 use App\Models\Subject;
 use App\Models\User;
 use App\Services\School\PaperPrinter;
+use App\Services\School\QuestionMarking;
 use App\Support\Activity;
 use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
@@ -110,6 +112,7 @@ class PaperController extends Controller
         return view('school.papers.edit', [
             'paper' => $paper,
             'canEdit' => $paper->canEdit($user),
+            'examPaper' => ExamSubject::query()->with('exam')->where('question_paper_id', $paper->id)->withCount('marks')->latest('id')->first(),
             'canApprove' => $user->allows('papers.approve'),
             'isAuthor' => $paper->created_by === $user->id,
             'state' => PaperContentController::state($paper),
@@ -202,17 +205,25 @@ class PaperController extends Controller
         return back()->with('success', 'Sent for approval. You can still read it; changes wait until it is approved or sent back.');
     }
 
-    public function approve(Request $request, QuestionPaper $paper): RedirectResponse
+    public function approve(Request $request, QuestionPaper $paper, QuestionMarking $marking): RedirectResponse
     {
         abort_if($paper->status === 'approved', 403, 'This paper is already approved.');
         if (($problems = PaperContentController::problems($paper)) !== []) {
             return back()->with('error', 'This paper is not complete: '.$problems[0]);
         }
 
-        $paper->update(['status' => 'approved', 'approved_by' => $request->user('school')->id, 'approved_at' => now(), 'review_note' => null]);
+        try {
+            $note = DB::transaction(function () use ($paper, $request, $marking) {
+                $paper->update(['status' => 'approved', 'approved_by' => $request->user('school')->id, 'approved_at' => now(), 'review_note' => null]);
+
+                return $marking->link($paper->fresh());
+            });
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->validator->errors()->first());
+        }
         Activity::log('paper.approved', "Approved question paper \"{$paper->title}\"", $paper);
 
-        return back()->with('success', 'Approved. The paper is locked and ready to print.');
+        return back()->with('success', 'Approved. The paper is locked and ready to print.'.($note ? ' '.$note : ''));
     }
 
     public function sendBack(Request $request, QuestionPaper $paper): RedirectResponse
@@ -227,9 +238,12 @@ class PaperController extends Controller
     }
 
     /** Unlock an approved paper to change it (it has to be approved again). */
-    public function reopen(QuestionPaper $paper): RedirectResponse
+    public function reopen(QuestionPaper $paper, QuestionMarking $marking): RedirectResponse
     {
         abort_unless($paper->status === 'approved', 403);
+        if ($marking->hasQuestionMarks($paper)) {
+            return back()->with('error', 'Marks were entered question by question from this paper, so it can no longer be changed. Make a copy for a new paper.');
+        }
         $paper->update(['status' => 'draft', 'approved_by' => null, 'approved_at' => null]);
         Activity::log('paper.reopened', "Reopened approved question paper \"{$paper->title}\" for changes", $paper);
 

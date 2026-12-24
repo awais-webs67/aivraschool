@@ -39,11 +39,17 @@ class PaperPrinter
                 $row = ['q' => $q, 'number' => $number];
 
                 if ($q->type === 'mcq') {
-                    $options = array_values(array_filter($q->options ?? [], fn ($o) => trim(strip_tags($o['html'] ?? '', '<img>')) !== '' || ! empty($o['correct'])));
+                    // Keep each option's place as written ('index'), so a choice on any set maps back to it.
+                    $options = [];
+                    foreach ($q->options ?? [] as $index => $o) {
+                        if (trim(strip_tags($o['html'] ?? '', '<img>')) !== '' || ! empty($o['correct'])) {
+                            $options[] = $o + ['index' => $index];
+                        }
+                    }
                     if ($set !== 'A') {
                         $options = $this->random($paper, $set, 'q'.$q->id)->shuffleArray($options);
                     }
-                    $row['options'] = array_map(fn ($o, $i) => ['label' => $labels[$i] ?? (string) ($i + 1), 'html' => $o['html'], 'correct' => ! empty($o['correct'])], $options, array_keys($options));
+                    $row['options'] = array_map(fn ($o, $i) => ['label' => $labels[$i] ?? (string) ($i + 1), 'html' => $o['html'], 'correct' => ! empty($o['correct']), 'index' => $o['index']], $options, array_keys($options));
                     $right = collect($row['options'])->firstWhere('correct', true);
                     $key[] = ['number' => $number, 'type' => 'mcq', 'answer' => $right ? '('.$right['label'].')' : '—', 'detail' => $right['html'] ?? '', 'marks' => (float) $q->marks];
                 } elseif ($q->type === 'matching') {

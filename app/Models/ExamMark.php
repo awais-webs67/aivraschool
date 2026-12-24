@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['exam_subject_id', 'student_id', 'marks', 'is_absent', 'remarks', 'entered_by'])]
+#[Fillable(['exam_subject_id', 'student_id', 'marks', 'is_absent', 'paper_set', 'remarks', 'entered_by'])]
 class ExamMark extends Model
 {
     use BelongsToSchool;

@@ -283,4 +283,18 @@ class QuestionPapersTest extends TestCase
         $this->assertSame(1, $school->fresh()->run(fn () => $paper->fresh()->layout()['mcq_columns']));
         $this->get($this->portal("papers/{$paper->id}/print?set=B"))->assertOk()->assertSee('Set B');
     }
+
+    public function test_default_section_letters_follow_their_place(): void
+    {
+        [$school, $teacher, $mine, , $subject] = $this->setUpSchool();
+        $paper = $this->newPaper($mine, $subject, ['starter' => 'written']); // A: short, B: long
+        $state = $this->postJson($this->portal("papers/{$paper->id}/sections"), ['kind' => 'objective'])->json('state');
+        $objective = collect($state['sections'])->firstWhere('kind', 'objective')['id'];
+        $long = collect($state['sections'])->firstWhere('kind', 'long')['id'];
+        $this->putJson($this->portal("papers/{$paper->id}/sections/{$long}"), ['title' => 'Essay'])->assertOk();
+
+        $this->postJson($this->portal("papers/{$paper->id}/sections/{$objective}/move"), ['direction' => 'up']);
+        $state = $this->postJson($this->portal("papers/{$paper->id}/sections/{$objective}/move"), ['direction' => 'up'])->json('state');
+        $this->assertSame(['Section A: Objective', 'Section B: Short questions', 'Essay'], array_column($state['sections'], 'title'));
+    }
 }

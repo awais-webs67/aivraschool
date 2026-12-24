@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** One paper: the subject of a class in an exam, with its maximum and pass marks. */
-#[Fillable(['exam_id', 'class_id', 'subject_id', 'max_marks', 'pass_marks', 'paper_date'])]
+#[Fillable(['exam_id', 'class_id', 'subject_id', 'question_paper_id', 'max_marks', 'pass_marks', 'paper_date'])]
 class ExamSubject extends Model
 {
     use BelongsToSchool;
@@ -32,6 +32,17 @@ class ExamSubject extends Model
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    /** The approved question paper this exam paper was set from, if any. */
+    public function questionPaper(): BelongsTo
+    {
+        return $this->belongsTo(QuestionPaper::class);
+    }
+
+    public function questionMarks(): HasMany
+    {
+        return $this->hasMany(ExamQuestionMark::class);
     }
 
     public function marks(): HasMany

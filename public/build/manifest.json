@@ -269,7 +269,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BhiJMHwG.css",
+    "file": "assets/app-D8uLZrZg.css",
     "name": "app",
     "names": [
       "app.css"
@@ -420,5 +420,11 @@
     "imports": [
       "_mhchem-Cyc8XbjS.js"
     ]
+  },
+  "resources/js/question-marks.js": {
+    "file": "assets/question-marks-Bo6QkUTp.js",
+    "name": "question-marks",
+    "src": "resources/js/question-marks.js",
+    "isEntry": true
   }
 }

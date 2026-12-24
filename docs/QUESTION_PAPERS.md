@@ -36,3 +36,20 @@ sheet, closing line. Each paper can change these for itself under *Print layout*
 ## Question bank
 Save any finished question to the bank (by subject, class, chapter). **From the bank** adds copies to
 a paper; changing the copy doesn't change the bank. Papers can also be copied whole.
+
+## Marks from the paper
+- When a paper that names an exam is **approved**, that exam gets the class's subject paper out of
+  the question paper's total marks (pass marks keep the school's pass percentage), with the paper's
+  date. If students already have marks above the new total, the old maximum is kept and the approver
+  is told. A locked exam keeps its maximum.
+- **Exams → the exam → a subject** then opens **Marks by question**:
+  - Sections made only of multiple-choice questions take the **letters the student chose**
+    (`bcad`, `b c a d`, `-` for blank), read against the key of the **set** the student sat.
+    The option stored is the one as written, so analysis is the same for every set.
+  - Other questions take marks; "attempt any N" counts the N best answers.
+  - Totals go to the normal marks (result sheets, report cards). On the totals page those
+    students can't be changed. Nothing is saved if any row is wrong; every problem is listed.
+- **Question analysis**: average and full marks per question, how many chose each option (the
+  right one in green, a wrong option chosen more often than the right one in red), and chapters,
+  weakest first. Teachers see their own sections.
+- Once marks are entered question by question, the paper can't be reopened; make a copy instead.

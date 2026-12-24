@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/paper.css', 'resources/js/paper-builder.js', 'resources/js/paper-print.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/paper.css', 'resources/js/paper-builder.js', 'resources/js/paper-print.js', 'resources/js/question-marks.js'],
             refresh: true,
         }),
         tailwindcss(),

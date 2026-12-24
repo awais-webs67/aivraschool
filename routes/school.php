@@ -179,6 +179,9 @@ Route::prefix('{school}')
                     Route::get('{exam}', [Academics\ExamController::class, 'show'])->name('show');
                     Route::get('{exam}/papers/{paper}/sections/{section}', [Academics\MarksController::class, 'edit'])->name('marks');
                     Route::put('{exam}/papers/{paper}/sections/{section}', [Academics\MarksController::class, 'update'])->name('marks.update');
+                    Route::get('{exam}/papers/{paper}/sections/{section}/questions', [Academics\QuestionMarksController::class, 'edit'])->name('question-marks');
+                    Route::put('{exam}/papers/{paper}/sections/{section}/questions', [Academics\QuestionMarksController::class, 'update'])->name('question-marks.update');
+                    Route::get('{exam}/papers/{paper}/questions', [Academics\QuestionMarksController::class, 'analysis'])->name('question-analysis');
                     Route::get('{exam}/sections/{section}/results', [Academics\ResultController::class, 'section'])->name('results');
                     Route::get('{exam}/sections/{section}/report-cards', [Academics\ResultController::class, 'reportCards'])->name('report-cards');
                 });

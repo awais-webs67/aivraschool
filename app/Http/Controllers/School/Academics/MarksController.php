@@ -5,6 +5,7 @@ namespace App\Http\Controllers\School\Academics;
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\ExamMark;
+use App\Models\ExamQuestionMark;
 use App\Models\ExamSubject;
 use App\Models\Section;
 use App\Support\Activity;
@@ -27,6 +28,8 @@ class MarksController extends Controller
             'section' => $section->load('schoolClass'),
             'students' => $section->students()->active()->orderByRaw('CAST(roll_no AS UNSIGNED), roll_no')->orderBy('name')->get(),
             'marks' => ExamMark::query()->where('exam_subject_id', $paper->id)->get()->keyBy('student_id'),
+            // Students marked question by question: their total comes from that sheet.
+            'byQuestion' => ExamQuestionMark::query()->where('exam_subject_id', $paper->id)->distinct()->pluck('student_id')->flip(),
             'locked' => $exam->is_locked,
         ]);
     }
@@ -49,7 +52,8 @@ class MarksController extends Controller
             throw ValidationException::withMessages(['marks' => 'Marks can\'t be more than '.(float) $paper->max_marks.'. Check the highlighted rows.'])->redirectTo(url()->previous());
         }
 
-        $ids = $section->students()->active()->pluck('id')->all();
+        $byQuestion = ExamQuestionMark::query()->where('exam_subject_id', $paper->id)->distinct()->pluck('student_id')->all();
+        $ids = array_diff($section->students()->active()->pluck('id')->all(), $byQuestion);
         $userId = $request->user('school')->id;
         $saved = 0;
 

@@ -73,6 +73,19 @@
                 <ul id="paper-sections-summary" class="divide-y divide-line text-sm"></ul>
             </section>
 
+            @if ($examPaper)
+                <section class="card">
+                    <div class="card-header"><h2 class="card-title">Exam marks</h2><span class="badge badge-info">Linked</span></div>
+                    <div class="card-body space-y-3 text-sm">
+                        <p class="text-body">{{ $examPaper->exam?->name }}: out of {{ $fmt($examPaper->max_marks) }}, pass {{ $fmt($examPaper->pass_marks) }}. {{ $examPaper->marks_count }} {{ \Illuminate\Support\Str::plural('student', $examPaper->marks_count) }} marked.</p>
+                        <a href="{{ route('school.exams.show', $examPaper->exam_id) }}" class="btn btn-secondary w-full">Enter marks</a>
+                        <a href="{{ route('school.exams.question-analysis', [$examPaper->exam_id, $examPaper]) }}" class="btn btn-ghost w-full"><x-icon name="chart" size="4" /> Question analysis</a>
+                    </div>
+                </section>
+            @elseif ($paper->exam_id && $paper->status !== 'approved')
+                <p class="rounded-md border border-line bg-white px-4 py-3 text-xs text-muted">When this paper is approved, {{ $paper->exam?->name }} gets its {{ $paper->subject?->name }} paper for {{ $paper->schoolClass?->name }} out of this paper's marks, and marks can be entered question by question.</p>
+            @endif
+
             <section class="card" id="paper-problems-card">
                 <div class="card-header"><h2 class="card-title">Before sending</h2><span id="paper-problems-count" class="badge badge-neutral"></span></div>
                 <ul id="paper-problems" class="space-y-1.5 px-5 py-4 text-sm"></ul>
