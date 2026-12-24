@@ -1,0 +1,1 @@
+import{t}from"./mhchem-ClOBo4kg.js";document.querySelectorAll(`[data-type="inline-math"], [data-type="block-math"]`).forEach(e=>{e.innerHTML=t.renderToString(e.dataset.latex||``,{throwOnError:!1,displayMode:e.dataset.type===`block-math`})});

@@ -47,6 +47,29 @@ return [
             'report' => false,
         ],
 
+        // Backups stay outside app/private (which the files backup copies) and are never served.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'visibility' => 'private',
+            'permissions' => ['file' => ['public' => 0600, 'private' => 0600], 'dir' => ['public' => 0700, 'private' => 0700]],
+            'throw' => true,
+        ],
+
+        // Off-server copy of the backups: any S3-compatible storage (AWS S3, Cloudflare R2,
+        // Backblaze B2, Wasabi, DigitalOcean Spaces). Turned on by BACKUP_OFFSITE_DISK=offsite.
+        'offsite' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_KEY'),
+            'secret' => env('BACKUP_S3_SECRET'),
+            'region' => env('BACKUP_S3_REGION', 'auto'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'root' => env('BACKUP_S3_FOLDER', 'aivrasol-backups'),
+            'use_path_style_endpoint' => env('BACKUP_S3_PATH_STYLE', false),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

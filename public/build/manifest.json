@@ -1,6 +1,6 @@
 {
-  "_mhchem-Cyc8XbjS.js": {
-    "file": "assets/mhchem-Cyc8XbjS.js",
+  "_mhchem-ClOBo4kg.js": {
+    "file": "assets/mhchem-ClOBo4kg.js",
     "name": "mhchem"
   },
   "node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff": {
@@ -260,7 +260,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "node_modules/qrcode-generator/qrcode.js": {
-    "file": "assets/qrcode-BCztjMJZ.js",
+    "file": "assets/qrcode-DS1LnS--.js",
     "name": "qrcode",
     "src": "node_modules/qrcode-generator/qrcode.js",
     "isDynamicEntry": true,
@@ -395,7 +395,7 @@
     "src": "resources/fonts/ibm-plex-sans-latin-ext-700-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-Cc0Mi8Wn.js",
+    "file": "assets/app-BXhl3mLy.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -404,21 +404,21 @@
     ]
   },
   "resources/js/paper-builder.js": {
-    "file": "assets/paper-builder-D0rF-INu.js",
+    "file": "assets/paper-builder-C-m_ckZf.js",
     "name": "paper-builder",
     "src": "resources/js/paper-builder.js",
     "isEntry": true,
     "imports": [
-      "_mhchem-Cyc8XbjS.js"
+      "_mhchem-ClOBo4kg.js"
     ]
   },
   "resources/js/paper-print.js": {
-    "file": "assets/paper-print-C2pBrDhK.js",
+    "file": "assets/paper-print-Bx2wzrHs.js",
     "name": "paper-print",
     "src": "resources/js/paper-print.js",
     "isEntry": true,
     "imports": [
-      "_mhchem-Cyc8XbjS.js"
+      "_mhchem-ClOBo4kg.js"
     ]
   },
   "resources/js/question-marks.js": {

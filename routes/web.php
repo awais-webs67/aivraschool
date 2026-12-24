@@ -179,6 +179,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('system/migrate', [Admin\SystemController::class, 'migrate'])->name('system.migrate');
             Route::post('system/backup', [Admin\SystemController::class, 'backup'])->middleware('throttle:5,1')->name('system.backup');
             Route::post('system/files', [Admin\SystemController::class, 'files'])->middleware('throttle:5,1')->name('system.files');
+            Route::post('system/backups', [Admin\SystemController::class, 'backupNow'])->middleware('throttle:5,1')->name('system.backups.run');
+            Route::get('system/backups/{run}', [Admin\SystemController::class, 'downloadBackup'])->middleware('throttle:10,1')->name('system.backups.download');
+            Route::post('system/cleanup', [Admin\SystemController::class, 'cleanupNow'])->middleware('throttle:5,1')->name('system.cleanup');
             Route::post('system/maintenance', [Admin\SystemController::class, 'maintenance'])->name('system.maintenance');
         });
 

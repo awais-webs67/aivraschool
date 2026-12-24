@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\BackupRun;
 use App\Models\Setting;
+use App\Services\Backups\BackupRunner;
+use App\Services\Maintenance\Cleanup;
 use App\Support\Activity;
 use App\Support\DatabaseBackup;
 use App\Support\DatabaseStatus;
@@ -12,10 +15,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 use ZipArchive;
 
@@ -28,6 +33,17 @@ class SystemController extends Controller
     public function index(): View
     {
         return view('admin.system', [
+            'backups' => BackupRun::query()->with('starter')->latest('started_at')->latest('id')->limit(15)->get(),
+            'lastDb' => BackupRunner::lastGood('database'),
+            'lastFiles' => BackupRunner::lastGood('files'),
+            'stale' => BackupRunner::isStale(),
+            'backupSetup' => [
+                'encrypted' => filled(config('backup.password')),
+                'offsite' => filled(config('backup.offsite_disk')),
+                'time' => config('backup.time'),
+                'keep' => config('backup.keep'),
+            ],
+            'lastCleanup' => Setting::get('maintenance_last_cleanup'),
             'pending' => DatabaseStatus::pending(),
             'checks' => [
                 'AivraSol version' => config('skooline.version'),
@@ -43,6 +59,40 @@ class SystemController extends Controller
             'maintenance' => (array) Setting::get('maintenance', []),
             'canZip' => class_exists(ZipArchive::class),
         ]);
+    }
+
+    /** Run a backup now and keep it with the nightly ones (same checks, encryption and off-server copy). */
+    public function backupNow(Request $request, BackupRunner $runner): RedirectResponse
+    {
+        $kind = $request->validate(['kind' => ['required', 'in:database,files']])['kind'];
+        try {
+            $run = $runner->run($kind, 'manual', $request->user('web')?->id);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+        Activity::log('system.backup', "Ran a {$kind} backup now");
+
+        return $run->status === 'ok'
+            ? back()->with($run->offsite === 'failed' ? 'error' : 'success', $run->offsite === 'failed' ? $run->error : "Backup saved: {$run->filename} ({$run->sizeLabel()}).")
+            : back()->with('error', 'Backup failed: '.$run->error);
+    }
+
+    /** Download one of the kept backups. */
+    public function downloadBackup(BackupRun $run): StreamedResponse
+    {
+        abort_unless($run->status === 'ok' && $run->filename && Storage::disk($run->disk)->exists($run->filename), 404);
+        Activity::log('system.backup', "Downloaded the backup {$run->filename}");
+
+        return Storage::disk($run->disk)->download($run->filename, $run->filename, ['Content-Type' => 'application/octet-stream']);
+    }
+
+    public function cleanupNow(Cleanup $cleanup): RedirectResponse
+    {
+        $removed = $cleanup->run();
+        Setting::put(['maintenance_last_cleanup' => ['at' => now()->toIso8601String(), 'removed' => $removed]]);
+        Activity::log('system.cleanup', 'Ran the clean-up');
+
+        return back()->with('success', 'Clean-up done: '.(collect($removed)->filter()->map(fn ($n, $what) => "{$n} {$what}")->join(', ') ?: 'nothing to remove').'.');
     }
 
     /** Download the whole database as a .sql.gz file. */
