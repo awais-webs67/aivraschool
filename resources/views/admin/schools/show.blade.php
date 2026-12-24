@@ -130,12 +130,12 @@
                             <tbody>
                                 @foreach ($school->subscriptions as $subscription)
                                     <tr>
-                                        <td><p class="font-mono text-xs font-semibold text-ink">{{ $subscription->invoice_number }}</p><p class="text-xs text-muted">{{ $subscription->plan_name }}@if ($subscription->student_count), {{ $subscription->student_count }} students @endif</p></td>
+                                        <td><p class="tabular text-sm font-semibold text-ink">{{ $subscription->invoice_number }}</p><p class="text-xs text-muted">{{ $subscription->plan_name }}@if ($subscription->student_count), {{ $subscription->student_count }} students @endif</p></td>
                                         <td class="tabular text-xs">{{ $subscription->starts_at->format('d M Y') }} – {{ $subscription->ends_at?->format('d M Y') ?? 'Lifetime' }}</td>
                                         <td class="tabular font-medium text-ink">{{ money($subscription->amount) }}</td>
                                         <td>
                                             <span class="badge {{ $subscription->paymentBadge() }}">{{ ucfirst($subscription->payment_status) }}</span>
-                                            @if ($subscription->payment_method)<span class="text-xs text-muted">, {{ \Illuminate\Support\Str::headline($subscription->payment_method) }}</span>@endif
+                                            @if ($subscription->payment_method)<span class="ml-1 text-xs text-muted">by {{ \Illuminate\Support\Str::headline($subscription->payment_method) }}</span>@endif
                                         </td>
                                         <td class="text-right">
                                             @can('billing')
@@ -167,10 +167,10 @@
                 </div>
                 <div class="card-body grid gap-2 sm:grid-cols-2">
                     @foreach (config('skooline.modules') as $key => $module)
-                        @php $on = $school->hasModule($key); @endphp
-                        <div class="flex items-center gap-2 text-sm {{ $on ? 'text-ink' : 'text-muted line-through decoration-line-strong' }}">
-                            <span class="grid size-5 place-items-center rounded-full {{ $on ? 'bg-success-tint text-success' : 'bg-chip text-muted' }}"><x-icon :name="$on ? 'check' : 'x'" size="3" /></span>
-                            {{ $module['label'] }}
+                        @php $on = $school->hasModule($key); $soon = ! empty($module['soon']); @endphp
+                        <div class="flex items-center gap-2 text-sm {{ $on && ! $soon ? 'text-ink' : 'text-muted' }}">
+                            <span class="grid size-5 place-items-center rounded-full {{ $on && ! $soon ? 'bg-success-tint text-success' : 'bg-chip text-muted' }}"><x-icon :name="$on && ! $soon ? 'check' : 'x'" size="3" /></span>
+                            {{ $module['label'] }}@if ($soon)<span class="text-xs">(not built yet)</span>@endif
                         </div>
                     @endforeach
                 </div>
@@ -198,7 +198,7 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="card-title">Principal</h2></div>
+                <div class="card-header"><h2 class="card-title">Principal logins</h2></div>
                 <ul class="divide-y divide-line">
                     @forelse ($admins as $admin)
                         <li class="flex items-center gap-3 px-5 py-3">
@@ -222,7 +222,7 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="card-title">Principal</h2></div>
+                <div class="card-header"><h2 class="card-title">Principal details</h2></div>
                 <div class="card-body flex gap-4">
                     @if ($school->principal_photo_path)
                         <img src="{{ route('admin.schools.photo', [$school, 'principal']) }}" alt="{{ $school->principal_name }}" class="size-16 shrink-0 rounded-lg object-cover ring-1 ring-line">
@@ -248,7 +248,7 @@
                 </dl>
                 @if ($school->notes)
                     <div class="border-t border-line px-5 py-4 text-sm">
-                        <p class="text-xs font-semibold text-muted uppercase">Internal notes</p>
+                        <p class="text-sm font-semibold text-ink">Internal notes</p>
                         <p class="mt-1 whitespace-pre-line text-body">{{ $school->notes }}</p>
                     </div>
                 @endif

@@ -78,7 +78,7 @@
             @can('billing')<a href="{{ route('admin.subscriptions.index', ['payment_status' => 'unpaid']) }}" class="text-sm font-medium text-brand-text hover:underline">All unpaid</a>@endcan
         </div>
         @if ($outstanding->isEmpty())
-            <p class="card-body text-sm text-muted">Every invoice is paid. 🎉</p>
+            <p class="card-body text-sm text-muted">Every invoice is paid.</p>
         @else
             <div class="table-wrap">
                 <table class="table">
@@ -86,7 +86,7 @@
                     <tbody>
                         @foreach ($outstanding as $s)
                             <tr>
-                                <td class="font-mono text-xs font-semibold text-ink">{{ $s->invoice_number }}</td>
+                                <td class="tabular text-sm font-semibold text-ink">{{ $s->invoice_number }}</td>
                                 <td>@if ($s->school)<a href="{{ route('admin.schools.show', $s->school) }}" class="font-medium text-ink hover:text-brand-text">{{ $s->school->name }}</a>@else — @endif</td>
                                 <td class="tabular">{{ $s->starts_at->format('d M Y') }} <span class="text-xs text-muted">({{ $s->starts_at->diffForHumans() }})</span></td>
                                 <td class="tabular text-right font-medium text-danger">{{ money($s->amount) }}</td>

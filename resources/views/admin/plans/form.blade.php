@@ -66,7 +66,7 @@
                         <label class="flex cursor-pointer items-start gap-3 rounded border border-line p-3 transition-colors hover:border-line-strong has-[:checked]:border-brand/60 has-[:checked]:bg-brand-tint/50">
                             <input type="checkbox" name="modules[]" value="{{ $key }}" class="checkbox mt-0.5" @checked(in_array($key, $selectedModules, true))>
                             <span>
-                                <span class="block text-sm font-medium text-ink">{{ $module['label'] }}</span>
+                                <span class="block text-sm font-medium text-ink">{{ $module['label'] }}@if (! empty($module['soon'])) <span class="badge badge-neutral ml-1">Not built yet</span>@endif</span>
                                 <span class="block text-xs text-muted">{{ $module['description'] }}</span>
                             </span>
                         </label>
@@ -82,9 +82,9 @@
                 <div class="card-body space-y-5">
                     <x-form.input name="max_students" type="number" min="1" label="Max students" :value="$plan->max_students" hint="Blank = unlimited" />
                     <x-form.input name="max_staff" type="number" min="1" label="Max staff" :value="$plan->max_staff" hint="Blank = unlimited" />
-                    <x-form.input name="max_branches" type="number" min="1" label="Branches / campuses" :value="$plan->max_branches" required />
+                    <x-form.input name="max_branches" type="number" min="1" label="Branches / campuses" :value="$plan->max_branches" required hint="Used once multi-branch is built." />
                     <x-form.input name="storage_gb" type="number" min="1" label="Storage (GB)" :value="$plan->storage_gb" required />
-                    <x-form.input name="sms_credits" type="number" min="0" label="SMS credits / cycle" :value="$plan->sms_credits" />
+                    <x-form.input name="sms_credits" type="number" min="0" label="SMS credits / cycle" :value="$plan->sms_credits" hint="Not used yet: SMS isn't built." />
                     <x-form.input name="ai_requests_monthly" type="number" min="0" label="AI questions / month" :value="$plan->ai_requests_monthly ?? 0" hint="Needs the AI Assistant module. 0 = no AI." />
                 </div>
             </section>

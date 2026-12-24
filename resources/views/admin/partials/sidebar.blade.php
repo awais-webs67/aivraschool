@@ -30,10 +30,7 @@
     <div class="flex h-16 shrink-0 items-center px-5">
         <a href="{{ route('admin.dashboard') }}"><x-logo dark /></a>
     </div>
-    <div class="mx-4 mb-1 flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 py-2">
-        <span class="size-2 shrink-0 rounded-full bg-brand"></span>
-        <span class="truncate text-[11px] font-semibold tracking-wider text-white/80 uppercase">{{ $user->roleLabel() }}</span>
-    </div>
+    <p class="mx-5 mb-2 truncate text-sm text-white/60">{{ $user->roleLabel() }}</p>
     <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Main">
         @foreach ($groups as $group => $items)
             @php $visible = collect($items)->filter(fn ($i) => $i[4] === null || $user->can($i[4])); @endphp

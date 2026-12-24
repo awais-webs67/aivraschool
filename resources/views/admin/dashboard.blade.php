@@ -29,7 +29,7 @@
         @endforeach
     </div>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <div class="mt-6 grid items-start gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">
             <div class="card-header">
                 <div>
@@ -60,7 +60,7 @@
                 @endforeach
                 @if ($planMix->isNotEmpty())
                     <div class="border-t border-line pt-4">
-                        <p class="text-xs font-semibold tracking-wide text-muted uppercase">By plan</p>
+                        <p class="text-sm font-semibold text-ink">By plan</p>
                         <ul class="mt-3 space-y-2 text-sm">
                             @foreach ($planMix as $plan)
                                 <li class="flex items-center justify-between gap-2"><span class="truncate text-body">{{ $plan->name }}</span><span class="tabular font-semibold text-ink">{{ $plan->schools_count }}</span></li>
@@ -72,7 +72,7 @@
         </section>
     </div>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <div class="mt-6 grid items-start gap-6 xl:grid-cols-3">
         <section id="renewals" class="card xl:col-span-2">
             <div class="card-header">
                 <h2 class="card-title">Renewals due (next 30 days)</h2>
@@ -115,7 +115,7 @@
         </section>
     </div>
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+    <div class="mt-6 grid items-start gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">
             <div class="card-header">
                 <h2 class="card-title">Recently added schools</h2>

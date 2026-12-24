@@ -59,7 +59,7 @@
             </div>
             @if ($lead->message)
                 <div class="border-t border-line px-5 py-4 text-sm">
-                    <p class="text-xs font-semibold text-muted uppercase">Their message</p>
+                    <p class="text-sm font-semibold text-ink">Their message</p>
                     <p class="mt-1 whitespace-pre-line text-body">{{ $lead->message }}</p>
                 </div>
             @endif

@@ -37,7 +37,7 @@
                         @foreach ($subscriptions as $subscription)
                             <tr>
                                 <td>
-                                    <p class="font-mono text-xs font-semibold text-ink">{{ $subscription->invoice_number }}</p>
+                                    <p class="tabular text-sm font-semibold text-ink">{{ $subscription->invoice_number }}</p>
                                     <p class="text-xs text-muted">{{ $subscription->plan_name }}</p>
                                 </td>
                                 <td>
