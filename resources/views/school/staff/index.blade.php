@@ -1,8 +1,9 @@
 <x-layouts.school heading="Staff" subheading="Everyone who works at your school, and who can sign in to the portal.">
     <x-slot:actions>
-        <a href="{{ route('school.staff.class-teachers') }}" class="btn btn-secondary"><x-icon name="layers" size="4" /> Class teachers</a>
         <a href="{{ route('school.staff.create') }}" class="btn btn-primary"><x-icon name="plus" size="4" /> Add staff</a>
     </x-slot:actions>
+    @include('school.staff._nav')
+
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-stat label="Active staff" :value="number_format($counts['active'])" icon="briefcase" tone="brand" />

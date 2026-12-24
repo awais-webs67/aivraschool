@@ -16,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 /**
  * A person using one school's portal (admin, principal, staff, teacher...).
  */
-#[Fillable(['school_id', 'name', 'email', 'phone', 'password', 'role', 'permissions', 'is_active'])]
+#[Fillable(['school_id', 'name', 'email', 'phone', 'password', 'role', 'job_title', 'permissions', 'is_active'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -41,6 +41,25 @@ class User extends Authenticatable
     /**
      * Modules the principal can give a school admin: key => [label, what it covers, plan module (null = every plan)].
      */
+    /**
+     * Ready-made school admin jobs, as in the architecture (Admin 1: admissions, Admin 2: fees…).
+     * Picking one ticks its modules; the principal can still change them.
+     * key => [job title, what they do, modules]
+     */
+    public const ADMIN_ROLES = [
+        'admissions' => ['Admissions officer', 'Enquiries, new admissions and student records', ['admissions', 'students']],
+        'fees' => ['Fee manager', 'Fee vouchers, collection, defaulters and fee reports', ['fees', 'reports']],
+        'accounts' => ['Accountant', 'Fees, school expenses and money reports', ['fees', 'expenses', 'reports']],
+        'academics' => ['Academic coordinator', 'Attendance, diary, announcements and exams of every class', ['attendance', 'homework', 'announcements', 'exams', 'timetable']],
+        'office' => ['Office manager', 'Students, staff, leave and the front desk', ['students', 'staff', 'front_office', 'certificates']],
+    ];
+
+    /** Optional feature a module belongs to (SchoolFeatures); off features can't be given. */
+    public const PERMISSION_FEATURE = [
+        'timetable' => 'timetable', 'exams' => 'exams', 'discipline' => 'discipline',
+        'observations' => 'observations', 'certificates' => 'certificates', 'front_office' => 'front_office',
+    ];
+
     public const PERMISSIONS = [
         'admissions' => ['Admissions', 'Enquiries, the online admission form and admitting students', 'admissions'],
         'students' => ['Students & families', 'Student records, families, import, promotion and parent logins', 'students'],
@@ -147,8 +166,9 @@ class User extends Authenticatable
             ->unique()->values()->all();
     }
 
+    /** "Principal", "Teacher", or a school admin's job, e.g. "Fee manager". */
     public function roleLabel(): string
     {
-        return self::ROLES[$this->role] ?? ucfirst($this->role);
+        return $this->role === 'admin' && filled($this->job_title) ? $this->job_title : (self::ROLES[$this->role] ?? ucfirst($this->role));
     }
 }

@@ -1,4 +1,6 @@
-<x-layouts.school heading="Families" subheading="Brothers and sisters under one family number, with their parents and fees in one place.">
+<x-layouts.school heading="Students" subheading="Brothers and sisters under one family number, with their parents and fees in one place.">
+    @include('school.students._nav')
+
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <x-stat label="Families" :value="number_format($counts['families'])" icon="home-alt" tone="brand" />
         <x-stat label="With 2 or more children" :value="number_format($counts['multi'])" icon="users" tone="info" />

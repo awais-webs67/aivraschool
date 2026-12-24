@@ -9,6 +9,7 @@ use App\Services\Ai\AiManager;
 use App\Services\Ai\SchoolActions;
 use App\Services\Ai\SchoolAssistant;
 use App\Support\Activity;
+use App\Support\SchoolFeatures;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,6 +24,7 @@ class AiAssistantController extends Controller
 {
     public function index(Request $request): View
     {
+        abort_unless(SchoolFeatures::on('ai'), 404); // optional feature (School setup → Features)
         $school = current_school();
 
         return view('school.ai.index', [
@@ -35,6 +37,7 @@ class AiAssistantController extends Controller
 
     public function ask(Request $request, SchoolAssistant $assistant): JsonResponse
     {
+        abort_unless(SchoolFeatures::on('ai'), 404); // optional feature (School setup → Features)
         $data = $request->validate([
             'question' => ['required', 'string', 'max:1000'],
             'history' => ['array', 'max:20'],
@@ -73,6 +76,7 @@ class AiAssistantController extends Controller
 
     public function confirm(Request $request, string $action, SchoolActions $actions): JsonResponse
     {
+        abort_unless(SchoolFeatures::on('ai'), 404); // optional feature (School setup → Features)
         $user = $request->user('school');
         // pull() removes it, so a proposal can only run once.
         $pending = $request->session()->pull("ai_actions.{$action}");

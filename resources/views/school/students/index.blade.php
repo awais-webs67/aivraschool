@@ -1,5 +1,7 @@
 @php $canManage = auth('school')->user()->allows('students.manage'); @endphp
 <x-layouts.school heading="Students" :subheading="$limit ? number_format($counts['active']).' of '.number_format($limit).' students on your plan.' : 'All students of your school.'">
+    @include('school.students._nav')
+
     @if ($canManage)
         <x-slot:actions>
             <a href="{{ route('school.students.promote') }}" class="btn btn-secondary"><x-icon name="arrow-right" size="4" /> Promote</a>

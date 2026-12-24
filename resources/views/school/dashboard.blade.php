@@ -127,6 +127,7 @@
             <a href="{{ route('school.messages.index') }}" class="alert alert-info mt-6 hover:border-brand/40"><x-icon name="chat" class="mt-px" /><p><span class="font-semibold">{{ $teaching['unread'] }} new {{ str('message')->plural($teaching['unread']) }}</span> from parents. Open messages</p></a>
         @endif
         <div class="mt-6 grid gap-6 xl:grid-cols-2">
+            @if ($user->allows('timetable.view'))
             <section class="card">
                 <div class="card-header"><h2 class="card-title">My lessons today</h2>@if (Route::has('school.timetable.index') && $user->allows('timetable.view'))<a href="{{ route('school.timetable.index') }}" class="text-sm font-semibold text-brand-text">Full timetable</a>@endif</div>
                 <ul class="divide-y divide-line">
@@ -141,6 +142,7 @@
                     @endforelse
                 </ul>
             </section>
+            @endif
             <section class="card">
                 <div class="card-header"><h2 class="card-title">My classes</h2></div>
                 <ul class="divide-y divide-line">

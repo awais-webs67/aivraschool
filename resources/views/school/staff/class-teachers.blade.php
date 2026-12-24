@@ -1,7 +1,6 @@
-<x-layouts.school heading="Class teachers" subheading="The teacher in charge of each section: attendance, diary and the class report.">
-    <x-slot:actions>
-        <a href="{{ route('school.staff.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Staff</a>
-    </x-slot:actions>
+<x-layouts.school heading="Staff" subheading="The teacher in charge of each section: attendance, diary and the class report.">
+    @include('school.staff._nav')
+
 
     @if ($sections->isEmpty())
         <div class="card px-4 py-14 text-center">

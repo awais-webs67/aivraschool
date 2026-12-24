@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\SchoolProvisioner;
 use App\Support\DatabaseStatus;
 use App\Support\EnvFile;
+use App\Support\SchoolFeatures;
 use App\Support\Tenancy\CurrentSchool;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
@@ -50,12 +51,16 @@ abstract class TestCase extends BaseTestCase
 
     protected function createSchool(string $slug = 'greenfield', ?Plan $plan = null, array $billing = ['mode' => 'trial'], string $adminEmail = 'admin@greenfield.test'): School
     {
-        return app(SchoolProvisioner::class)->create(
+        $school = app(SchoolProvisioner::class)->create(
             school: ['name' => ucfirst($slug).' School', 'slug' => $slug],
             plan: $plan ?? Plan::factory()->create(),
             admin: ['name' => 'School Admin', 'email' => $adminEmail, 'password' => 'secret-pass-1'],
             billing: $billing,
         );
+        // Tests of optional features expect them on; FeaturesTest checks the defaults.
+        SchoolFeatures::save($school, array_keys(SchoolFeatures::OPTIONAL));
+
+        return $school->fresh();
     }
 
     /** A school whose plan includes every module. */

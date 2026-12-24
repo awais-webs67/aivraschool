@@ -1,4 +1,6 @@
-<x-layouts.school heading="School profile" subheading="Your school's name, logo and contact details. They appear on the portal, and later on vouchers and report cards.">
+<x-layouts.school heading="School setup" subheading="Your school's name, logo and contact details. They appear on the portal, and later on vouchers and report cards.">
+    @include('school.setup._nav')
+
     <form method="POST" action="{{ route('school.setup.profile.update') }}" enctype="multipart/form-data" class="grid max-w-5xl gap-6 lg:grid-cols-3">
         @csrf
         @method('PUT')

@@ -162,6 +162,29 @@
     .alert-warning { @apply border-warning/20 bg-warning-tint text-warning; }
     .alert-info { @apply border-info/20 bg-info-tint text-info; }
 
+    /* Page header buttons: one row; on phones smaller and scrollable instead of stacking */
+    .page-actions { @apply -mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0; scrollbar-width: none; }
+    .page-actions::-webkit-scrollbar { display: none; }
+    .page-actions > * { @apply shrink-0; }
+    @media (max-width: 639px) { .page-actions .btn { @apply px-3 py-2 text-sm; } }
+
+    /* Tabs: the parts of one menu item (School setup, Students, Staff, Fees…) */
+    .tabs { @apply flex gap-1 overflow-x-auto border-b border-line; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { @apply -mb-px flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink; }
+    .tab[aria-current='page'] { @apply border-brand text-ink; }
+
+    /* A choice shown as a card (ready admin jobs) */
+    .role-card { @apply rounded-md border border-line bg-white px-4 py-3 text-left transition-colors hover:border-line-strong; }
+    .role-card[aria-pressed='true'] { @apply border-brand bg-brand-tint; }
+    .role-card:focus-visible { @apply ring-2 ring-brand ring-offset-1 outline-none; }
+
+    /* On/off switch: <input type="checkbox" class="switch"> */
+    .switch { @apply relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-line-strong transition-colors checked:bg-success disabled:cursor-not-allowed; }
+    .switch::after { content: ''; @apply absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform; }
+    .switch:checked::after { transform: translateX(1.25rem); }
+    .switch:focus-visible { @apply ring-2 ring-brand ring-offset-2 outline-none; }
+
     /* App sidebar (school portal and Super Admin): AivraSol slate. The current page is a lighter
        row with an orange bar and icon; section names are quiet; the scrollbar is thin and dark. */
     .nav-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }

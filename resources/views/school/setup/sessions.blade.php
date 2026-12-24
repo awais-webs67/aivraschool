@@ -1,4 +1,6 @@
-<x-layouts.school heading="Academic sessions" subheading="A session is one school year. Attendance, fees and results are recorded against the current session.">
+<x-layouts.school heading="School setup" subheading="A session is one school year. Attendance, fees and results are recorded against the current session.">
+    @include('school.setup._nav')
+
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">
             <div class="card-header"><h2 class="card-title">Sessions</h2></div>

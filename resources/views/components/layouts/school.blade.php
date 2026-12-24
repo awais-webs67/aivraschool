@@ -85,7 +85,7 @@
                         @if ($subheading)<p class="mt-1.5 text-sm text-body">{{ $subheading }}</p>@endif
                     </div>
                     @isset($actions)
-                        <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
+                        <div class="page-actions">{{ $actions }}</div>
                     @endisset
                 </div>
             @endif

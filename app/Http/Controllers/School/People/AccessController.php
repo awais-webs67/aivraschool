@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\Activity;
 use App\Support\PasswordRules;
+use App\Support\SchoolFeatures;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -72,9 +73,15 @@ class AccessController extends Controller
     {
         $school = current_school();
 
-        return collect(User::PERMISSIONS)->map(fn ($m) => [
-            'label' => $m[0], 'hint' => $m[1], 'available' => $m[2] === null || $school->hasModule($m[2]),
-        ])->all();
+        return collect(User::PERMISSIONS)->map(function ($m, $key) use ($school) {
+            $inPlan = $m[2] === null || $school->hasModule($m[2]);
+            $featureOn = ! isset(User::PERMISSION_FEATURE[$key]) || SchoolFeatures::on(User::PERMISSION_FEATURE[$key], $school);
+
+            return [
+                'label' => $m[0], 'available' => $inPlan && $featureOn,
+                'hint' => ! $inPlan ? 'Not in your plan. Ask AivraSol to upgrade.' : (! $featureOn ? 'Turned off in School setup → Features.' : $m[1]),
+            ];
+        })->all();
     }
 
     protected function validated(Request $request, ?User $admin = null): array
@@ -86,6 +93,7 @@ class AccessController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->where('school_id', $schoolId)->ignore($admin)],
             'phone' => ['nullable', 'string', 'max:30'],
+            'job_title' => ['nullable', 'string', 'max:60'],
             'password' => [$admin ? 'nullable' : 'required', PasswordRules::school()],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => [Rule::in($available)],
@@ -102,6 +110,7 @@ class AccessController extends Controller
             'name' => $data['name'],
             'email' => Str::lower($data['email']),
             'phone' => $phone,
+            'job_title' => filled($data['job_title'] ?? null) ? trim($data['job_title']) : null,
             'permissions' => array_values(array_intersect(array_keys(User::PERMISSIONS), $data['permissions'] ?? [])),
             'is_active' => $request->boolean('is_active', $admin === null),
         ];

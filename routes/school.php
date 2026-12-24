@@ -355,6 +355,9 @@ Route::prefix('{school}')
                 Route::post('classes/{class}/sections', [Setup\ClassController::class, 'storeSection'])->name('sections.store');
                 Route::delete('sections/{section}', [Setup\ClassController::class, 'destroySection'])->name('sections.destroy');
 
+                Route::get('features', [Setup\FeatureController::class, 'edit'])->name('features');
+                Route::put('features', [Setup\FeatureController::class, 'update'])->name('features.update');
+
                 Route::get('subjects', [Setup\SubjectController::class, 'index'])->name('subjects');
                 Route::post('subjects', [Setup\SubjectController::class, 'store'])->name('subjects.store');
                 Route::post('subjects/standard', [Setup\SubjectController::class, 'addStandard'])->name('subjects.standard');

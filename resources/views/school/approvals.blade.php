@@ -1,4 +1,6 @@
-<x-layouts.school heading="Approvals" subheading="Everything waiting for you.">
+<x-layouts.school heading="Staff" subheading="Everything waiting for you.">
+    @include('school.staff._nav')
+
     <div class="grid gap-6 xl:grid-cols-2">
         <section class="card xl:col-span-2">
             <div class="card-header"><h2 class="card-title">Leave requests</h2><span class="badge {{ $leave->isEmpty() ? 'badge-success' : 'badge-warning' }}">{{ $leave->count() }}</span></div>
@@ -35,6 +37,7 @@
             </ul>
         </section>
 
+        @if (auth('school')->user()->allows('front_office'))
         <section class="card">
             <div class="card-header"><h2 class="card-title">Open complaints</h2>@if (auth('school')->user()->allows('front_office'))<a href="{{ route('school.visitors.complaints') }}" class="text-sm font-semibold text-brand-text">Open register</a>@endif</div>
             <ul class="divide-y divide-line">
@@ -45,5 +48,6 @@
                 @endforelse
             </ul>
         </section>
+        @endif
     </div>
 </x-layouts.school>

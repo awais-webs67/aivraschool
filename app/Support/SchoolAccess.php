@@ -64,6 +64,15 @@ class SchoolAccess
         'front_office' => [['front_office'], false, null],
     ];
 
+    /** Abilities that belong to an optional feature (SchoolFeatures): off for everyone while it is off. */
+    public const FEATURE = [
+        'timetable.view' => 'timetable', 'timetable.manage' => 'timetable',
+        'exams.manage' => 'exams', 'marks.enter' => 'exams',
+        'papers' => 'question_papers', 'papers.approve' => 'question_papers',
+        'discipline' => 'discipline', 'observations' => 'observations',
+        'certificates' => 'certificates', 'front_office' => 'front_office',
+    ];
+
     /** Abilities parents have besides their own portal. */
     private const PARENTS_ALSO = ['messages'];
 
@@ -84,7 +93,9 @@ class SchoolAccess
             default => false,
         };
 
-        return $role && ($planModule === null || (bool) current_school()?->hasModule($planModule));
+        return $role
+            && ($planModule === null || (bool) current_school()?->hasModule($planModule))
+            && (! isset(self::FEATURE[$ability]) || SchoolFeatures::on(self::FEATURE[$ability]));
     }
 
     /** Ability needs a module the school's plan doesn't include (shown as "upgrade" instead of hidden). */

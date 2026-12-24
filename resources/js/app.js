@@ -768,3 +768,32 @@ document.addEventListener('submit', (event) => {
 }, true);
 // Our messages replace the browser's own pop-ups.
 document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => { if (!form.matches('[data-no-live-check]')) form.noValidate = true; });
+
+/* ------------------------------------------------------------------ School admin jobs
+ * Admins & access form: picking a ready job ticks its modules (only those the school can give)
+ * and fills the job title, unless the principal typed their own title.
+ */
+const adminRoles = document.querySelector('[data-admin-roles]');
+if (adminRoles) {
+    const form = adminRoles.closest('form');
+    const title = form.querySelector('[data-job-title]');
+    const boxes = [...form.querySelectorAll('[data-module]')];
+    const cards = [...adminRoles.querySelectorAll('[data-admin-role]')];
+    const titles = cards.map((c) => c.dataset.adminRole);
+    const sync = () => {
+        const ticked = boxes.filter((b) => b.checked).map((b) => b.value).sort().join();
+        cards.forEach((c) => {
+            const wanted = JSON.parse(c.dataset.modules).filter((m) => boxes.some((b) => b.value === m && !b.disabled)).sort().join();
+            c.setAttribute('aria-pressed', String(wanted !== '' && wanted === ticked && title.value.trim() === c.dataset.adminRole));
+        });
+    };
+    cards.forEach((card) => card.addEventListener('click', () => {
+        const mods = JSON.parse(card.dataset.modules);
+        boxes.forEach((b) => { if (!b.disabled) b.checked = mods.includes(b.value); });
+        if (title.value.trim() === '' || titles.includes(title.value.trim())) title.value = card.dataset.adminRole;
+        sync();
+    }));
+    form.addEventListener('change', sync);
+    title.addEventListener('input', sync);
+    sync();
+}

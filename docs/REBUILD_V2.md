@@ -102,7 +102,7 @@ pay/view voucher; messages; announcements.
 
 ## 5. Order of work
 
-1. Roles, module switches and the shorter menu; shared page layouts.
+1. Roles, module switches and the shorter menu; shared page layouts. **Done:** School setup → Features (core always on, exams on by default, timetable / question papers / certificates / discipline / observations / front office / AI off until switched on, and closed by address too); ready admin jobs with a job title; principal menu 26 → 14 items, teacher 7; tabs for Students/Families, Staff/Leave requests and School setup; page buttons in one row on phones.
 2. Fees (largest money impact).
 3. Admissions and students.
 4. Attendance.

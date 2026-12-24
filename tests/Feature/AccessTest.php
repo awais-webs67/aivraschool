@@ -84,7 +84,7 @@ class AccessTest extends TestCase
         $school = $this->createSchool(plan: Plan::factory()->create(['modules' => ['students', 'attendance']]));
         $this->actingAsRole($school);
 
-        $this->get($this->portal('access/admins/create'))->assertOk()->assertSee('Not in your plan');
+        $this->get($this->portal('access/admins/create'))->assertOk()->assertSee('Not available:')->assertSee('Fees collection')->assertDontSee('value="fees"', false);
         $this->post($this->portal('access/admins'), ['name' => 'A', 'email' => 'a@g.test', 'password' => 'abc-pass-12', 'permissions' => ['fees']])->assertSessionHasErrors('permissions.0');
 
         $other = $this->fullSchool('riverside');

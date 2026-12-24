@@ -16,6 +16,7 @@
                     <li class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
                         <div class="min-w-[12rem] flex-1">
                             <p class="font-semibold text-ink">{{ $admin->name }} @unless ($admin->is_active)<span class="badge badge-neutral ml-1">Switched off</span>@endunless</p>
+                            <p class="text-sm font-medium text-brand-text">{{ $admin->roleLabel() }}</p>
                             <p class="text-sm text-muted">{{ $admin->email }}{{ $admin->last_login_at ? ', last signed in '.$admin->last_login_at->diffForHumans() : ', has not signed in yet' }}</p>
                         </div>
                         <div class="flex min-w-0 flex-[2] flex-wrap gap-1">

@@ -1,10 +1,12 @@
-<x-layouts.school heading="Subjects" subheading="The subjects your school teaches, and which classes study each one.">
+<x-layouts.school heading="School setup" subheading="The subjects your school teaches, and which classes study each one.">
     <x-slot:actions>
         <form method="POST" action="{{ route('school.setup.subjects.standard') }}">
             @csrf
             <button class="btn btn-secondary"><x-icon name="bolt" size="4" /> Add common subjects</button>
         </form>
     </x-slot:actions>
+    @include('school.setup._nav')
+
 
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">

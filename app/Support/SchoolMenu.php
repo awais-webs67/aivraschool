@@ -25,40 +25,40 @@ class SchoolMenu
             ['school.dashboard', 'school.dashboard', 'home', 'Home', 'staff.self', null],
             ['school.parent.home', 'school.parent.*', 'home', 'My children', 'parent', null],
             ['school.messages.index', 'school.messages.*', 'messages', 'Messages', 'messages', 'communication'],
-            ['school.approvals', 'school.approvals*', 'approvals', 'Approvals', 'approvals', null],
             ['school.ai.index', 'school.ai.*', 'sparkles', 'AI assistant', 'setup', 'ai'],
         ],
         'Students' => [
             ['school.enquiries.index', 'school.enquiries.*', 'user-plus', 'Admissions', 'admissions', 'admissions'],
-            ['school.students.index', 'school.students.*', 'students', 'Students', 'students.view', 'students'],
-            ['school.families.index', 'school.families.*', 'family', 'Families', 'families', 'students'],
+            ['school.students.index', ['school.students.*', 'school.families.*'], 'students', 'Students', 'students.view', 'students'],
+            // Only for people who have families but not students (e.g. a fee manager)
+            ['school.families.index', 'school.families.*', 'family', 'Families', 'families', 'students', 'students.view'],
         ],
         'Daily work' => [
             ['school.attendance.index', 'school.attendance.*', 'attendance', 'Attendance', 'attendance.take', 'attendance'],
             ['school.homework.index', 'school.homework.*', 'diary', 'Diary & homework', 'homework', 'homework'],
-            ['school.timetable.index', 'school.timetable.*', 'timetable', 'Timetable', 'timetable.view', 'timetable'],
             ['school.notices.index', 'school.notices.*', 'megaphone', 'Announcements', 'notices.read', 'communication'],
+            ['school.timetable.index', 'school.timetable.*', 'timetable', 'Timetable', 'timetable.view', 'timetable'],
         ],
-        'Results & money' => [
+        'Exams' => [
             ['school.exams.index', 'school.exams.*', 'academic-cap', 'Exams & results', 'marks.enter', 'exams'],
             ['school.papers.index', 'school.papers.*', 'exam', 'Question papers', 'papers', 'exams'],
+        ],
+        'Money & reports' => [
             ['school.fees.index', 'school.fees.*', 'wallet', 'Fees', 'fees.manage', 'fees'],
             ['school.expenses.index', 'school.expenses.*', 'receipt', 'Expenses', 'expenses', 'fees'],
             ['school.reports.index', 'school.reports.*', 'chart', 'Reports', 'reports', 'reports'],
         ],
         'Office' => [
-            ['school.staff.index', 'school.staff.*', 'staff', 'Staff', 'staff.manage', null],
+            ['school.certificates.index', 'school.certificates.*', 'award', 'Certificates & ID cards', 'certificates', 'certificates'],
             ['school.discipline.index', 'school.discipline.*', 'discipline', 'Discipline', 'discipline', null],
             ['school.observations.index', 'school.observations.*', 'eye', 'Class observations', 'observations', null],
-            ['school.certificates.index', 'school.certificates.*', 'award', 'Certificates & ID cards', 'certificates', 'certificates'],
             ['school.visitors.index', 'school.visitors.*', 'front-desk', 'Front office', 'front_office', null],
         ],
-        'Settings' => [
-            ['school.setup.profile', 'school.setup.profile*', 'building', 'School profile', 'setup', null],
-            ['school.setup.sessions', 'school.setup.sessions*', 'calendar-range', 'Academic sessions', 'setup', null],
-            ['school.setup.classes', 'school.setup.classes*', 'layers', 'Classes & sections', 'setup', null],
-            ['school.setup.subjects', 'school.setup.subjects*', 'book-open', 'Subjects', 'setup', null],
+        'School' => [
+            ['school.staff.index', ['school.staff.*', 'school.approvals'], 'staff', 'Staff', 'staff.manage', null],
+            ['school.approvals', 'school.approvals', 'approvals', 'Leave requests', 'approvals', null, 'staff.manage'],
             ['school.access.index', 'school.access.*', 'key', 'Admins & access', 'access.manage', null],
+            ['school.setup.profile', 'school.setup.*', 'settings', 'School setup', 'setup', null],
         ],
     ];
 
@@ -84,15 +84,18 @@ class SchoolMenu
         $menu = [];
 
         foreach (self::ITEMS as $section => $items) {
-            foreach ($items as [$route, $active, $icon, $label, $ability, $module]) {
+            foreach ($items as $item) {
+                [$route, $active, $icon, $label, $ability, $module] = $item;
+                $unlessAlso = $item[6] ?? null; // hidden when the person can also open this (a tab of another item)
                 $visible = Route::has($route)
                     && ($ability === null || $user->allows($ability))
+                    && ($unlessAlso === null || ! $user->allows($unlessAlso))
                     && ($module === null || $school->hasModule($module))
-                    && ($route !== 'school.ai.index' || $school->aiMonthlyLimit() > 0);
+                    && ($route !== 'school.ai.index' || ($school->aiMonthlyLimit() > 0 && SchoolFeatures::on('ai', $school)));
 
                 if ($visible) {
                     $count = match ($route) {
-                        'school.approvals' => ApprovalController::waiting(),
+                        'school.staff.index', 'school.approvals' => $user->allows('approvals') ? ApprovalController::waiting() : 0,
                         'school.papers.index' => $user->allows('papers.approve') ? QuestionPaper::query()->where('status', 'submitted')->count() : 0,
                         'school.messages.index' => $user->isPrincipal() ? 0 : array_sum(Conversation::unreadCounts($user)), // the principal only reads them
                         default => 0,
