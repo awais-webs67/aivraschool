@@ -2,7 +2,11 @@
     <x-slot:actions><a href="{{ route('school.parent.home') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> My children</a></x-slot:actions>
 
     <nav class="sticky top-16 z-10 -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label="Sections">
-        @foreach (['attendance' => 'Attendance', 'fees' => 'Fees', 'results' => 'Results', 'homework' => 'Homework', 'timetable' => 'Timetable'] as $id => $label)
+        @php
+            // Only what the school uses: results need exams, the timetable needs the timetable (School setup → Features).
+            $parts = array_filter(['attendance' => 'Attendance', 'fees' => 'Fees', 'results' => \App\Support\SchoolFeatures::on('exams') ? 'Results' : null, 'homework' => 'Homework', 'timetable' => \App\Support\SchoolFeatures::on('timetable') ? 'Timetable' : null]);
+        @endphp
+        @foreach ($parts as $id => $label)
             <a href="#{{ $id }}" class="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-muted hover:border-brand hover:text-ink">{{ $label }}</a>
         @endforeach
     </nav>
@@ -46,6 +50,7 @@
             </ul>
         </section>
 
+        @if (isset($parts['results']))
         <section id="results" class="card scroll-mt-32">
             <div class="card-header"><h2 class="card-title">Results</h2></div>
             <ul class="divide-y divide-line">
@@ -66,6 +71,7 @@
                 @endforelse
             </ul>
         </section>
+        @endif
 
         <section id="homework" class="card scroll-mt-32">
             <div class="card-header"><h2 class="card-title">Homework & diary</h2><span class="text-xs text-muted">last 2 weeks</span></div>
@@ -89,6 +95,7 @@
             </div>
         </section>
 
+        @if (isset($parts['timetable']))
         <section id="timetable" class="card scroll-mt-32 overflow-x-auto">
             <div class="card-header"><h2 class="card-title">Timetable</h2></div>
             @if ($timetable->isEmpty())
@@ -110,5 +117,6 @@
                 </table>
             @endif
         </section>
+        @endif
     </div>
 </x-layouts.school>

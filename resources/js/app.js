@@ -741,7 +741,7 @@ document.querySelectorAll('input[data-rules]').forEach((input) => {
 const liveFields = 'input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea';
 document.addEventListener('focusout', (event) => {
     const field = event.target;
-    if (!field.matches?.(liveFields) || !field.form || field.form.matches('[data-no-live-check]') || field.form.method.toLowerCase() === 'get') return;
+    if (!field.matches?.(liveFields) || !field.form || field.form.matches('[data-no-live-check]') || (field.form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
     if (field.value === '' && !field.dataset.touched && !field.required) return;
     field.dataset.touched = '1';
     showState(field);
@@ -755,7 +755,7 @@ document.addEventListener('input', (event) => {
 });
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'get' || form.matches('[data-no-live-check]')) return;
+    if (!(form instanceof HTMLFormElement) || (form.getAttribute('method') || 'get').toLowerCase() === 'get' || form.matches('[data-no-live-check]')) return;
     const fields = [...form.querySelectorAll(liveFields)].filter((f) => !f.disabled && f.offsetParent !== null);
     let first = null;
     fields.forEach((f) => { f.dataset.touched = '1'; if (!showState(f) && !first) first = f; });

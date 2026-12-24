@@ -260,7 +260,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "node_modules/qrcode-generator/qrcode.js": {
-    "file": "assets/qrcode-XTTp4phE.js",
+    "file": "assets/qrcode-DzdYMmEb.js",
     "name": "qrcode",
     "src": "node_modules/qrcode-generator/qrcode.js",
     "isDynamicEntry": true,
@@ -400,7 +400,7 @@
     "src": "node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-B5X5lu-j.js",
+    "file": "assets/app-CCFlWw9B.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

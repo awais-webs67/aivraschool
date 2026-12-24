@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\Subject;
 use App\Models\User;
+use App\Support\SchoolFeatures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,6 +65,13 @@ class ParentPortalTest extends TestCase
         $this->get($this->portal("my/children/{$ali->id}"))->assertOk()->assertSee('October fee')->assertSee('Learn table of 7')->assertSee('Mid Term')->assertSee('90%');
         $this->get($this->portal("my/children/{$ali->id}/report-card/{$exam->id}"))->assertOk()->assertSee('Report card');
         $this->get($this->portal("my/children/{$ali->id}/vouchers"))->assertOk()->assertSee('Bank copy');
+
+        // Parts the school switched off (School setup → Features) are not shown to parents either
+        $this->get($this->portal("my/children/{$ali->id}"))->assertSee('href="#timetable"', false);
+        $school->putSettings(['features' => []]);
+        $this->get($this->portal("my/children/{$ali->id}"))->assertOk()
+            ->assertDontSee('href="#timetable"', false)->assertDontSee('href="#results"', false)->assertSee('October fee');
+        $school->putSettings(['features' => array_keys(SchoolFeatures::OPTIONAL)]);
 
         // Not their child, and no staff pages
         $this->get($this->portal("my/children/{$other->id}"))->assertNotFound();
