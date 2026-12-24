@@ -69,6 +69,35 @@
             <datalist id="categories">@foreach (\App\Models\Student::CATEGORIES as $c)<option value="{{ $c }}">@endforeach</datalist>
         </section>
 
+        @if (! $editing && ($feeHeads ?? collect())->isNotEmpty())
+            {{-- First voucher: admission fee (and this month's fee) at the class's amounts --}}
+            <section class="card" data-currency="{{ current_school()->currencyCode() }}" data-first-voucher data-amounts='@json($feeAmounts)' data-section-class='@json($sectionClass)'>
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">First fee voucher</h2>
+                        <p class="mt-0.5 text-sm text-muted">Made with the admission, from the fee structure of the class. Discounts apply to monthly fees only.</p>
+                    </div>
+                    <label class="flex shrink-0 items-center"><span class="sr-only">Make the first voucher</span><input type="checkbox" name="first_voucher" value="1" class="switch" @checked(old('first_voucher', true)) data-voucher-on></label>
+                </div>
+                <div class="card-body" data-voucher-body>
+                    <p class="text-sm text-muted" data-voucher-pick>Choose the class above to see the amounts.</p>
+                    <ul class="divide-y divide-line" data-voucher-lines hidden>
+                        @foreach ($feeHeads as $head)
+                            @php $default = $head->frequency !== 'monthly' || ! preg_match('/transport|van|bus/i', $head->name); @endphp
+                            <li class="flex items-center justify-between gap-3 py-2.5" data-head="{{ $head->id }}">
+                                <label class="flex items-center gap-2.5 text-sm text-ink">
+                                    <input type="checkbox" name="voucher_heads[]" value="{{ $head->id }}" class="checkbox" @checked(in_array($head->id, old('voucher_heads', $default ? [$head->id] : [])))>
+                                    {{ $head->name }} <span class="text-xs text-muted">{{ ['monthly' => 'this month', 'yearly' => 'yearly', 'once' => 'one time'][$head->frequency] ?? '' }}</span>
+                                </label>
+                                <span class="shrink-0 text-sm whitespace-nowrap tabular-nums text-ink" data-amount></span>
+                            </li>
+                        @endforeach
+                        <li class="flex items-center justify-between py-3 font-semibold text-ink"><span>Voucher total</span><span class="tabular-nums" data-total></span></li>
+                    </ul>
+                </div>
+            </section>
+        @endif
+
         <div class="flex flex-wrap justify-end gap-2">
             <a href="{{ $editing ? route('school.students.show', $student) : route('school.students.index') }}" class="btn btn-ghost">Cancel</a>
             <button class="btn btn-primary">{{ $editing ? 'Save changes' : 'Admit student' }}</button>

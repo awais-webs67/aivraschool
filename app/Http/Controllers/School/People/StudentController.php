@@ -7,11 +7,14 @@ use App\Http\Controllers\School\Daily\AttendanceController;
 use App\Models\AcademicSession;
 use App\Models\Enquiry;
 use App\Models\Family;
+use App\Models\FeeHead;
+use App\Models\FeeStructure;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\User;
+use App\Services\School\FeeService;
 use App\Support\Activity;
 use App\Support\Uploads;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,7 +76,27 @@ class StudentController extends Controller
             ]);
         }
 
-        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => $enquiry, 'family' => $family]);
+        return view('school.students.form', ['student' => $student, 'groups' => Section::grouped(), 'enquiry' => $enquiry, 'family' => $family] + $this->firstVoucher($request));
+    }
+
+    /**
+     * For the admit form: the fees that can go on the first voucher, and each class's amounts, so
+     * the form shows what the voucher will come to. Only for people who handle fees.
+     */
+    protected function firstVoucher(Request $request): array
+    {
+        if (! $request->user('school')->allows('fees.manage') || ! FeeStructure::query()->where('amount', '>', 0)->exists()) {
+            return ['feeHeads' => collect()];
+        }
+
+        return [
+            // Admission fee first, then yearly charges, then this month's fees
+            'feeHeads' => FeeHead::query()->orderBy('sort_order')->get()
+                ->sortBy(fn ($h) => [array_search($h->frequency, ['once', 'yearly', 'monthly'], true), $h->sort_order])->values(),
+            'feeAmounts' => FeeStructure::query()->where('amount', '>', 0)->get()
+                ->groupBy('class_id')->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [$r->fee_head_id => (float) $r->amount])),
+            'sectionClass' => Section::query()->pluck('class_id', 'id'),
+        ];
     }
 
     public function store(Request $request): RedirectResponse
@@ -97,7 +120,16 @@ class StudentController extends Controller
 
         Activity::log('student.admitted', "Admitted {$student->name} ({$student->admission_no}) to {$student->classLabel()}", $student);
 
-        return redirect()->route('school.students.show', $student)->with('success', "{$student->name} admitted. Admission no. {$student->admission_no}.");
+        // The first voucher: admission fee and whatever else was ticked on the form.
+        $voucher = null;
+        if ($request->boolean('first_voucher') && $request->user('school')->allows('fees.manage')) {
+            $heads = collect($request->input('voucher_heads', []))->map(fn ($id) => (int) $id)->filter()->all();
+            $voucher = app(FeeService::class)->admissionVoucher($student->fresh(), $heads, $request->user('school')->id);
+        }
+
+        return redirect()->route($voucher ? 'school.fees.student' : 'school.students.show', $student)
+            ->with('success', "{$student->name} admitted. Admission no. {$student->admission_no}."
+                .($voucher ? ' Voucher '.$voucher->invoice_no.' of '.money($voucher->total).' is ready to collect or print.' : ''));
     }
 
     public function show(Student $student): View

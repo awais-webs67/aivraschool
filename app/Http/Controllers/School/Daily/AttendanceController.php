@@ -138,7 +138,7 @@ class AttendanceController extends Controller
     /** Sections this user may see, in class order. */
     protected function sections(): Collection
     {
-        $ids = auth('school')->user()->teachingSectionIds();
+        $ids = auth('school')->user()->attendanceSectionIds();
 
         return Section::query()->with('schoolClass', 'classTeacher')
             ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))
@@ -147,8 +147,8 @@ class AttendanceController extends Controller
 
     protected function authorizeSection(Section $section): void
     {
-        $ids = auth('school')->user()->teachingSectionIds();
-        abort_if($ids !== null && ! in_array($section->id, $ids, true), 403, 'This is not one of your classes.');
+        $ids = auth('school')->user()->attendanceSectionIds();
+        abort_if($ids !== null && ! in_array($section->id, $ids, true), 403, 'The class teacher takes this class\'s attendance.');
     }
 
     protected function canEditDate(Carbon $date): bool

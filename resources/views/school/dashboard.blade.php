@@ -146,10 +146,11 @@
             <section class="card">
                 <div class="card-header"><h2 class="card-title">My classes</h2></div>
                 <ul class="divide-y divide-line">
-                    @forelse ($teaching['classOf'] as [$section, $done])
+                    @forelse ($teaching['classOf'] as [$section, $done, $takesAttendance, $what])
                         <li class="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                            <span class="min-w-0 flex-1 font-medium text-ink">{{ $section->label() }}</span>
-                            @if ($done)
+                            <span class="min-w-0 flex-1"><span class="block font-medium text-ink">{{ $section->label() }}</span>@if ($what)<span class="block truncate text-xs text-muted">{{ $what }}</span>@endif</span>
+                            @if (! $takesAttendance)
+                            @elseif ($done)
                                 <span class="badge badge-success">Attendance done</span>
                             @elseif ($user->allows('attendance.take'))
                                 <a href="{{ route('school.attendance.mark', $section) }}" class="btn btn-primary btn-sm">Take attendance</a>
@@ -157,7 +158,7 @@
                             @if ($user->allows('homework'))<a href="{{ route('school.homework.index', ['section' => $section->id]) }}" class="btn btn-secondary btn-sm">Diary</a>@endif
                         </li>
                     @empty
-                        <li class="px-5 py-6 text-sm text-muted">You are not a class teacher.</li>
+                        <li class="px-5 py-6 text-sm text-muted">No classes yet. The principal gives them under Staff → Who teaches what.</li>
                     @endforelse
                 </ul>
                 @if ($teaching['myLeave'])

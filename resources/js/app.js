@@ -797,3 +797,50 @@ if (adminRoles) {
     title.addEventListener('input', sync);
     sync();
 }
+
+// Subjects of each class: a class name in the grid's header ticks or clears its whole column.
+document.querySelectorAll('[data-subject-grid]').forEach((grid) => {
+    grid.addEventListener('click', (event) => {
+        const head = event.target.closest('[data-grid-col]');
+        if (!head) return;
+        const boxes = grid.querySelectorAll(`input[data-col="${head.dataset.gridCol}"]`);
+        const tick = [...boxes].some((box) => !box.checked);
+        boxes.forEach((box) => { box.checked = tick; });
+    });
+});
+
+// Admit form, first fee voucher: show each fee's amount for the chosen class and the total.
+document.querySelectorAll('[data-first-voucher]').forEach((card) => {
+    const form = card.closest('form');
+    const amounts = JSON.parse(card.dataset.amounts || '{}');
+    const sectionClass = JSON.parse(card.dataset.sectionClass || '{}');
+    const currency = card.dataset.currency || '';
+    const section = form?.querySelector('[name="section_id"]');
+    const on = card.querySelector('[data-voucher-on]');
+    const body = card.querySelector('[data-voucher-body]');
+    const lines = card.querySelector('[data-voucher-lines]');
+    const pick = card.querySelector('[data-voucher-pick]');
+    const fmt = (n) => `${currency} ${Math.round(n).toLocaleString('en-US')}`;
+
+    const update = () => {
+        body.hidden = !on.checked;
+        const classAmounts = amounts[sectionClass[section?.value]] || null;
+        pick.hidden = !!classAmounts;
+        lines.hidden = !classAmounts;
+        if (!classAmounts) {
+            pick.textContent = section?.value ? 'No fee is set for this class yet (Fees → Fee structure).' : 'Choose the class above to see the amounts.';
+            return;
+        }
+        let total = 0;
+        lines.querySelectorAll('[data-head]').forEach((row) => {
+            const amount = classAmounts[row.dataset.head] || 0;
+            row.hidden = amount <= 0;
+            row.querySelector('[data-amount]').textContent = fmt(amount);
+            if (amount > 0 && row.querySelector('input').checked) total += amount;
+        });
+        card.querySelector('[data-total]').textContent = fmt(total);
+    };
+    card.addEventListener('change', update);
+    section?.addEventListener('change', update);
+    update();
+});

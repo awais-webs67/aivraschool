@@ -7,6 +7,50 @@
     </x-slot:actions>
     @include('school.setup._nav')
 
+    @if ($subjects->isNotEmpty() && $classes->isNotEmpty())
+        {{-- Which subjects each class studies: exams, diary and "who teaches what" use this --}}
+        <form method="POST" action="{{ route('school.setup.subjects.grid') }}" class="card mb-6" data-subject-grid>
+            @csrf
+            @method('PUT')
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Subjects of each class</h2>
+                    <p class="mt-0.5 text-sm text-muted">Tick what each class studies. Tap a class name to tick or clear its whole column.</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-line bg-canvas">
+                            <th scope="col" class="sticky left-0 z-[1] bg-canvas px-5 py-2.5 text-left font-semibold text-muted">Subject</th>
+                            @foreach ($classes as $class)
+                                <th scope="col" class="px-1 py-2.5 text-center">
+                                    <button type="button" data-grid-col="{{ $class->id }}" title="Tick or clear all of {{ $class->name }}"
+                                            class="rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ink hover:bg-brand-tint">{{ preg_replace('/^Class\s+/i', '', $class->name) }}</button>
+                                </th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line">
+                        @foreach ($subjects as $subject)
+                            <tr class="hover:bg-canvas/60">
+                                <th scope="row" class="sticky left-0 z-[1] bg-white px-5 py-2 text-left font-medium whitespace-nowrap text-ink">{{ $subject->name }}</th>
+                                @foreach ($classes as $class)
+                                    <td class="px-1 py-2 text-center">
+                                        <input type="checkbox" name="grid[{{ $class->id }}][]" value="{{ $subject->id }}" data-col="{{ $class->id }}"
+                                               aria-label="{{ $class->name }}: {{ $subject->name }}" class="checkbox"
+                                               @checked($class->subjects->contains('id', $subject->id))>
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="flex justify-end border-t border-line px-5 py-4"><button class="btn btn-primary">Save subjects of each class</button></div>
+        </form>
+    @endif
+
 
     <div class="grid gap-6 xl:grid-cols-3">
         <section class="card xl:col-span-2">

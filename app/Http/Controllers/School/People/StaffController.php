@@ -71,7 +71,7 @@ class StaffController extends Controller
 
     public function show(Staff $member): View
     {
-        return view('school.staff.show', ['member' => $member->load('user', 'classSections.schoolClass')]);
+        return view('school.staff.show', ['member' => $member->load('user', 'classSections.schoolClass', 'teaching.section.schoolClass', 'teaching.subject')]);
     }
 
     public function edit(Staff $member): View

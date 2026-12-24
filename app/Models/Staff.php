@@ -70,6 +70,12 @@ class Staff extends Model
         return $this->hasMany(Section::class, 'class_teacher_id');
     }
 
+    /** Subjects this person teaches in each section (Staff → Who teaches what). */
+    public function teaching(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class);
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');

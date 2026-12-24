@@ -3,6 +3,7 @@
 <nav class="tabs mb-6" aria-label="Staff">
     @if ($u->allows('staff.manage'))
         <a href="{{ route('school.staff.index') }}" class="tab" @if (request()->routeIs('school.staff.index', 'school.staff.show', 'school.staff.create', 'school.staff.edit')) aria-current="page" @endif>Staff</a>
+        <a href="{{ route('school.staff.teaching') }}" class="tab" @if (request()->routeIs('school.staff.teaching*')) aria-current="page" @endif>Who teaches what</a>
         <a href="{{ route('school.staff.class-teachers') }}" class="tab" @if (request()->routeIs('school.staff.class-teachers*')) aria-current="page" @endif>Class teachers</a>
     @endif
     @if ($u->allows('approvals'))

@@ -63,6 +63,8 @@ class ExamController extends Controller
             'sections' => $sections,
             'papers' => $papers,
             'entered' => $entered,
+            // A subject teacher sees only their subjects' papers in each section (null: every subject)
+            'subjectsFor' => $sections->mapWithKeys(fn ($s) => [$s->id => $user->teachingSubjectIds($s->id)]),
             'strength' => Student::query()->active()->selectRaw('section_id, count(*) as n')->groupBy('section_id')->pluck('n', 'section_id'),
             'classes' => SchoolClass::query()->ordered()->with('subjects')->get(),
             'subjects' => Subject::query()->orderBy('name')->get(),

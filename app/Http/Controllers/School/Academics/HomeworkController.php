@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -41,8 +42,19 @@ class HomeworkController extends Controller
             'sectionId' => $sectionId,
             'homework' => $homework->groupBy('section_id'),
             'missing' => $sections->whereNotIn('id', $homework->pluck('section_id'))->values(),
-            'subjects' => Subject::query()->orderBy('name')->pluck('name', 'id'),
+            'subjects' => $this->subjectChoices($request, $sections),
         ]);
+    }
+
+    /** Every subject, or for a subject teacher only the subjects they teach in their classes. */
+    protected function subjectChoices(Request $request, $sections)
+    {
+        $user = $request->user('school');
+        $allowed = $sections->map(fn ($s) => $user->teachingSubjectIds($s->id));
+
+        return Subject::query()->orderBy('name')
+            ->when($allowed->isNotEmpty() && ! $allowed->contains(null), fn ($q) => $q->whereIn('id', $allowed->flatten()->unique()->all()))
+            ->pluck('name', 'id');
     }
 
     public function store(Request $request): RedirectResponse
@@ -96,6 +108,10 @@ class HomeworkController extends Controller
             'attachment' => Uploads::FILE_RULES,
         ]);
         abort_if($ids !== null && ! in_array((int) $data['section_id'], $ids, true), 403, 'This is not one of your classes.');
+        $subjects = $request->user('school')->teachingSubjectIds((int) $data['section_id']);
+        if ($subjects !== null && ! in_array((int) ($data['subject_id'] ?? 0), $subjects, true)) {
+            throw ValidationException::withMessages(['subject_id' => 'Choose a subject you teach in this class.']);
+        }
 
         Activity::log('homework.created', 'Diary added for '.Section::find($data['section_id'])?->label());
 

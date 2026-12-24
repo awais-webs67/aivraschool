@@ -320,6 +320,8 @@ Route::prefix('{school}')
                 Route::get('staff/export', [People\StaffController::class, 'export'])->name('staff.export');
                 Route::get('staff/class-teachers', [People\StaffController::class, 'classTeachers'])->name('staff.class-teachers');
                 Route::put('staff/class-teachers', [People\StaffController::class, 'saveClassTeachers'])->name('staff.class-teachers.save');
+                Route::get('staff/teaching', [People\TeachingController::class, 'index'])->name('staff.teaching');
+                Route::put('staff/teaching/{section}', [People\TeachingController::class, 'update'])->name('staff.teaching.update');
                 Route::get('staff/{member}', [People\StaffController::class, 'show'])->name('staff.show');
                 Route::get('staff/{member}/edit', [People\StaffController::class, 'edit'])->name('staff.edit');
                 Route::put('staff/{member}', [People\StaffController::class, 'update'])->name('staff.update');
@@ -361,6 +363,7 @@ Route::prefix('{school}')
                 Route::get('subjects', [Setup\SubjectController::class, 'index'])->name('subjects');
                 Route::post('subjects', [Setup\SubjectController::class, 'store'])->name('subjects.store');
                 Route::post('subjects/standard', [Setup\SubjectController::class, 'addStandard'])->name('subjects.standard');
+                Route::put('subjects/grid', [Setup\SubjectController::class, 'saveGrid'])->name('subjects.grid');
                 Route::put('subjects/{subject}', [Setup\SubjectController::class, 'update'])->name('subjects.update');
                 Route::delete('subjects/{subject}', [Setup\SubjectController::class, 'destroy'])->name('subjects.destroy');
             });

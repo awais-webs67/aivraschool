@@ -27,6 +27,9 @@
                         <form method="POST" action="{{ route('school.exams.papers', [$exam, $class]) }}" class="space-y-2 bg-canvas/60 px-5 py-4">
                             @csrf
                             @method('PUT')
+                            @if ($class->subjects->isEmpty() && $subjects->isNotEmpty())
+                                <p class="rounded bg-warning-tint px-3 py-2 text-xs text-warning">{{ $class->name }} has no subjects set, so every subject is listed. Set them once in <a href="{{ route('school.setup.subjects') }}" class="font-semibold underline">School setup → Subjects</a>.</p>
+                            @endif
                             @forelse ($list as $subject)
                                 @php $p = $current[$subject->id] ?? null; @endphp
                                 <div class="grid items-center gap-2 sm:grid-cols-[1fr_6rem_6rem_9rem]">
@@ -61,7 +64,7 @@
                     </div>
                 </div>
                 <ul class="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-3">
-                    @foreach ($list->sortBy(fn ($p) => $p->subject?->name) as $paper)
+                    @foreach ($list->sortBy(fn ($p) => $p->subject?->name)->filter(fn ($p) => ($subjectsFor[$section->id] ?? null) === null || in_array((int) $p->subject_id, $subjectsFor[$section->id], true)) as $paper)
                         @php $done = $entered[$paper->id.'-'.$section->id] ?? 0; @endphp
                         <li><a href="{{ route($paper->question_paper_id ? 'school.exams.question-marks' : 'school.exams.marks', [$exam, $paper, $section]) }}" class="flex items-center gap-3 px-5 py-3 hover:bg-canvas">
                             <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium text-ink">{{ $paper->subject?->name }}</span><span class="text-xs text-muted">out of {{ (float) $paper->max_marks }}@if ($paper->question_paper_id), by question @endif</span></span>

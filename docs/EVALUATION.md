@@ -76,6 +76,20 @@ where a school expects one sheet (diary, marks).
 13. The staff form's login box says "Untick to stop their access" when adding a new person.
 14. "Yearly" fees (annual charges, exam fee) don't say in which month they are charged.
 
+### Fixed after this evaluation (1–3)
+
+- **Who teaches what** (Staff tab): for each class, its class teacher and a teacher for each
+  subject. Teachers see those classes without a timetable, and only their subjects for marks,
+  the diary and exam papers. Attendance stays with the class teacher (or any of the class's
+  teachers when it has none), so two people never keep one register. The staff page shows what
+  each person teaches; the teacher's home lists every class with its subjects.
+- **Subjects of each class**: a class × subject grid on School setup → Subjects, saved at once;
+  "Add common subjects" now links them by level (pre-primary, 1–3, 4–5, 6–8, 9–10) and leaves
+  classes that already have subjects alone. Exam setup warns when a class has none.
+- **First fee voucher on admission**: the admit form shows the class's fees with amounts and a
+  total (admission fee, yearly charges, this month's fee; transport unticked); one voucher is made
+  with the student. Discounts apply to monthly fees only, and the month's voucher run skips them.
+
 ### Fixed during this evaluation
 
 - A script error on forms with a field called "method" (the fee payment form) stopped page

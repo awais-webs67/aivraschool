@@ -44,14 +44,21 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="card-title">Class teacher of</h2><a href="{{ route('school.staff.class-teachers') }}" class="btn btn-ghost btn-sm">Change</a></div>
-                <div class="card-body">
-                    @forelse ($member->classSections as $section)
-                        <span class="badge badge-neutral mr-1 mb-1">{{ $section->schoolClass?->name }}-{{ $section->name }}</span>
-                    @empty
-                        <p class="text-sm text-muted">Not a class teacher.</p>
-                    @endforelse
-                </div>
+                <div class="card-header"><h2 class="card-title">Teaches</h2><a href="{{ route('school.staff.teaching') }}" class="btn btn-ghost btn-sm">Change</a></div>
+                @php $bySection = $member->teaching->groupBy('section_id'); @endphp
+                @if ($member->classSections->isEmpty() && $bySection->isEmpty())
+                    <p class="card-body text-sm text-muted">Nothing yet. Give classes and subjects under Staff → Who teaches what.</p>
+                @else
+                    <ul class="divide-y divide-line text-sm">
+                        @foreach ($member->classSections as $section)
+                            <li class="flex flex-wrap items-center gap-2 px-5 py-3"><span class="font-semibold text-ink">{{ $section->label() }}</span><span class="badge badge-info">Class teacher, every subject</span></li>
+                        @endforeach
+                        @foreach ($bySection as $rows)
+                            @continue($member->classSections->contains('id', $rows->first()->section_id))
+                            <li class="flex flex-wrap items-center gap-2 px-5 py-3"><span class="font-semibold text-ink">{{ $rows->first()->section?->label() }}</span><span class="text-muted">{{ $rows->map(fn ($r) => $r->subject?->name ?? 'Every subject')->sort()->join(', ') }}</span></li>
+                        @endforeach
+                    </ul>
+                @endif
             </section>
 
             <section class="card">

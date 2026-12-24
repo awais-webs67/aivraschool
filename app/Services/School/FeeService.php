@@ -114,6 +114,49 @@ class FeeService
     }
 
     /**
+     * The first voucher of a newly admitted student: the chosen fee heads at their class's amounts
+     * (admission fee, annual charges, and this month's fee if ticked). A discount (own or sibling)
+     * applies to the monthly fees only, never to the admission fee. Null when nothing is due.
+     *
+     * @param  list<int>  $headIds
+     */
+    public function admissionVoucher(Student $student, array $headIds, ?int $userId = null): ?FeeInvoice
+    {
+        $heads = FeeHead::query()->whereIn('id', $headIds)->get()->keyBy('id');
+        $lines = FeeStructure::query()->where('class_id', $student->class_id)->whereIn('fee_head_id', $heads->keys())->get()
+            ->filter(fn ($row) => (float) $row->amount > 0)
+            ->sortBy(fn ($row) => [array_search($heads[$row->fee_head_id]->frequency, ['once', 'yearly', 'monthly'], true), $heads[$row->fee_head_id]->sort_order])
+            ->map(fn ($row) => ['fee_head_id' => $row->fee_head_id, 'description' => $heads[$row->fee_head_id]->name, 'amount' => (float) $row->amount, 'monthly' => $heads[$row->fee_head_id]->frequency === 'monthly'])
+            ->values();
+        if ($lines->isEmpty()) {
+            return null;
+        }
+
+        $month = today()->startOfMonth();
+        $monthly = $lines->where('monthly', true);
+        // This month's fee is in it, so the month's voucher run will skip this student.
+        $billsMonth = $monthly->isNotEmpty() && ! FeeInvoice::query()->where('student_id', $student->id)->whereOn('month', $month)->where('status', '!=', 'cancelled')->exists();
+        if (! $billsMonth) {
+            $lines = $lines->where('monthly', false)->values();
+            $monthly = collect();
+            if ($lines->isEmpty()) {
+                return null;
+            }
+        }
+
+        $title = $billsMonth ? 'Admission and fee for '.$month->format('F Y') : 'Admission fee';
+        $invoice = $this->createInvoice($student, $lines->map(fn ($l) => collect($l)->except('monthly')->all())->all(), $title,
+            today()->addDays(7), $billsMonth ? $month : null, $userId, applyDiscount: false);
+
+        $discount = round($monthly->sum('amount') * self::discountPercent($student) / 100, 2);
+        if ($discount > 0) {
+            $invoice->update(['discount' => $discount, 'total' => round($invoice->subtotal - $discount, 2)]);
+        }
+
+        return $invoice;
+    }
+
+    /**
      * One voucher with its lines. The student's discount (own or sibling, see discountPercent) is taken off the total.
      *
      * @param  list<array{fee_head_id?: ?int, description: string, amount: float}>  $lines

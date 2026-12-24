@@ -87,5 +87,7 @@ class MarksController extends Controller
         abort_unless($paper->exam_id === $exam->id && $paper->class_id === $section->class_id, 404);
         $ids = $request->user('school')->teachingSectionIds();
         abort_if($ids !== null && ! in_array($section->id, $ids, true), 403, 'This is not one of your classes.');
+        $subjects = $request->user('school')->teachingSubjectIds($section->id);
+        abort_if($subjects !== null && ! in_array((int) $paper->subject_id, $subjects, true), 403, 'You don\'t teach this subject in this class.');
     }
 }

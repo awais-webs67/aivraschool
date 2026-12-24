@@ -162,8 +162,57 @@ class User extends Authenticatable
         }
 
         return Section::query()->where('class_teacher_id', $staffId)->pluck('id')
+            ->merge(TeachingAssignment::query()->where('staff_id', $staffId)->pluck('section_id'))
             ->merge(TimetableEntry::query()->where('staff_id', $staffId)->pluck('section_id'))
-            ->unique()->values()->all();
+            ->map(fn ($id) => (int) $id)->unique()->values()->all();
+    }
+
+    /**
+     * Sections whose attendance a teacher takes: where they are the class teacher, and the sections
+     * they teach that have no class teacher. One register per class, never two teachers on it.
+     * Null: everyone else (limited by their modules).
+     *
+     * @return list<int>|null
+     */
+    public function attendanceSectionIds(): ?array
+    {
+        $ids = $this->teachingSectionIds();
+        if ($ids === null || $ids === []) {
+            return $ids;
+        }
+        $staffId = $this->staff?->id;
+
+        return Section::query()->whereIn('id', $ids)
+            ->where(fn ($q) => $q->where('class_teacher_id', $staffId)->orWhereNull('class_teacher_id'))
+            ->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+    }
+
+    /**
+     * Subjects this person may work on in a section (marks, diary): null means every subject —
+     * for the principal and school admins, the section's class teacher, and a teacher given
+     * "all subjects" of it. A subject teacher gets the subjects they teach there.
+     *
+     * @return list<int>|null
+     */
+    public function teachingSubjectIds(int $sectionId): ?array
+    {
+        if (! $this->isTeacher()) {
+            return null;
+        }
+        $staffId = $this->staff?->id;
+        if (! $staffId) {
+            return [];
+        }
+        if (Section::query()->whereKey($sectionId)->where('class_teacher_id', $staffId)->exists()) {
+            return null;
+        }
+        $assigned = TeachingAssignment::query()->where('staff_id', $staffId)->where('section_id', $sectionId)->pluck('subject_id');
+        if ($assigned->contains(null)) {
+            return null;
+        }
+
+        return $assigned->merge(TimetableEntry::query()->where('staff_id', $staffId)->where('section_id', $sectionId)->whereNotNull('subject_id')->pluck('subject_id'))
+            ->map(fn ($id) => (int) $id)->unique()->values()->all();
     }
 
     /** "Principal", "Teacher", or a school admin's job, e.g. "Fee manager". */

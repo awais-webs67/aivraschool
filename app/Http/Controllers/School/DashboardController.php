@@ -22,6 +22,7 @@ use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\Subject;
 use App\Models\Substitution;
+use App\Models\TeachingAssignment;
 use App\Models\TimetableEntry;
 use App\Models\User;
 use App\Models\Visitor;
@@ -149,13 +150,24 @@ class DashboardController extends Controller
         $day = today()->dayOfWeekIso;
         $lessons = TimetableEntry::query()->with('period', 'section.schoolClass', 'subject')->where('day', $day)->where('staff_id', $staff->id)->get();
         $covers = Substitution::query()->with('entry.period', 'entry.section.schoolClass', 'entry.subject')->whereOn('date', today())->where('substitute_staff_id', $staff->id)->get();
-        $classOf = Section::query()->with('schoolClass')->where('class_teacher_id', $staff->id)->get();
+        // Every class they teach: class teacher first, then the classes where they teach a subject
+        $user = $staff->user;
+        $ids = $user?->teachingSectionIds() ?? Section::query()->where('class_teacher_id', $staff->id)->pluck('id')->all();
+        $attendance = $user?->attendanceSectionIds() ?? $ids;
+        $subjects = TeachingAssignment::query()->with('subject')->where('staff_id', $staff->id)->get()->groupBy('section_id');
+        $classOf = Section::query()->with('schoolClass')->whereIn('id', $ids)->get()
+            ->sortBy(fn ($s) => [$s->class_teacher_id === $staff->id ? 0 : 1, $s->schoolClass?->sort_order, $s->name])->values();
 
         return [
             'lessons' => $lessons->map(fn ($e) => ['entry' => $e, 'cover' => false])
                 ->merge($covers->map(fn ($s) => ['entry' => $s->entry, 'cover' => true]))
                 ->sortBy(fn ($l) => (string) $l['entry']?->period?->starts_at)->values(),
-            'classOf' => $classOf->map(fn ($s) => [$s, StudentAttendance::query()->where('section_id', $s->id)->whereOn('date', today())->exists()]),
+            'classOf' => $classOf->map(fn ($s) => [
+                $s,
+                StudentAttendance::query()->where('section_id', $s->id)->whereOn('date', today())->exists(),
+                in_array($s->id, $attendance, true),
+                $s->class_teacher_id === $staff->id ? 'Class teacher' : ($subjects[$s->id] ?? collect())->map(fn ($a) => $a->subject?->name)->filter()->sort()->join(', '),
+            ]),
             'myLeave' => LeaveRequest::query()->where('staff_id', $staff->id)->latest('id')->first(),
             'unread' => $staff->user && $staff->user->allows('messages') ? array_sum(Conversation::unreadCounts($staff->user)) : 0,
         ];

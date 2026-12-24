@@ -260,7 +260,7 @@
     "src": "node_modules/katex/dist/fonts/KaTeX_Typewriter-Regular.woff2"
   },
   "node_modules/qrcode-generator/qrcode.js": {
-    "file": "assets/qrcode-DzdYMmEb.js",
+    "file": "assets/qrcode-u0tWJb_O.js",
     "name": "qrcode",
     "src": "node_modules/qrcode-generator/qrcode.js",
     "isDynamicEntry": true,
@@ -269,7 +269,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-C6oWW6t7.css",
+    "file": "assets/app-D5xxgVL2.css",
     "name": "app",
     "names": [
       "app.css"
@@ -400,7 +400,7 @@
     "src": "node_modules/@fontsource/noto-nastaliq-urdu/files/noto-nastaliq-urdu-arabic-400-normal.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CCFlWw9B.js",
+    "file": "assets/app-CSDqwaIu.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

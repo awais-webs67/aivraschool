@@ -25,6 +25,20 @@ class Subject extends Model
         'Pakistan Studies', 'Art & Drawing',
     ];
 
+    /** The usual subjects of a class in Pakistan, by its level, read from the class name ("Class 7", "Nursery"). */
+    public static function standardFor(string $className): array
+    {
+        $n = preg_match('/\b(\d{1,2})\b/', $className, $m) ? (int) $m[1] : 0;
+
+        return match (true) {
+            $n === 0 => ['English', 'Urdu', 'Mathematics', 'General Knowledge', 'Art & Drawing'],
+            $n <= 3 => ['English', 'Urdu', 'Mathematics', 'General Knowledge', 'Islamiyat', 'Computer Science', 'Art & Drawing'],
+            $n <= 5 => ['English', 'Urdu', 'Mathematics', 'General Science', 'Social Studies', 'Islamiyat', 'Computer Science', 'Art & Drawing'],
+            $n <= 8 => ['English', 'Urdu', 'Mathematics', 'General Science', 'Social Studies', 'Islamiyat', 'Computer Science'],
+            default => ['English', 'Urdu', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'Islamiyat', 'Pakistan Studies'],
+        };
+    }
+
     public function classes(): BelongsToMany
     {
         return $this->belongsToMany(SchoolClass::class, 'class_subject', 'subject_id', 'class_id')->ordered();
