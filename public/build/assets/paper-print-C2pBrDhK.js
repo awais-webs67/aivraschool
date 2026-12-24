@@ -1,0 +1,1 @@
+import{t as e}from"./mhchem-Cyc8XbjS.js";document.querySelectorAll(`[data-type="inline-math"], [data-type="block-math"]`).forEach(t=>{t.innerHTML=e.renderToString(t.dataset.latex||``,{throwOnError:!1,displayMode:t.dataset.type===`block-math`})});

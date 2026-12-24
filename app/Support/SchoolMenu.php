@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Http\Controllers\School\ApprovalController;
 use App\Models\Conversation;
+use App\Models\QuestionPaper;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -39,7 +40,8 @@ class SchoolMenu
             ['school.notices.index', 'school.notices.*', 'megaphone', 'Announcements', 'notices.read', 'communication'],
         ],
         'Results & money' => [
-            ['school.exams.index', 'school.exams.*', 'exam', 'Exams & results', 'marks.enter', 'exams'],
+            ['school.exams.index', 'school.exams.*', 'academic-cap', 'Exams & results', 'marks.enter', 'exams'],
+            ['school.papers.index', 'school.papers.*', 'exam', 'Question papers', 'papers', 'exams'],
             ['school.fees.index', 'school.fees.*', 'wallet', 'Fees', 'fees.manage', 'fees'],
             ['school.expenses.index', 'school.expenses.*', 'receipt', 'Expenses', 'expenses', 'fees'],
             ['school.reports.index', 'school.reports.*', 'chart', 'Reports', 'reports', 'reports'],
@@ -91,6 +93,7 @@ class SchoolMenu
                 if ($visible) {
                     $count = match ($route) {
                         'school.approvals' => ApprovalController::waiting(),
+                        'school.papers.index' => $user->allows('papers.approve') ? QuestionPaper::query()->where('status', 'submitted')->count() : 0,
                         'school.messages.index' => $user->isPrincipal() ? 0 : array_sum(Conversation::unreadCounts($user)), // the principal only reads them
                         default => 0,
                     };

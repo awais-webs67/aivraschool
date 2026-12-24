@@ -131,7 +131,7 @@ CREATE TABLE `cache` (
 
 /*!40000 ALTER TABLE `cache` DISABLE KEYS */;
 INSERT INTO `cache` VALUES
-('skooline-cache-platform-settings','a:0:{}',2113425455);
+('skooline-cache-platform-settings','a:0:{}',2113430562);
 /*!40000 ALTER TABLE `cache` ENABLE KEYS */;
 DROP TABLE IF EXISTS `cache_locks`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -836,7 +836,7 @@ CREATE TABLE `migrations` (
   `migration` varchar(255) NOT NULL,
   `batch` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=33 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
@@ -872,7 +872,8 @@ INSERT INTO `migrations` VALUES
 (29,'2026_12_02_000001_add_expenses_messages_and_lesson_plans',1),
 (30,'2026_12_03_000001_add_two_factor_to_school_users',1),
 (31,'2026_12_04_000001_move_uploads_into_school_folders',1),
-(32,'2026_12_05_000001_add_month_index_to_fee_invoices',1);
+(32,'2026_12_05_000001_add_month_index_to_fee_invoices',1),
+(33,'2026_12_06_000001_create_question_papers',1);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 DROP TABLE IF EXISTS `notices`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -937,6 +938,87 @@ CREATE TABLE `observations` (
 
 /*!40000 ALTER TABLE `observations` DISABLE KEYS */;
 /*!40000 ALTER TABLE `observations` ENABLE KEYS */;
+DROP TABLE IF EXISTS `paper_images`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `paper_images` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `question_paper_id` bigint(20) unsigned DEFAULT NULL,
+  `path` varchar(255) NOT NULL,
+  `size` int(10) unsigned NOT NULL DEFAULT 0,
+  `uploaded_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `paper_images_school_id_foreign` (`school_id`),
+  KEY `paper_images_question_paper_id_foreign` (`question_paper_id`),
+  KEY `paper_images_uploaded_by_foreign` (`uploaded_by`),
+  CONSTRAINT `paper_images_question_paper_id_foreign` FOREIGN KEY (`question_paper_id`) REFERENCES `question_papers` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `paper_images_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `paper_images_uploaded_by_foreign` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `paper_images` DISABLE KEYS */;
+/*!40000 ALTER TABLE `paper_images` ENABLE KEYS */;
+DROP TABLE IF EXISTS `paper_questions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `paper_questions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `question_paper_id` bigint(20) unsigned NOT NULL,
+  `paper_section_id` bigint(20) unsigned NOT NULL,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `type` varchar(20) NOT NULL,
+  `body` text DEFAULT NULL,
+  `options` json DEFAULT NULL,
+  `answer` text DEFAULT NULL,
+  `marks` decimal(5,2) NOT NULL DEFAULT 1.00,
+  `chapter` varchar(100) DEFAULT NULL,
+  `difficulty` varchar(10) DEFAULT NULL,
+  `question_bank_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `paper_questions_school_id_foreign` (`school_id`),
+  KEY `paper_questions_question_bank_id_foreign` (`question_bank_id`),
+  KEY `paper_questions_paper_section_id_position_index` (`paper_section_id`,`position`),
+  KEY `paper_questions_question_paper_id_index` (`question_paper_id`),
+  CONSTRAINT `paper_questions_paper_section_id_foreign` FOREIGN KEY (`paper_section_id`) REFERENCES `paper_sections` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `paper_questions_question_bank_id_foreign` FOREIGN KEY (`question_bank_id`) REFERENCES `question_bank` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `paper_questions_question_paper_id_foreign` FOREIGN KEY (`question_paper_id`) REFERENCES `question_papers` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `paper_questions_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `paper_questions` DISABLE KEYS */;
+/*!40000 ALTER TABLE `paper_questions` ENABLE KEYS */;
+DROP TABLE IF EXISTS `paper_sections`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `paper_sections` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `question_paper_id` bigint(20) unsigned NOT NULL,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `title` varchar(150) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'custom',
+  `instructions` varchar(500) DEFAULT NULL,
+  `attempt` smallint(5) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `paper_sections_school_id_foreign` (`school_id`),
+  KEY `paper_sections_question_paper_id_position_index` (`question_paper_id`,`position`),
+  CONSTRAINT `paper_sections_question_paper_id_foreign` FOREIGN KEY (`question_paper_id`) REFERENCES `question_papers` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `paper_sections_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `paper_sections` DISABLE KEYS */;
+/*!40000 ALTER TABLE `paper_sections` ENABLE KEYS */;
 DROP TABLE IF EXISTS `password_reset_tokens`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -1008,10 +1090,10 @@ CREATE TABLE `plans` (
 
 /*!40000 ALTER TABLE `plans` DISABLE KEYS */;
 INSERT INTO `plans` VALUES
-(1,'Starter','starter','For small schools getting started',NULL,'monthly',4000.00,0.00,NULL,0.00,14,'trial',NULL,200,25,1,5,500,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\"]',1,1,0,1,'2026-12-23 22:37:35','2026-12-23 22:37:35'),
-(2,'Standard','standard','Pay only for active students',NULL,'per_student',0.00,50.00,NULL,0.00,14,'trial',NULL,NULL,150,1,20,2000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\",\"timetable\",\"homework\",\"hr_payroll\",\"accounts\",\"library\",\"mobile_apps\"]',1,1,1,2,'2026-12-23 22:37:35','2026-12-23 22:37:35'),
-(3,'Premium','premium','Everything, for multi-campus schools',NULL,'yearly',150000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,5,100,10000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,1,0,3,'2026-12-23 22:37:35','2026-12-23 22:37:35'),
-(4,'Lifetime','lifetime','One-time license with yearly support',NULL,'lifetime',450000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,3,50,0,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,0,0,4,'2026-12-23 22:37:35','2026-12-23 22:37:35');
+(1,'Starter','starter','For small schools getting started',NULL,'monthly',4000.00,0.00,NULL,0.00,14,'trial',NULL,200,25,1,5,500,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\"]',1,1,0,1,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
+(2,'Standard','standard','Pay only for active students',NULL,'per_student',0.00,50.00,NULL,0.00,14,'trial',NULL,NULL,150,1,20,2000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"communication\",\"certificates\",\"reports\",\"timetable\",\"homework\",\"hr_payroll\",\"accounts\",\"library\",\"mobile_apps\"]',1,1,1,2,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
+(3,'Premium','premium','Everything, for multi-campus schools',NULL,'yearly',150000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,5,100,10000,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,1,0,3,'2026-12-24 00:02:42','2026-12-24 00:02:42'),
+(4,'Lifetime','lifetime','One-time license with yearly support',NULL,'lifetime',450000.00,0.00,NULL,0.00,14,'trial',NULL,NULL,NULL,3,50,0,0,'[\"students\",\"admissions\",\"attendance\",\"fees\",\"exams\",\"timetable\",\"homework\",\"lms\",\"communication\",\"hr_payroll\",\"accounts\",\"library\",\"transport\",\"hostel\",\"inventory\",\"certificates\",\"reports\",\"multi_branch\",\"mobile_apps\",\"ai\"]',1,0,0,4,'2026-12-24 00:02:42','2026-12-24 00:02:42');
 /*!40000 ALTER TABLE `plans` ENABLE KEYS */;
 DROP TABLE IF EXISTS `platform_users`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -1039,6 +1121,88 @@ CREATE TABLE `platform_users` (
 
 /*!40000 ALTER TABLE `platform_users` DISABLE KEYS */;
 /*!40000 ALTER TABLE `platform_users` ENABLE KEYS */;
+DROP TABLE IF EXISTS `question_bank`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `question_bank` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `class_id` bigint(20) unsigned DEFAULT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `chapter` varchar(100) DEFAULT NULL,
+  `type` varchar(20) NOT NULL,
+  `body` text NOT NULL,
+  `options` json DEFAULT NULL,
+  `answer` text DEFAULT NULL,
+  `marks` decimal(5,2) NOT NULL DEFAULT 1.00,
+  `difficulty` varchar(10) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `times_used` int(10) unsigned NOT NULL DEFAULT 0,
+  `last_used_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `question_bank_class_id_foreign` (`class_id`),
+  KEY `question_bank_subject_id_foreign` (`subject_id`),
+  KEY `question_bank_created_by_foreign` (`created_by`),
+  KEY `question_bank_school_id_subject_id_class_id_chapter_index` (`school_id`,`subject_id`,`class_id`,`chapter`),
+  CONSTRAINT `question_bank_class_id_foreign` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `question_bank_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `question_bank_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `question_bank_subject_id_foreign` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `question_bank` DISABLE KEYS */;
+/*!40000 ALTER TABLE `question_bank` ENABLE KEYS */;
+DROP TABLE IF EXISTS `question_papers`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `question_papers` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `school_id` bigint(20) unsigned NOT NULL,
+  `exam_id` bigint(20) unsigned DEFAULT NULL,
+  `class_id` bigint(20) unsigned NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `title` varchar(150) NOT NULL,
+  `paper_date` date DEFAULT NULL,
+  `duration_minutes` smallint(5) unsigned DEFAULT NULL,
+  `total_marks` decimal(7,2) NOT NULL DEFAULT 0.00,
+  `language` varchar(5) NOT NULL DEFAULT 'en',
+  `instructions` text DEFAULT NULL,
+  `settings` json DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'draft',
+  `review_note` text DEFAULT NULL,
+  `revision` int(10) unsigned NOT NULL DEFAULT 1,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `updated_by` bigint(20) unsigned DEFAULT NULL,
+  `submitted_at` timestamp NULL DEFAULT NULL,
+  `approved_by` bigint(20) unsigned DEFAULT NULL,
+  `approved_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `question_papers_exam_id_foreign` (`exam_id`),
+  KEY `question_papers_class_id_foreign` (`class_id`),
+  KEY `question_papers_subject_id_foreign` (`subject_id`),
+  KEY `question_papers_created_by_foreign` (`created_by`),
+  KEY `question_papers_updated_by_foreign` (`updated_by`),
+  KEY `question_papers_approved_by_foreign` (`approved_by`),
+  KEY `question_papers_school_id_status_index` (`school_id`,`status`),
+  KEY `question_papers_school_id_class_id_subject_id_index` (`school_id`,`class_id`,`subject_id`),
+  KEY `question_papers_school_id_created_by_index` (`school_id`,`created_by`),
+  CONSTRAINT `question_papers_approved_by_foreign` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `question_papers_class_id_foreign` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `question_papers_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `question_papers_exam_id_foreign` FOREIGN KEY (`exam_id`) REFERENCES `exams` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `question_papers_school_id_foreign` FOREIGN KEY (`school_id`) REFERENCES `schools` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `question_papers_subject_id_foreign` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `question_papers_updated_by_foreign` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+/*!40000 ALTER TABLE `question_papers` DISABLE KEYS */;
+/*!40000 ALTER TABLE `question_papers` ENABLE KEYS */;
 DROP TABLE IF EXISTS `school_password_resets`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

@@ -1,4 +1,4 @@
-@props(['title' => null, 'heading' => null, 'subheading' => null])
+@props(['title' => null, 'heading' => null, 'subheading' => null, 'assets' => []])
 @php
     $school = current_school();
     $user = auth('school')->user();
@@ -9,6 +9,7 @@
 <html lang="en" class="h-full">
 <head>
     @include('partials.head', ['title' => ($title ?? $heading).' – '.$school->name])
+    @if ($assets)@vite($assets)@endif
 </head>
 <body class="min-h-full">
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy lg:block">

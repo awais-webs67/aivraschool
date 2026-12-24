@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\PasswordRules;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -88,7 +89,7 @@ class SchoolSecurityTest extends TestCase
         $this->actingAsRole($school);
 
         $this->get($this->portal('account'))->assertOk()
-            ->assertSee('data-rules="'.\App\Support\PasswordRules::SCHOOL.'"', false)
+            ->assertSee('data-rules="'.PasswordRules::SCHOOL.'"', false)
             ->assertSee('data-match="password"', false);
         $this->get($this->portal('access/admins/create'))->assertSee('data-rules="min:8 letter number"', false);
 

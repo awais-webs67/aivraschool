@@ -52,6 +52,8 @@ class SchoolAccess
         'timetable.manage' => [['timetable'], false, 'timetable'],
         'exams.manage' => [['exams'], false, 'exams'],
         'marks.enter' => [['exams'], true, 'exams'],
+        'papers' => [['exams'], true, 'exams'],          // write question papers (teachers: their own classes)
+        'papers.approve' => [['exams'], false, 'exams'], // see every paper sent for approval, approve or send back
 
         'fees.manage' => [['fees'], false, 'fees'],
         'expenses' => [['expenses'], false, 'fees'],

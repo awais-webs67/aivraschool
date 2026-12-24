@@ -136,6 +136,42 @@ Route::prefix('{school}')
                 Route::put('front-office/complaints/{complaint}', [Office\FrontOfficeController::class, 'updateComplaint'])->name('visitors.complaints.update');
             });
 
+            // Question papers: write, approve, print with answer key; question bank
+            Route::prefix('papers')->name('papers.')->middleware('school.can:papers')->group(function () {
+                Route::get('/', [Academics\PaperController::class, 'index'])->name('index');
+                Route::post('/', [Academics\PaperController::class, 'store'])->name('store');
+                Route::get('design', [Academics\PaperController::class, 'design'])->middleware('school.can:papers.approve')->name('design');
+                Route::put('design', [Academics\PaperController::class, 'saveDesign'])->middleware('school.can:papers.approve')->name('design.save');
+                Route::get('bank', [Academics\QuestionBankController::class, 'index'])->name('bank');
+                Route::delete('bank/{bankQuestion}', [Academics\QuestionBankController::class, 'destroy'])->name('bank.destroy');
+                Route::get('{paper}', [Academics\PaperController::class, 'edit'])->name('edit');
+                Route::put('{paper}', [Academics\PaperController::class, 'update'])->name('update');
+                Route::delete('{paper}', [Academics\PaperController::class, 'destroy'])->name('destroy');
+                Route::post('{paper}/copy', [Academics\PaperController::class, 'copy'])->name('copy');
+                Route::post('{paper}/submit', [Academics\PaperController::class, 'submit'])->name('submit');
+                Route::post('{paper}/approve', [Academics\PaperController::class, 'approve'])->middleware('school.can:papers.approve')->name('approve');
+                Route::post('{paper}/return', [Academics\PaperController::class, 'sendBack'])->middleware('school.can:papers.approve')->name('return');
+                Route::post('{paper}/reopen', [Academics\PaperController::class, 'reopen'])->middleware('school.can:papers.approve')->name('reopen');
+                Route::get('{paper}/print', [Academics\PaperController::class, 'print'])->name('print');
+                Route::get('{paper}/key', [Academics\PaperController::class, 'key'])->name('key');
+
+                // The builder saves as you type (JSON)
+                Route::post('{paper}/sections', [Academics\PaperContentController::class, 'addSection'])->name('sections.store');
+                Route::put('{paper}/sections/{section}', [Academics\PaperContentController::class, 'updateSection'])->name('sections.update');
+                Route::delete('{paper}/sections/{section}', [Academics\PaperContentController::class, 'deleteSection'])->name('sections.destroy');
+                Route::post('{paper}/sections/{section}/move', [Academics\PaperContentController::class, 'moveSection'])->name('sections.move');
+                Route::post('{paper}/sections/{section}/questions', [Academics\PaperContentController::class, 'addQuestion'])->name('questions.store');
+                Route::post('{paper}/sections/{section}/from-bank', [Academics\PaperContentController::class, 'addFromBank'])->name('questions.from-bank');
+                Route::put('{paper}/questions/{question}', [Academics\PaperContentController::class, 'updateQuestion'])->name('questions.update');
+                Route::delete('{paper}/questions/{question}', [Academics\PaperContentController::class, 'deleteQuestion'])->name('questions.destroy');
+                Route::post('{paper}/questions/{question}/move', [Academics\PaperContentController::class, 'moveQuestion'])->name('questions.move');
+                Route::post('{paper}/questions/{question}/copy', [Academics\PaperContentController::class, 'copyQuestion'])->name('questions.copy');
+                Route::post('{paper}/questions/{question}/bank', [Academics\PaperContentController::class, 'saveToBank'])->name('questions.bank');
+                Route::get('{paper}/bank', [Academics\PaperContentController::class, 'searchBank'])->name('bank.search');
+                Route::post('{paper}/images', [Academics\PaperContentController::class, 'uploadImage'])->middleware('throttle:60,1')->name('images.store');
+            });
+            Route::get('exams/paper-images/{paperImage}', [Academics\PaperContentController::class, 'image'])->middleware('school.can:papers')->name('papers.image');
+
             // Step 8: exams, marks, results and report cards
             Route::prefix('exams')->name('exams.')->group(function () {
                 Route::middleware('school.can:marks.enter')->group(function () {
