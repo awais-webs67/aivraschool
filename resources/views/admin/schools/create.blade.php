@@ -103,7 +103,7 @@
                 </ol>
             </div>
 
-            <button class="btn btn-primary btn-lg w-full">Create school</button>
+            <button class="btn btn-primary btn-lg w-full">Create school <x-icon name="arrow-right" size="4" /></button>
         </div>
     </form>
 </x-layouts.admin>

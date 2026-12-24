@@ -52,7 +52,8 @@ class HomeController extends Controller
 
         return view('home', [
             'plans' => $plans,
-            'modules' => config('skooline.modules'),
+            // Only modules that are built; the rest are marked 'soon' in config/skooline.php.
+            'modules' => array_filter(config('skooline.modules'), fn ($m) => empty($m['soon'])),
             'currencies' => Setting::websiteCurrencies(),
             'faqs' => $faqs,
             'content' => $content,

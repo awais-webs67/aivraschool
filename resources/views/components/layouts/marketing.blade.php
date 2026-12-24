@@ -2,7 +2,7 @@
 @php
     // Section links point back to the home page when shown on other pages (e.g. /register).
     $home = request()->routeIs('home') ? '' : route('home');
-    $links = collect(['#features' => 'How it works', '#exams' => 'Exams', '#modules' => 'What you get', '#pricing' => 'Pricing', '#faq' => 'FAQ'])
+    $links = collect(['#features' => 'Features', '#modules' => 'Modules', '#pricing' => 'Pricing', '#security' => 'Security', '#faq' => 'FAQ'])
         ->mapWithKeys(fn ($label, $hash) => [$home.$hash => $label])->all();
     $demo = $home.'#demo';
     $registerOn = \App\Services\RegistrationService::enabled();
@@ -24,7 +24,10 @@
 
             <nav class="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
                 @foreach ($links as $href => $label)
-                    <a href="{{ $href }}" class="rounded px-3 py-2 text-sm font-medium text-body hover:text-ink">{{ $label }}</a>
+                    <a href="{{ $href }}" class="group relative rounded px-3 py-2 text-sm font-medium text-body transition hover:text-ink">
+                        {{ $label }}
+                        <span aria-hidden="true" class="absolute inset-x-3 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-brand transition duration-300 group-hover:scale-x-100"></span>
+                    </a>
                 @endforeach
             </nav>
 
@@ -52,7 +55,7 @@
                     <span class="inline-flex max-w-[55%] items-center truncate rounded-l border border-r-0 border-line-strong bg-white px-3 text-sm text-muted">{{ $appHost }}/</span>
                     <input id="finder-slug" class="input min-w-0 rounded-l-none" placeholder="yourschool" autocomplete="off" autocapitalize="none" spellcheck="false" required>
                 </div>
-                <button class="btn btn-dark">Go to login</button>
+                <button class="btn btn-dark">Continue <x-icon name="arrow-right" size="4" /></button>
             </form>
         </div>
     </header>
@@ -79,7 +82,7 @@
                         <span class="inline-flex max-w-[55%] items-center truncate rounded-l border border-r-0 border-line-strong bg-white px-2.5 text-xs text-muted">{{ $appHost }}/</span>
                         <input id="finder-slug-m" class="input min-w-0 rounded-l-none" placeholder="yourschool" autocomplete="off" autocapitalize="none" spellcheck="false" required>
                     </div>
-                    <button class="btn btn-dark mt-3 w-full">Go to login</button>
+                    <button class="btn btn-dark mt-3 w-full">Go to login <x-icon name="arrow-right" size="4" /></button>
                 </form>
             </nav>
             <div class="shrink-0 space-y-2 border-t border-line p-4">
@@ -93,11 +96,12 @@
         {{ $slot }}
     </main>
 
-    <footer class="relative border-t border-white/10 bg-navy text-white">
+    <footer class="relative overflow-hidden bg-navy text-white">
+        <div aria-hidden="true" class="glow -top-40 left-1/2 size-[30rem] -translate-x-1/2 bg-brand/15"></div>
         <div class="container-x relative grid gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
             <div class="sm:col-span-2 lg:col-span-1">
                 <x-logo dark tagline />
-                <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/60">School management for the whole school day: admissions, attendance, timetable, diary, exams and question papers, fees, and a portal for parents.</p>
+                <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/60">The all-in-one school management system. From admissions to report cards, attendance to fees, every school runs on one simple platform.</p>
                 <p class="mt-6 text-sm text-white/60">A product of <a href="{{ config('skooline.company_url') }}" class="font-semibold text-white transition hover:text-brand" target="_blank" rel="noopener">AivraSol</a>.</p>
             </div>
             <div>
