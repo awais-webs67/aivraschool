@@ -51,7 +51,7 @@ class SystemController extends Controller
             'lastCleanup' => Setting::get('maintenance_last_cleanup'),
             'pending' => DatabaseStatus::pending(),
             'checks' => [
-                'AivraSol version' => config('skooline.version'),
+                'Skooline version' => config('skooline.version'),
                 'PHP version' => PHP_VERSION,
                 'Laravel version' => app()->version(),
                 'Database' => DB::connection()->getDriverName().' '.$this->databaseVersion(),

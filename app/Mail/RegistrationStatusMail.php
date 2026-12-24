@@ -16,7 +16,7 @@ class RegistrationStatusMail extends Mailable
     {
         return new Envelope(subject: match ($this->event) {
             'approved' => 'Your school portal is ready',
-            'rejected' => 'About your AivraSol registration',
+            'rejected' => 'About your Skooline registration',
             default => 'We received your registration',
         });
     }
@@ -27,7 +27,7 @@ class RegistrationStatusMail extends Mailable
 
         $data = match ($this->event) {
             'approved' => [
-                'heading' => "Welcome to AivraSol, {$r->principal_name}",
+                'heading' => "Welcome to Skooline, {$r->principal_name}",
                 'lines' => ["{$r->school_name} is ready. Sign in with your email and the password you chose when registering."],
                 'details' => ['Portal' => $r->school?->displayUrl() ?? $r->slug, 'Email' => $r->principal_email],
                 'button' => ['label' => 'Open your school portal', 'url' => $r->school?->url('login') ?? url('/')],

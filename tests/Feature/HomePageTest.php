@@ -21,8 +21,9 @@ class HomePageTest extends TestCase
 
         $this->get('http://localhost/')
             ->assertOk()
-            ->assertSee('AivraSol')
-            ->assertSee('AivraSol')
+            ->assertSee('<title>All-in-One School Management System | Skooline</title>', false)
+            ->assertSee('aria-label="Skooline"', false)   // the wordmark
+            ->assertSee('A product of')->assertSee('AivraSol')
             ->assertSee('Starter')
             ->assertSee('For small schools')
             ->assertDontSee('Hidden Plan')

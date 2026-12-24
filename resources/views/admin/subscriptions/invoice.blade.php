@@ -82,7 +82,7 @@
                 <tbody>
                     <tr class="border-b border-line">
                         <td class="px-3 py-4">
-                            <p class="font-medium text-ink">AivraSol {{ $subscription->plan_name }} plan</p>
+                            <p class="font-medium text-ink">Skooline {{ $subscription->plan_name }} plan</p>
                             <p class="text-xs text-muted">{{ config('skooline.billing_models.'.$subscription->billing_model.'.label', $subscription->billing_model) }} subscription{{ $subscription->student_count ? ', '.$subscription->student_count.' students' : '' }}</p>
                         </td>
                         <td class="tabular px-3 py-4 text-right">1</td>
@@ -112,7 +112,7 @@
             </div>
         @endif
 
-        <p class="mt-10 border-t border-line pt-4 text-center text-xs text-muted">Thank you for choosing AivraSol. {{ $company['company_website'] ? preg_replace('#^https?://#', '', $company['company_website']) : '' }}</p>
+        <p class="mt-10 border-t border-line pt-4 text-center text-xs text-muted">Thank you for choosing Skooline. {{ $company['company_website'] ? preg_replace('#^https?://#', '', $company['company_website']) : '' }}</p>
     </main>
 </body>
 </html>

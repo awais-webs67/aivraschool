@@ -27,11 +27,10 @@
     $badgeFor = ['admin.demo-requests.index' => 'leads', 'admin.tickets.index' => 'tickets', 'admin.registrations.index' => 'registrations'];
 @endphp
 <div class="flex h-full flex-col">
-    <div class="flex h-16 shrink-0 items-center px-5">
-        <a href="{{ route('admin.dashboard') }}"><x-logo dark /></a>
+    <div class="flex h-16 shrink-0 items-center border-b border-white/[.08] px-5">
+        <a href="{{ route('admin.dashboard') }}" aria-label="Skooline Super Admin"><x-logo dark /></a>
     </div>
-    <p class="mx-5 mb-2 truncate text-sm text-white/60">{{ $user->roleLabel() }}</p>
-    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Main">
+    <nav class="nav-scroll flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Main">
         @foreach ($groups as $group => $items)
             @php $visible = collect($items)->filter(fn ($i) => $i[4] === null || $user->can($i[4])); @endphp
             @if ($visible->isNotEmpty())
@@ -39,30 +38,29 @@
                 @foreach ($visible as [$route, $match, $icon, $label])
                     @php $badge = isset($badgeFor[$route]) ? ($navBadges[$badgeFor[$route]] ?? 0) : 0; @endphp
                     <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs($match)) aria-current="page" @endif>
-                        <x-icon :name="$icon" class="shrink-0" /> <span class="truncate">{{ $label }}</span>
-                        @if ($badge > 0)<span class="ml-auto rounded-full bg-brand px-1.5 text-[11px] leading-5 font-bold text-white">{{ $badge > 99 ? '99+' : $badge }}</span>@endif
+                        <x-icon :name="$icon" /> <span class="truncate">{{ $label }}</span>
+                        @if ($badge > 0)<span class="nav-count">{{ $badge > 99 ? '99+' : $badge }}</span>@endif
                     </a>
                 @endforeach
             @endif
         @endforeach
-        <p class="nav-section">You</p>
-        <a href="{{ route('admin.account') }}" class="nav-link" @if (request()->routeIs('admin.account')) aria-current="page" @endif>
-            <x-icon name="user-circle" class="shrink-0" /> <span class="truncate">My account</span>
-        </a>
+        <p class="nav-section">More</p>
         <a href="{{ route('home') }}" class="nav-link" target="_blank" rel="noopener">
-            <x-icon name="globe" class="shrink-0" /> <span class="truncate">View website</span> <x-icon name="external" size="4" class="ml-auto shrink-0 opacity-50" />
+            <x-icon name="globe" /> <span class="truncate">View website</span> <x-icon name="external" size="4" class="ml-auto opacity-50" />
         </a>
     </nav>
-    <div class="shrink-0 border-t border-white/10 p-4">
-        <div class="flex items-center gap-3">
-            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-light to-brand font-semibold text-white">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-            <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-white">{{ $user->name }}</p>
-                <p class="truncate text-xs text-white/50">{{ $user->email }}</p>
-            </div>
+    <div class="shrink-0 border-t border-white/[.08] p-3">
+        <div class="flex items-center gap-1">
+            <a href="{{ route('admin.account') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md p-2 transition-colors hover:bg-white/[.06] {{ request()->routeIs('admin.account') ? 'bg-white/[.09]' : '' }}" title="{{ $user->email }}">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <span class="min-w-0">
+                    <span class="block truncate text-sm font-medium text-white">{{ $user->name }}</span>
+                    <span class="block truncate text-xs text-white/50">{{ $user->roleLabel() }}</span>
+                </span>
+            </a>
             <form method="POST" action="{{ route('admin.logout') }}">
                 @csrf
-                <button class="rounded-md p-2 text-white/60 transition hover:bg-white/10 hover:text-white" title="Sign out" aria-label="Sign out"><x-icon name="logout" /></button>
+                <button class="rounded-md p-2 text-white/55 transition-colors hover:bg-white/[.06] hover:text-white" title="Sign out" aria-label="Sign out"><x-icon name="logout" size="5" /></button>
             </form>
         </div>
     </div>

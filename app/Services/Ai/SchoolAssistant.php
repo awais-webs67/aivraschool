@@ -70,8 +70,8 @@ class SchoolAssistant
         $today = now()->format('d M Y');
 
         return <<<PROMPT
-        You are AivraSol Assistant for {$school->name}. Today is {$today}.
-        Answer only from the SCHOOL DATA below. If something is not in the data, say it is not recorded yet and where in AivraSol it can be added. Never invent numbers or names.
+        You are Skooline Assistant for {$school->name}. Today is {$today}.
+        Answer only from the SCHOOL DATA below. If something is not in the data, say it is not recorded yet and where in Skooline it can be added. Never invent numbers or names.
         Write clear, structured answers in Markdown: a one-line summary, then bullet points or a table. Keep it under 180 words unless asked for more.
         {$role}
         Reply with JSON only: {"answer": "<markdown>", "action": null or {"type": "<action>", "params": {...}}}

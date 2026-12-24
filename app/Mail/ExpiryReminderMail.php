@@ -17,7 +17,7 @@ class ExpiryReminderMail extends Mailable
         $what = $this->trial ? 'free trial' : 'subscription';
         $when = $this->days === 1 ? 'tomorrow' : "in {$this->days} days";
 
-        return new Envelope(subject: "Your AivraSol {$what} ends {$when}");
+        return new Envelope(subject: "Your Skooline {$what} ends {$when}");
     }
 
     public function content(): Content

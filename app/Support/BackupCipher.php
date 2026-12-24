@@ -52,7 +52,7 @@ class BackupCipher
     {
         $in = fopen($from, 'rb');
         if (! $in || fread($in, strlen(self::MAGIC)) !== self::MAGIC) {
-            throw new RuntimeException('This is not an encrypted AivraSol backup.');
+            throw new RuntimeException('This is not an encrypted Skooline backup.');
         }
         $salt = fread($in, SODIUM_CRYPTO_PWHASH_SALTBYTES);
         ['ops' => $ops, 'mem' => $memKiB] = unpack('Vops/Vmem', (string) fread($in, 8));

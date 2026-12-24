@@ -29,7 +29,7 @@ class SubscriptionPayments
         $school = $subscription->school;
 
         $checkout = $this->stripe->createCheckout(
-            name: "AivraSol invoice {$subscription->invoice_number} · {$school->name}",
+            name: "Skooline invoice {$subscription->invoice_number} · {$school->name}",
             amount: (float) $subscription->amount,
             currency: Setting::currency(),
             email: $school->billingEmails()[0] ?? '',
@@ -57,7 +57,7 @@ class SubscriptionPayments
         $bill = $this->renewalBill($school, $plan, $coupon);
 
         $checkout = $this->stripe->createCheckout(
-            name: "AivraSol {$plan->name} plan · {$school->name}",
+            name: "Skooline {$plan->name} plan · {$school->name}",
             amount: $bill['total'],
             currency: Setting::currency(),
             email: $school->billingEmails()[0] ?? '',

@@ -18,7 +18,7 @@
                     @endforeach
                 </dl>
                 <button type="button" class="btn btn-secondary btn-sm mt-4"
-                    data-copy="AivraSol login&#10;URL: {{ $credentials['url'] }}&#10;Email: {{ $credentials['email'] }}&#10;Password: {{ $credentials['password'] }}">
+                    data-copy="Skooline login&#10;URL: {{ $credentials['url'] }}&#10;Email: {{ $credentials['email'] }}&#10;Password: {{ $credentials['password'] }}">
                     <x-icon name="copy" size="4" /> Copy all
                 </button>
             </div>

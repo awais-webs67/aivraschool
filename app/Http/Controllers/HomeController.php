@@ -27,10 +27,10 @@ class HomeController extends Controller
         // Structured data for search engines (organization, product with prices, FAQ).
         $schema = ['@context' => 'https://schema.org', '@graph' => [
             ['@type' => 'Organization', '@id' => url('/#org'), 'name' => 'AivraSol', 'url' => config('skooline.company_url'), 'email' => config('skooline.sales_email')],
-            ['@type' => 'WebSite', 'name' => 'AivraSol', 'url' => url('/'), 'inLanguage' => 'en', 'publisher' => ['@id' => url('/#org')]],
+            ['@type' => 'WebSite', 'name' => 'Skooline', 'url' => url('/'), 'inLanguage' => 'en', 'publisher' => ['@id' => url('/#org')]],
             array_filter([
                 '@type' => 'SoftwareApplication',
-                'name' => 'AivraSol',
+                'name' => 'Skooline',
                 'applicationCategory' => 'BusinessApplication',
                 'applicationSubCategory' => 'School management system',
                 'operatingSystem' => 'Web browser',

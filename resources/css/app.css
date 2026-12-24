@@ -162,16 +162,23 @@
     .alert-warning { @apply border-warning/20 bg-warning-tint text-warning; }
     .alert-info { @apply border-info/20 bg-info-tint text-info; }
 
-    /* App sidebar navigation */
-    /* Sidebar: AivraSol navy; the current page is a white pill */
+    /* App sidebar (school portal and Super Admin): AivraSol slate. The current page is a lighter
+       row with an orange bar and icon; section names are quiet; the scrollbar is thin and dark. */
+    .nav-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+    .nav-scroll::-webkit-scrollbar { width: 6px; }
+    .nav-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 6px; }
+    .nav-scroll::-webkit-scrollbar-track { background: transparent; }
     .nav-link {
-        @apply relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/75 transition-colors hover:bg-white/[.07] hover:text-white;
+        @apply relative flex items-center gap-3 rounded-md px-3 py-[7px] text-sm font-medium text-white/70 transition-colors hover:bg-white/[.06] hover:text-white;
     }
-    .nav-link svg { @apply text-white/60; }
-    .nav-link[aria-current='page'] { @apply bg-white text-navy; }
+    .nav-link svg { @apply size-[18px] shrink-0 text-white/50 transition-colors; }
+    .nav-link:hover svg { @apply text-white/80; }
+    .nav-link[aria-current='page'] { @apply bg-white/[.09] font-semibold text-white; }
+    .nav-link[aria-current='page']::before { content: ''; @apply absolute top-1.5 bottom-1.5 left-0 w-[3px] rounded-r bg-brand; }
     .nav-link[aria-current='page'] svg { @apply text-brand; }
     .nav-link > span:not(.badge) { @apply min-w-0; }
-    .nav-section { @apply px-3 pt-5 pb-1 text-xs font-medium text-white/50; }
+    .nav-count { @apply ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-[11px] leading-5 font-semibold text-white; }
+    .nav-section { @apply px-3 pt-6 pb-1.5 text-[11px] font-semibold tracking-[.02em] text-white/40; }
 
     /* Rows of figures (x-stat in a grid) read as one strip with dividers, not a set of identical cards */
     .grid:has(> .stat) { @apply gap-px! overflow-hidden rounded-lg border border-line bg-line; }

@@ -14,7 +14,7 @@ class DatabaseBackup
 
     protected const ROWS_PER_INSERT = 200;
 
-    public const END = '-- End of AivraSol backup';
+    public const END = '-- End of Skooline backup';
 
     /**
      * Writes the dump to $path (.sql.gz). On MySQL/MariaDB all tables are read from one consistent
@@ -52,7 +52,7 @@ class DatabaseBackup
     {
 
         $put = fn (string $sql) => gzwrite($gz, $sql);
-        $put('-- AivraSol database backup '.now()->toDateTimeString()."\n-- Import into an empty database (phpMyAdmin → Import).\n\n");
+        $put('-- Skooline database backup '.now()->toDateTimeString()."\n-- Import into an empty database (phpMyAdmin → Import).\n\n");
         if ($mysql) {
             $put("SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
         }

@@ -128,7 +128,7 @@ class RegistrationController extends Controller
         if ($choice === 'pay') {
             try {
                 $checkout = $stripe->createCheckout(
-                    name: "AivraSol {$plan->name} plan · {$registration->school_name}",
+                    name: "Skooline {$plan->name} plan · {$registration->school_name}",
                     amount: (float) $bill['total'],
                     currency: $currency,
                     email: $registration->principal_email,
@@ -182,7 +182,7 @@ class RegistrationController extends Controller
         abort_unless($registration->isPending() && $registration->awaitingPayment() && self::stripeOn(), 404);
 
         $checkout = $stripe->createCheckout(
-            name: 'AivraSol '.($registration->plan?->name ?? '').' plan · '.$registration->school_name,
+            name: 'Skooline '.($registration->plan?->name ?? '').' plan · '.$registration->school_name,
             amount: (float) $registration->amount,
             currency: $registration->amount_currency,
             email: $registration->principal_email,

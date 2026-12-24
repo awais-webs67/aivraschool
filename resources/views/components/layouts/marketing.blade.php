@@ -20,7 +20,7 @@
 
     <header data-scroll-header class="sticky top-0 z-40 border-b border-transparent bg-white/80 backdrop-blur-xl transition duration-300 data-scrolled:border-line data-scrolled:shadow-[0_6px_24px_-12px_rgba(17,22,27,.18)]">
         <div class="container-x flex h-16 items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
-            <a href="{{ route('home') }}" aria-label="AivraSol home"><x-logo tagline /></a>
+            <a href="{{ route('home') }}" aria-label="Skooline home"><x-logo tagline /></a>
 
             <nav class="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
                 @foreach ($links as $href => $label)
@@ -97,12 +97,29 @@
     </main>
 
     <footer class="relative overflow-hidden bg-navy text-white">
-        <div aria-hidden="true" class="glow -top-40 left-1/2 size-[30rem] -translate-x-1/2 bg-brand/15"></div>
-        <div class="container-x relative grid gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
+        <div aria-hidden="true" class="glow -top-40 left-1/2 size-[30rem] -translate-x-1/2 bg-brand/[.07]"></div>
+
+        {{-- Last call to action before the links --}}
+        <div class="relative border-b border-white/10">
+            <div class="container-x flex flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+                <div>
+                    <p class="font-display text-2xl leading-tight sm:text-3xl">Run your school on Skooline</p>
+                    <p class="mt-2 text-sm text-white/65">Free trial on every plan. We help you bring in your students and fee data.</p>
+                </div>
+                <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
+                    @if ($registerOn)<a href="{{ route('register') }}" class="btn btn-primary">Register your school</a>@endif
+                    <a href="{{ $demo }}" class="btn border border-white/25 text-white hover:bg-white/10">Book a free demo</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-x relative grid gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:px-8">
             <div class="sm:col-span-2 lg:col-span-1">
                 <x-logo dark tagline />
                 <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/60">The all-in-one school management system. From admissions to report cards, attendance to fees, every school runs on one simple platform.</p>
-                <p class="mt-6 text-sm text-white/60">A product of <a href="{{ config('skooline.company_url') }}" class="font-semibold text-white transition hover:text-brand" target="_blank" rel="noopener">AivraSol</a>.</p>
+                <a href="{{ config('skooline.company_url') }}" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm text-white/75 transition hover:border-white/30 hover:text-white">
+                    A product of <span class="font-semibold text-white">AivraSol</span> <x-icon name="external" size="4" class="opacity-60" />
+                </a>
             </div>
             <div>
                 <p class="text-sm font-semibold">Product</p>
@@ -113,21 +130,30 @@
                 </ul>
             </div>
             <div>
+                <p class="text-sm font-semibold">Get started</p>
+                <ul class="mt-4 space-y-2.5 text-sm text-white/60">
+                    @if ($registerOn)<li><a href="{{ route('register') }}" class="transition hover:text-white">Register your school</a></li>@endif
+                    <li><a href="{{ $demo }}" class="transition hover:text-white">Book a free demo</a></li>
+                    <li><button type="button" data-toggle="#school-finder" aria-controls="school-finder" class="transition hover:text-white">School login</button></li>
+                    <li><a href="{{ route('privacy') }}" class="transition hover:text-white">Privacy Policy</a></li>
+                    <li><a href="{{ route('terms') }}" class="transition hover:text-white">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div>
                 <p class="text-sm font-semibold">Contact</p>
                 <ul class="mt-4 space-y-3 text-sm text-white/60">
-                    <li class="flex items-center gap-2"><x-icon name="mail" size="4" class="shrink-0" /><a href="mailto:{{ $contact['contact_email'] }}" class="truncate transition hover:text-white">{{ $contact['contact_email'] }}</a></li>
-                    @if ($contact['contact_phone'])<li class="flex items-center gap-2"><x-icon name="phone" size="4" class="shrink-0" /><a href="tel:{{ preg_replace('/[^0-9+]/', '', $contact['contact_phone']) }}" class="truncate transition hover:text-white">{{ $contact['contact_phone'] }}</a></li>@endif
-                    @if ($contact['contact_whatsapp'])<li class="flex items-center gap-2"><x-icon name="chat" size="4" class="shrink-0" /><a href="https://wa.me/{{ preg_replace('/\D/', '', $contact['contact_whatsapp']) }}" class="truncate transition hover:text-white" target="_blank" rel="noopener">WhatsApp {{ $contact['contact_whatsapp'] }}</a></li>@endif
-                    @if ($contact['contact_address'])<li class="flex items-start gap-2"><x-icon name="building" size="4" class="mt-0.5 shrink-0" /><span class="break-words">{{ $contact['contact_address'] }}</span></li>@endif
-                    <li class="flex items-center gap-2"><x-icon name="chat" size="4" class="shrink-0" /><a href="mailto:{{ config('skooline.support_email') }}" class="truncate transition hover:text-white">{{ config('skooline.support_email') }}</a></li>
-                    <li class="flex items-center gap-2"><x-icon name="globe" size="4" class="shrink-0" /><a href="{{ config('skooline.company_url') }}" class="transition hover:text-white" target="_blank" rel="noopener">aivrasol.com</a></li>
+                    <li class="flex items-center gap-2.5"><x-icon name="mail" size="4" class="shrink-0 text-brand" /><a href="mailto:{{ $contact['contact_email'] }}" class="truncate transition hover:text-white">{{ $contact['contact_email'] }}</a></li>
+                    @if ($contact['contact_phone'])<li class="flex items-center gap-2.5"><x-icon name="phone" size="4" class="shrink-0 text-brand" /><a href="tel:{{ preg_replace('/[^0-9+]/', '', $contact['contact_phone']) }}" class="truncate transition hover:text-white">{{ $contact['contact_phone'] }}</a></li>@endif
+                    @if ($contact['contact_whatsapp'])<li class="flex items-center gap-2.5"><x-icon name="chat" size="4" class="shrink-0 text-brand" /><a href="https://wa.me/{{ preg_replace('/\D/', '', $contact['contact_whatsapp']) }}" class="truncate transition hover:text-white" target="_blank" rel="noopener">WhatsApp {{ $contact['contact_whatsapp'] }}</a></li>@endif
+                    @if ($contact['contact_address'])<li class="flex items-start gap-2.5"><x-icon name="building" size="4" class="mt-0.5 shrink-0 text-brand" /><span class="break-words">{{ $contact['contact_address'] }}</span></li>@endif
+                    <li class="flex items-center gap-2.5"><x-icon name="chat" size="4" class="shrink-0 text-brand" /><a href="mailto:{{ config('skooline.support_email') }}" class="truncate transition hover:text-white">Support: {{ config('skooline.support_email') }}</a></li>
                 </ul>
             </div>
         </div>
         <div class="relative border-t border-white/10">
-            <div class="container-x flex flex-col gap-2 px-4 py-6 text-xs text-white/45 sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-                <p>&copy; {{ date('Y') }} AivraSol. All rights reserved.</p>
-                <p class="flex flex-wrap gap-x-4 gap-y-1"><a href="{{ route('privacy') }}" class="transition hover:text-white">Privacy Policy</a><a href="{{ route('terms') }}" class="transition hover:text-white">Terms of Service</a></p>
+            <div class="container-x flex flex-col gap-2 px-4 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+                <p>&copy; {{ date('Y') }} AivraSol. All rights reserved. Skooline is a product of AivraSol.</p>
+                <a href="{{ config('skooline.company_url') }}" target="_blank" rel="noopener" class="transition hover:text-white">aivrasol.com</a>
             </div>
         </div>
     </footer>

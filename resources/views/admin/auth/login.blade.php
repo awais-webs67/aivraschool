@@ -2,7 +2,7 @@
     <x-slot:aside>
         <p class="eyebrow text-brand">Platform control</p>
         <h2 class="font-display mt-3 text-4xl leading-tight xl:text-5xl">Every school.<br>One <span class="text-brand">line</span> of control.</h2>
-        <p class="mt-5 text-white/70">Add schools, manage subscriptions and keep every campus running from the AivraSol Super Admin panel.</p>
+        <p class="mt-5 text-white/70">Add schools, manage subscriptions and keep every campus running from the Skooline Super Admin panel.</p>
         <ul class="mt-8 space-y-3 text-sm text-white/80">
             @foreach (['Each school\'s data kept fully separate', 'Monthly, yearly, lifetime & per-student plans', 'Suspend, renew or upgrade any school instantly'] as $point)
                 <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full bg-brand/20 text-brand"><x-icon name="check" size="4" /></span>{{ $point }}</li>
@@ -11,7 +11,7 @@
     </x-slot:aside>
 
     <h1 class="font-display text-3xl">Super Admin</h1>
-    <p class="mt-2 text-sm text-body">Sign in to the AivraSol platform panel.</p>
+    <p class="mt-2 text-sm text-body">Sign in to the Skooline platform panel.</p>
 
     <form method="POST" action="{{ route('admin.login.store') }}" class="mt-8 space-y-5">
         @csrf

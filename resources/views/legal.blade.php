@@ -1,4 +1,4 @@
-<x-layouts.marketing :title="$title" :description="$title.' for the AivraSol School Management System.'">
+<x-layouts.marketing :title="$title" :description="$title.' for the Skooline school management system.'">
     <section class="section">
         <div class="container-x max-w-3xl px-4 sm:px-6">
             <p class="eyebrow">Legal</p>

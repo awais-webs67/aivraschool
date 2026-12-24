@@ -38,7 +38,7 @@
                 <pre class="mt-2 overflow-x-auto font-mono leading-relaxed whitespace-pre">Endpoint: https://api.groq.com/openai/v1
 Model:    llama-3.1-8b-instant
 
-AivraSol calls:
+Skooline calls:
 POST {endpoint}/chat/completions
 Authorization: Bearer YOUR_KEY
 {"model": "...", "messages": [...], "max_tokens": 700}</pre>

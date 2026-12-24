@@ -6,7 +6,7 @@
     </x-slot:aside>
 
     <h1 class="font-display text-3xl">Two-factor sign-in</h1>
-    <p class="mt-2 text-sm text-body">Open your authenticator app and enter the 6-digit code for AivraSol. Lost your phone? Enter one of your recovery codes.</p>
+    <p class="mt-2 text-sm text-body">Open your authenticator app and enter the 6-digit code for Skooline. Lost your phone? Enter one of your recovery codes.</p>
     <form method="POST" action="{{ route('admin.two-factor.store') }}" class="mt-8 space-y-5">
         @csrf
         <x-form.input name="code" label="Code" required autofocus autocomplete="one-time-code" inputmode="numeric" placeholder="123456" />

@@ -70,7 +70,7 @@ class AiClient
         }
 
         if ($provider->key === 'openrouter') {
-            $request = $request->withHeaders(['HTTP-Referer' => url('/'), 'X-Title' => 'AivraSol']);
+            $request = $request->withHeaders(['HTTP-Referer' => url('/'), 'X-Title' => 'Skooline']);
         }
 
         return $provider->apiKey ? $request->withToken($provider->apiKey) : $request;

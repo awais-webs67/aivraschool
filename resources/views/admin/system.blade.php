@@ -103,7 +103,7 @@
                 @endif
             </div>
             <div class="card-body space-y-4 text-sm">
-                <p class="text-body">After uploading a new version of AivraSol, run the updates here. Existing data is kept.</p>
+                <p class="text-body">After uploading a new version of Skooline, run the updates here. Existing data is kept.</p>
                 @if (count($pending))
                     <ul class="space-y-1 rounded border border-line bg-canvas p-3 font-mono text-xs text-ink">
                         @foreach ($pending as $migration)<li class="break-all">{{ $migration }}</li>@endforeach

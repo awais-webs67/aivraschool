@@ -9,7 +9,7 @@
         <div class="card mt-8 p-8">
             <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand-tint text-brand-text"><x-icon name="clock" size="7" /></span>
             <h1 class="font-display mt-5 text-3xl text-ink">We'll be right back</h1>
-            <p class="mt-3 text-sm break-words whitespace-pre-line text-body">{{ $message ?: 'AivraSol is being updated to serve you better. Please try again in a few minutes. Your data is safe.' }}</p>
+            <p class="mt-3 text-sm break-words whitespace-pre-line text-body">{{ $message ?: 'Skooline is being updated to serve you better. Please try again in a few minutes. Your data is safe.' }}</p>
         </div>
     </main>
 </body>

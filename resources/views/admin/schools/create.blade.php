@@ -1,5 +1,5 @@
 @php $base = preg_replace('#^https?://#', '', rtrim(config('app.url'), '/')).'/'; @endphp
-<x-layouts.admin heading="Add a school" subheading="AivraSol creates the school's portal, principal login and subscription in one step.">
+<x-layouts.admin heading="Add a school" subheading="Skooline creates the school's portal, principal login and subscription in one step.">
     <x-slot:actions>
         <a href="{{ route('admin.schools.index') }}" class="btn btn-ghost"><x-icon name="arrow-left" size="4" /> Back to schools</a>
     </x-slot:actions>

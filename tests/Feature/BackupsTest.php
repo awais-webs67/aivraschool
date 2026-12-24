@@ -68,7 +68,7 @@ class BackupsTest extends TestCase
         $gz = $this->tmp('restore.sql.gz');
         BackupCipher::decrypt($enc, $gz, 'correct horse battery');
         $sql = gzdecode(file_get_contents($gz));
-        $this->assertStringContainsString('-- End of AivraSol backup', $sql);
+        $this->assertStringContainsString('-- End of Skooline backup', $sql);
 
         if (DB::connection()->getDriverName() === 'sqlite') {
             $fresh = new \PDO('sqlite::memory:');
@@ -154,7 +154,7 @@ class BackupsTest extends TestCase
         $run = app(BackupRunner::class)->run('database');
         $this->assertSame('failed', $run->status);
         $this->assertNotEmpty($run->error);
-        $this->assertSame(['AivraSol: The database backup failed'], $this->sentMail());
+        $this->assertSame(['Skooline: The database backup failed'], $this->sentMail());
         $to = collect(app('mailer')->getSymfonyTransport()->messages())->first()->getOriginalMessage()->getTo();
         $this->assertSame(['owner@aivrasol.test'], array_map(fn ($a) => $a->getAddress(), $to));
         $this->assertTrue(BackupRunner::isStale());
@@ -171,7 +171,7 @@ class BackupsTest extends TestCase
         $this->assertSame('failed', $run->offsite);
         $this->assertStringContainsString('off-server copy failed', $run->error);
         Storage::disk('backups')->assertExists($run->filename);
-        $this->assertSame(['AivraSol: The off-server copy of the database backup failed'], $this->sentMail());
+        $this->assertSame(['Skooline: The off-server copy of the database backup failed'], $this->sentMail());
         $this->assertFalse(BackupRunner::isStale());
     }
 

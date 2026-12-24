@@ -35,7 +35,7 @@ Artisan::command('skooline:create-admin {email} {--name=Super Admin}', function 
     ]);
 
     $this->info("Super Admin {$email} created.");
-})->purpose('Create an AivraSol Super Admin account');
+})->purpose('Create a Skooline Super Admin account');
 
 Artisan::command('skooline:expire-subscriptions', function (SubscriptionManager $manager) {
     $count = $manager->expireOverdue();

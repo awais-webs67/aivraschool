@@ -210,7 +210,7 @@ class BackupRunner
         $what = $run->status === 'failed' ? "The {$run->kind} backup failed" : "The off-server copy of the {$run->kind} backup failed";
         try {
             Mail::raw("{$what} at {$run->started_at?->format('j M Y, H:i')}.\n\n{$run->error}\n\nOpen Super Admin → System → Backups to try again.", function ($m) use ($to, $what) {
-                $m->to($to)->subject('AivraSol: '.$what);
+                $m->to($to)->subject('Skooline: '.$what);
             });
         } catch (Throwable $e) {
             Log::error('Could not email the backup failure', ['error' => $e->getMessage()]);
