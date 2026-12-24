@@ -31,16 +31,16 @@
 .rich-editor:focus-within { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgb(31 92 230 / .15); }
 .rich-toolbar { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 4px; border-bottom: 1px solid #E5E9F0; background: #F8FAFC; border-radius: .375rem .375rem 0 0; }
 .rich-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 4px; color: #2E3B55; }
-.rich-btn:hover { background: #E8EFFD; color: #1747B5; }
-.rich-btn.is-active { background: #C9D9FB; color: #1542A8; }
+.rich-btn:hover { background: #FFF2ED; color: #B8380F; }
+.rich-btn.is-active { background: #FFD6C8; color: #C93C1A; }
 .rich-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
 .rich-sep { width: 1px; height: 20px; margin: 0 4px; background: #D6DCE6; }
-.rich-area { min-height: 3.2rem; padding: .6rem .75rem; outline: none; font-size: .95rem; color: #14203A; }
+.rich-area { min-height: 3.2rem; padding: .6rem .75rem; outline: none; font-size: .95rem; color: #11161B; }
 .rich-area p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: inline-start; height: 0; color: #94A3B8; pointer-events: none; }
-.rich-area .selectedCell { background: #E8EFFD; }
+.rich-area .selectedCell { background: #FFF2ED; }
 .rich-area img.ProseMirror-selectednode, .rich-area [data-resize-wrapper].ProseMirror-selectednode { outline: 2px solid var(--color-brand); }
 .rich-area [data-type='inline-math'], .rich-area [data-type='block-math'] { cursor: pointer; border-radius: 3px; }
-.rich-area [data-type='inline-math']:hover, .rich-area [data-type='block-math']:hover { background: #E8EFFD; }
+.rich-area [data-type='inline-math']:hover, .rich-area [data-type='block-math']:hover { background: #FFF2ED; }
 .rich-area [data-resize-handle] { width: 10px; height: 10px; background: var(--color-brand); border: 2px solid #fff; border-radius: 2px; }
 .rich-field .rich-area { min-height: 2.6rem; }
 [data-option-editor] .rich-area { min-height: 2.4rem; padding: .4rem .6rem; }

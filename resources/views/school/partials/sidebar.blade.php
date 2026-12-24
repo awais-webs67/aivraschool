@@ -21,6 +21,6 @@
         @endforeach
     </nav>
     <div class="flex items-center gap-2 border-t border-white/10 px-5 py-3 text-xs text-white/55">
-        <x-logo-mark class="size-5" /> AivraSol School Management
+        <x-logo-mark dark class="size-5" /> AivraSol School Management
     </div>
 </div>

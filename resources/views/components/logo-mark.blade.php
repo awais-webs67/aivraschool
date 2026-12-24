@@ -1,13 +1,3 @@
-@php $id = 'av'.substr(md5(uniqid('', true)), 0, 6); @endphp
-{{-- AivraSol mark: an "A" whose crossbar is a rising stroke, in the brand blues --}}
-<svg viewBox="0 0 48 48" aria-hidden="true" {{ $attributes }}>
-    <defs>
-        <linearGradient id="{{ $id }}" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#5B93FF" />
-            <stop offset="1" stop-color="#1F5CE6" />
-        </linearGradient>
-    </defs>
-    <path d="M7.5 41 21 8.6c1.1-2.7 4.9-2.7 6 0L40.5 41" fill="none" stroke="url(#{{ $id }})" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M14 33.5c6.4-1.2 13.4-4.6 20-10.8" fill="none" stroke="url(#{{ $id }})" stroke-width="4.4" stroke-linecap="round" />
-    <circle cx="36.2" cy="21" r="3.1" fill="#5B93FF" />
-</svg>
+@props(['dark' => false])
+{{-- The AivraSol icon (from aivrasol.com): a slate tile with the "a" and the orange diamond. On dark backgrounds the tile is white. --}}
+<svg viewBox="0 0 944 944" aria-hidden="true" {{ $attributes }}><rect width="944" height="944" rx="208" fill="{{ $dark ? '#FFFFFF' : '#2B3238' }}"/><g transform="translate(104.9 797.5)" fill="{{ $dark ? '#2B3238' : '#FFFFFF' }}"><path d="M318 4Q245 4 187.0 -32.5Q129 -69 95.5 -131.5Q62 -194 62 -273Q62 -352 98.5 -415.0Q135 -478 197.5 -514.5Q260 -551 338 -551Q416 -551 478.0 -514.5Q540 -478 576.5 -415.0Q613 -352 613 -273H574Q574 -194 540.5 -131.5Q507 -69 449.0 -32.5Q391 4 318 4ZM338 -86Q389 -86 429.0 -110.5Q469 -135 492.0 -177.5Q515 -220 515 -273Q515 -327 492.0 -369.5Q469 -412 429.0 -436.5Q389 -461 338 -461Q288 -461 247.5 -436.5Q207 -412 183.5 -369.5Q160 -327 160 -273Q160 -220 183.5 -177.5Q207 -135 247.5 -110.5Q288 -86 338 -86ZM562 1Q540 1 525.5 -13.5Q511 -28 511 -50V-203L530 -309L613 -273V-50Q613 -28 598.5 -13.5Q584 1 562 1Z"/></g><rect x="616.7" y="83.3" width="163.2" height="163.2" rx="39.2" transform="rotate(45 698.3 164.9)" fill="#FF5B35"/></svg>

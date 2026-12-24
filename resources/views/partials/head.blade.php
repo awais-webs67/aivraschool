@@ -30,7 +30,7 @@
 @else
     <meta name="robots" content="noindex, nofollow">
 @endif
-<meta name="theme-color" content="#0B2559">
+<meta name="theme-color" content="#2B3238">
 <meta name="application-name" content="{{ $siteName }}">
 <meta name="apple-mobile-web-app-title" content="{{ $siteName }}">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">

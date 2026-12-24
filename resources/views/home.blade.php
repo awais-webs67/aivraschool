@@ -42,7 +42,7 @@
                     </div>
                     <div class="flex overflow-hidden rounded-lg border border-line">
                         <div class="hidden w-36 shrink-0 flex-col gap-1 bg-ink p-3 sm:flex">
-                            <div class="mb-3 flex items-center gap-1.5"><x-logo-mark class="size-5" /><span class="font-display text-sm text-white">AivraSol</span></div>
+                            <div class="mb-3 flex items-center gap-1.5"><x-logo-mark dark class="size-5" /><span class="font-display text-sm text-white">AivraSol</span></div>
                             @foreach (['home' => 'Dashboard', 'users' => 'Students', 'check-circle' => 'Attendance', 'banknotes' => 'Fees', 'academic-cap' => 'Exams', 'chat' => 'Messages'] as $icon => $label)
                                 <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-[10.5px] {{ $loop->first ? 'bg-white/10 text-white' : 'text-white/55' }}"><x-icon :name="$icon" size="3" class="shrink-0" /> {{ $label }}</div>
                             @endforeach
