@@ -13,6 +13,7 @@ use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\StudentFeeHead;
 use App\Models\User;
 use App\Services\School\FeeService;
 use App\Support\Activity;
@@ -124,6 +125,9 @@ class StudentController extends Controller
         $voucher = null;
         if ($request->boolean('first_voucher') && $request->user('school')->allows('fees.manage')) {
             $heads = collect($request->input('voucher_heads', []))->map(fn ($id) => (int) $id)->filter()->all();
+            // An optional charge ticked here (transport…) is one the student takes from now on.
+            FeeHead::query()->whereIn('id', $heads)->where('optional', true)->pluck('id')
+                ->each(fn ($id) => StudentFeeHead::firstOrCreate(['student_id' => $student->id, 'fee_head_id' => $id]));
             $voucher = app(FeeService::class)->admissionVoucher($student->fresh(), $heads, $request->user('school')->id);
         }
 

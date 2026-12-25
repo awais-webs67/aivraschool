@@ -101,6 +101,21 @@ where a school expects one sheet (diary, marks).
   type and stop the save (nothing is half-saved). Enter/arrows move like a spreadsheet. Papers
   marked question by question and locked exams are read-only; subject teachers see only theirs.
 
+### Fixed after this evaluation (6–8)
+
+- **Charges only some students pay**: a fee type can be switched to "Only some students"
+  (transport is, by default and on existing schools). It is billed only to students given it on
+  their fee page, at the class rate or their own; ticking it on the admit form gives it too.
+- **Vouchers**: the school's bank, account title, account no./IBAN and a note print on every copy
+  (single and family vouchers); discounts print their name ("Sibling discount 10%",
+  "Scholarship 50%").
+- **Notification bell** for every role, checked every minute: parents get messages, the day's
+  diary (one line per child, refreshed on changes), absences (taken back if corrected), new
+  vouchers, results and announcements; teachers get messages and announcements; the principal gets
+  leave requests. Never the person who did it; opening the page reads it.
+- Found on the way: parents couldn't message subject teachers set under "Who teaches what"; two
+  dropdowns used inline scripts that the site's security policy blocks (now a test forbids them).
+
 ### Fixed during this evaluation
 
 - A script error on forms with a field called "method" (the fee payment form) stopped page

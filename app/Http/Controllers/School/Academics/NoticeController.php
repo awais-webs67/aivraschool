@@ -5,10 +5,14 @@ namespace App\Http\Controllers\School\Academics;
 use App\Http\Controllers\Controller;
 use App\Models\Notice;
 use App\Models\Section;
+use App\Models\Student;
+use App\Models\User;
 use App\Support\Activity;
+use App\Support\Notify;
 use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -64,8 +68,30 @@ class NoticeController extends Controller
             'created_by' => $request->user('school')->id,
         ]);
         Activity::log('notice.created', "Posted announcement: {$notice->title}", $notice);
+        self::tell($notice);
 
         return back()->with('success', 'Announcement posted.');
+    }
+
+    /** Who an announcement is for gets it under their bell (not ones set to appear later). */
+    protected static function tell(Notice $notice): void
+    {
+        if ($notice->publish_on && $notice->publish_on->isFuture()) {
+            return;
+        }
+        $parents = fn ($students) => DB::table('guardian_student')->join('users', 'users.id', '=', 'guardian_student.user_id')
+            ->where('users.is_active', true)->whereIn('guardian_student.student_id', $students)->distinct()->pluck('users.id');
+        $active = Student::query()->active();
+        [$staff, $family] = match ($notice->audience) {
+            'staff' => [true, collect()],
+            'parents' => [false, $parents((clone $active)->select('id'))],
+            'section' => [false, $parents((clone $active)->where('section_id', $notice->section_id)->select('id'))],
+            default => [true, $parents((clone $active)->select('id'))],
+        };
+        if ($staff) {
+            Notify::users(User::query()->where('is_active', true)->where('role', '!=', 'parent')->pluck('id'), 'notice', $notice->title, $notice->body, route('school.notices.index', [], false));
+        }
+        Notify::users($family, 'notice', $notice->title, $notice->body, route('school.parent.home', [], false));
     }
 
     public function destroy(Request $request, Notice $notice): RedirectResponse

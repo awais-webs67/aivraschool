@@ -883,3 +883,21 @@ document.querySelectorAll('[data-marks-sheet]').forEach((sheet) => {
         if (next) { event.preventDefault(); next.focus(); next.select(); }
     });
 });
+
+// The bell: re-check the unread count every minute while the tab is open, without reloading.
+document.querySelectorAll('[data-bell]').forEach((bell) => {
+    const badge = bell.querySelector('[data-bell-count]');
+    const check = async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(bell.dataset.bellUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            if (!res.ok) return;
+            const { unread } = await res.json();
+            badge.textContent = unread > 99 ? '99+' : String(unread);
+            badge.hidden = !unread;
+            bell.setAttribute('aria-label', unread ? `Notifications, ${unread} new` : 'Notifications');
+        } catch { /* offline: try again next minute */ }
+    };
+    setInterval(check, 60000);
+    document.addEventListener('visibilitychange', check);
+});

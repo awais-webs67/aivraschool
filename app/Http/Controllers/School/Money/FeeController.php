@@ -10,8 +10,10 @@ use App\Models\FeeStructure;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\StudentFeeHead;
 use App\Services\School\FeeService;
 use App\Support\Activity;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -49,8 +51,8 @@ class FeeController extends Controller
     public function setup(): View
     {
         if (! FeeHead::query()->exists()) {
-            foreach (FeeHead::STANDARD as $i => [$name, $frequency]) {
-                FeeHead::create(['name' => $name, 'frequency' => $frequency, 'sort_order' => $i]);
+            foreach (FeeHead::STANDARD as $i => $head) {
+                FeeHead::create(['name' => $head[0], 'frequency' => $head[1], 'optional' => $head[2] ?? false, 'sort_order' => $i]);
             }
         }
 
@@ -61,6 +63,9 @@ class FeeController extends Controller
             'dueDay' => FeeService::dueDay(),
             'lateFee' => FeeService::lateFee(),
             'siblingRates' => FeeService::siblingRates(),
+            'pay' => FeeService::payTo(),
+            'takers' => StudentFeeHead::query()->join('students', 'students.id', '=', 'student_fee_heads.student_id')->where('students.status', 'active')
+                ->selectRaw('fee_head_id, count(*) as n')->groupBy('fee_head_id')->pluck('n', 'fee_head_id'),
         ]);
     }
 
@@ -73,6 +78,10 @@ class FeeController extends Controller
             'late_fee' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'sibling_2' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'sibling_3' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'bank_name' => ['nullable', 'string', 'max:80'],
+            'account_title' => ['nullable', 'string', 'max:80'],
+            'account_no' => ['nullable', 'string', 'max:40'],
+            'pay_note' => ['nullable', 'string', 'max:160'],
         ]);
         $classIds = SchoolClass::query()->pluck('id')->all();
         $headIds = FeeHead::query()->pluck('id')->all();
@@ -95,6 +104,10 @@ class FeeController extends Controller
             'fees.late_fee' => (float) ($data['late_fee'] ?? 0),
             'fees.sibling_2' => (float) ($data['sibling_2'] ?? 0),
             'fees.sibling_3' => (float) ($data['sibling_3'] ?? 0),
+            'fees.bank_name' => $data['bank_name'] ?? null,
+            'fees.account_title' => $data['account_title'] ?? null,
+            'fees.account_no' => $data['account_no'] ?? null,
+            'fees.pay_note' => $data['pay_note'] ?? null,
         ]);
         Activity::log('fees.setup', 'Updated fee structure');
 
@@ -107,9 +120,20 @@ class FeeController extends Controller
             'name' => ['required', 'string', 'max:80', Rule::unique('fee_heads')->where('school_id', current_school()->id)],
             'frequency' => ['required', Rule::in(array_keys(FeeHead::FREQUENCIES))],
         ]);
-        FeeHead::create($data + ['sort_order' => (int) FeeHead::query()->max('sort_order') + 1]);
+        FeeHead::create($data + ['optional' => $request->boolean('optional'), 'sort_order' => (int) FeeHead::query()->max('sort_order') + 1]);
 
         return back()->with('success', "{$data['name']} added.");
+    }
+
+    /** Switch a fee between "every student of the class" and "only students given it". */
+    public function updateHead(Request $request, FeeHead $head): RedirectResponse
+    {
+        $head->update(['optional' => $request->boolean('optional')]);
+        Activity::log('fees.setup', $head->name.($head->optional ? ' is now only for students who take it' : ' is now for every student of the class'));
+
+        return back()->with('success', $head->optional
+            ? "{$head->name} is now only for students who take it. Tick it on each such student's fee page."
+            : "{$head->name} is now charged to every student of the class.");
     }
 
     public function destroyHead(FeeHead $head): RedirectResponse
@@ -139,8 +163,15 @@ class FeeController extends Controller
         ], ['heads.required' => 'Tick at least one fee to include.']);
 
         $students = Student::query()->active()->when($data['section_id'] ?? null, fn ($q, $id) => $q->where('section_id', $id))->get();
+        $lastBefore = (int) FeeInvoice::query()->max('id');
         $result = $fees->generateMonth($students, Carbon::createFromFormat('!Y-m', $data['month']), Carbon::parse($data['due_date']), $data['heads'], $request->user('school')->id);
 
+        // Parents: each child's new voucher, with what is due and by when
+        FeeInvoice::query()->where('id', '>', $lastBefore)->with(['student.guardians' => fn ($q) => $q->where('is_active', true)])->get()
+            ->each(fn (FeeInvoice $inv) => $inv->student && $inv->student->guardians->isNotEmpty() && Notify::users(
+                $inv->student->guardians->pluck('id'), 'fee', $inv->title.' of '.$inv->student->name,
+                money($inv->total).' due by '.$inv->due_date->format('d M Y').'. Print the voucher or pay at the school.',
+                route('school.parent.child', $inv->student, false).'#fees'));
         Activity::log('fees.generated', "Generated {$result['created']} fee vouchers for ".Carbon::createFromFormat('!Y-m', $data['month'])->format('F Y'));
 
         return redirect()->route('school.fees.invoices', ['month' => $data['month']])->with('success', "{$result['created']} vouchers made."

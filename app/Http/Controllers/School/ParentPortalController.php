@@ -44,6 +44,7 @@ class ParentPortalController extends Controller
     public function child(Request $request, Student $student, ResultService $results): View
     {
         $this->authorizeChild($request->user('school'), $student);
+        NotificationController::seen($request->user('school')->id, route('school.parent.child', $student, false));
         $student->load('schoolClass', 'section.classTeacher');
         $month = today()->startOfMonth();
 

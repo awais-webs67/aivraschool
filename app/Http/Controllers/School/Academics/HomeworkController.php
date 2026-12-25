@@ -5,8 +5,10 @@ namespace App\Http\Controllers\School\Academics;
 use App\Http\Controllers\Controller;
 use App\Models\Homework;
 use App\Models\Section;
+use App\Models\Student;
 use App\Models\Subject;
 use App\Support\Activity;
+use App\Support\Notify;
 use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -122,9 +124,21 @@ class HomeworkController extends Controller
             }
         });
         Activity::log('homework.created', 'Diary sheet for '.$section->label().', '.$date->format('d M Y'));
+        if ($saved) {
+            self::tellParents($section->id, $date);
+        }
 
         return redirect()->route('school.homework.sheet', ['section' => $section->id, 'date' => $date->toDateString()])
             ->with('success', $saved ? "Diary saved for {$section->label()}: {$saved} ".str('line')->plural($saved).'.' : "Diary for {$section->label()} cleared.");
+    }
+
+    /** Parents of the section's children: the day's diary is written (one line per child, refreshed on changes). */
+    public static function tellParents(int $sectionId, Carbon $date): void
+    {
+        $lines = Homework::query()->with('subject')->where('section_id', $sectionId)->whereOn('date', $date)->forParents()->orderBy('id')->get()
+            ->map(fn ($h) => ($h->subject?->name ?? 'General').': '.$h->title)->join(' · ');
+        $kids = Student::query()->active()->where('section_id', $sectionId)->pluck('id');
+        Notify::parentsOf($kids, 'diary', fn ($kid) => 'Diary for '.$kid->name.', '.$date->format('d M'), $lines, 'homework');
     }
 
     /** Sections this user writes the diary for, in class order. */
@@ -169,6 +183,10 @@ class HomeworkController extends Controller
             'attachment_name' => $file?->getClientOriginalName(),
             'created_by' => $request->user('school')->id,
         ]);
+
+        if (($data['type'] ?? 'homework') !== 'lesson_plan') {
+            self::tellParents((int) $data['section_id'], Carbon::parse($data['date']));
+        }
 
         return redirect()->route('school.homework.index', ['date' => $data['date']])->with('success', 'Diary saved.');
     }

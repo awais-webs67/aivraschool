@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\StudentAttendance;
+use App\Models\UserNotification;
 use App\Support\Activity;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -92,6 +94,13 @@ class AttendanceController extends Controller
         }
 
         $absent = collect($data['status'])->filter(fn ($s) => $s === 'absent')->count();
+        if ($date->isToday()) {
+            // Parents of today's absentees; a correction (absent → present) takes back the unread alert.
+            $urls = collect(array_keys($data['status']))->map(fn ($id) => route('school.parent.child', (int) $id, false).'#attendance');
+            UserNotification::query()->where('kind', 'absent')->whereIn('url', $urls)->whereNull('read_at')->where('created_at', '>=', today())->delete();
+            Notify::parentsOf(collect($data['status'])->filter(fn ($s) => $s === 'absent')->keys(), 'absent',
+                fn ($kid) => $kid->name.' is absent today', 'Marked absent in '.$section->label().'. Reply to the class teacher if this is wrong.', 'attendance');
+        }
         Activity::log('attendance.marked', "Attendance for {$section->label()} on {$date->format('d M Y')}: {$absent} absent");
 
         return redirect()->route('school.attendance.index', ['date' => $date->toDateString()])

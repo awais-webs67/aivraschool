@@ -55,6 +55,10 @@ Route::prefix('{school}')
             Route::post('logout', [School\LoginController::class, 'destroy'])->name('logout');
             Route::post('impersonation/leave', [School\ImpersonationController::class, 'leave'])->name('impersonation.leave');
             Route::get('dashboard', School\DashboardController::class)->name('dashboard');
+            Route::get('notifications', [School\NotificationController::class, 'index'])->name('notifications.index');
+            Route::get('notifications/count', [School\NotificationController::class, 'count'])->name('notifications.count');
+            Route::post('notifications/read', [School\NotificationController::class, 'readAll'])->name('notifications.read');
+            Route::get('notifications/{notification}', [School\NotificationController::class, 'open'])->whereNumber('notification')->name('notifications.open');
             Route::get('account', [School\AccountController::class, 'show'])->name('account');
             Route::put('account', [School\AccountController::class, 'update'])->name('account.update');
             Route::put('account/password', [School\AccountController::class, 'password'])->middleware('throttle:6,1')->name('account.password');
@@ -242,6 +246,7 @@ Route::prefix('{school}')
                 Route::get('setup', [Money\FeeController::class, 'setup'])->name('setup');
                 Route::put('setup', [Money\FeeController::class, 'saveSetup'])->name('setup.save');
                 Route::post('heads', [Money\FeeController::class, 'storeHead'])->name('heads.store');
+                Route::put('heads/{head}', [Money\FeeController::class, 'updateHead'])->name('heads.update');
                 Route::delete('heads/{head}', [Money\FeeController::class, 'destroyHead'])->name('heads.destroy');
                 Route::get('generate', [Money\FeeController::class, 'generateForm'])->name('generate');
                 Route::post('generate', [Money\FeeController::class, 'generate'])->name('generate.store');
@@ -253,6 +258,7 @@ Route::prefix('{school}')
                 Route::get('students/{student}', [Money\StudentFeeController::class, 'show'])->name('student');
                 Route::post('students/{student}/collect', [Money\StudentFeeController::class, 'collect'])->name('collect');
                 Route::post('students/{student}/voucher', [Money\StudentFeeController::class, 'custom'])->name('custom');
+                Route::put('students/{student}/charges', [Money\StudentFeeController::class, 'charges'])->name('charges');
                 Route::get('receipts/{receipt}', [Money\StudentFeeController::class, 'receipt'])->name('receipt');
                 Route::get('families/print', [Money\FamilyFeeController::class, 'print'])->name('family.print');
                 Route::post('families/{family}/collect', [Money\FamilyFeeController::class, 'collect'])->name('family.collect');

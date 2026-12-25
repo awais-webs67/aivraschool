@@ -8,6 +8,7 @@ use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\FeeStructure;
 use App\Models\Student;
+use App\Models\StudentFeeHead;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,59 @@ class FeeService
         return $discounts;
     }
 
+    /**
+     * Where parents pay, printed on vouchers (School → Fees → Fee structure). Empty values left out.
+     *
+     * @return array{bank_name: ?string, account_title: ?string, account_no: ?string, pay_note: ?string}
+     */
+    public static function payTo(): array
+    {
+        $school = current_school();
+
+        return collect(['bank_name', 'account_title', 'account_no', 'pay_note'])
+            ->mapWithKeys(fn ($k) => [$k => filled($v = $school?->setting('fees.'.$k)) ? (string) $v : null])->all();
+    }
+
+    /** What a student's discount is called on a voucher: "Sibling discount 10%", "Scholarship 50%", "Discount 20%". */
+    public static function discountNote(Student $student, ?array $siblingDiscounts = null): ?string
+    {
+        $siblingDiscounts ??= self::siblingDiscounts(collect([$student]));
+        $own = (float) $student->fee_discount;
+        $sibling = (float) ($siblingDiscounts[$student->id] ?? 0);
+        $pct = fn (float $p) => rtrim(rtrim(number_format($p, 2, '.', ''), '0'), '.').'%';
+
+        return match (true) {
+            $own <= 0 && $sibling <= 0 => null,
+            $sibling > $own => 'Sibling discount '.$pct($sibling),
+            filled($student->category) && strcasecmp((string) $student->category, 'Regular') !== 0 => mb_substr($student->category, 0, 40).' '.$pct($own),
+            default => 'Discount '.$pct($own),
+        };
+    }
+
+    /**
+     * What a student pays for each fee head this month: the class amounts, and the optional heads
+     * (transport…) only when the student takes them, at their own amount or the class's.
+     *
+     * @param  Collection<int, FeeHead>  $heads  keyed by id
+     * @param  Collection<int, Collection<int, FeeStructure>>  $structure  grouped by class id
+     * @param  Collection<string, StudentFeeHead>  $taken  keyed "student-head"
+     */
+    protected static function linesFor(Student $student, Collection $heads, Collection $structure, Collection $taken): array
+    {
+        $classAmounts = ($structure[$student->class_id] ?? collect())->mapWithKeys(fn ($r) => [$r->fee_head_id => (float) $r->amount]);
+
+        return $heads->sortBy('sort_order')->map(function (FeeHead $head) use ($student, $classAmounts, $taken) {
+            if ($head->optional) {
+                $mine = $taken[$student->id.'-'.$head->id] ?? null;
+                $amount = $mine ? (float) ($mine->amount ?? $classAmounts[$head->id] ?? 0) : 0;
+            } else {
+                $amount = (float) ($classAmounts[$head->id] ?? 0);
+            }
+
+            return $amount > 0 ? ['fee_head_id' => $head->id, 'description' => $head->name, 'amount' => $amount] : null;
+        })->filter()->values()->all();
+    }
+
     /** Discount (%) a student gets: their own discount or the sibling discount, whichever is more. */
     public static function discountPercent(Student $student, ?array $siblingDiscounts = null): float
     {
@@ -85,19 +139,17 @@ class FeeService
         $month = $month->copy()->startOfMonth();
         $heads = FeeHead::query()->whereIn('id', $headIds)->get()->keyBy('id');
         $structure = FeeStructure::query()->whereIn('fee_head_id', $headIds)->get()->groupBy('class_id');
+        $taken = StudentFeeHead::query()->whereIn('fee_head_id', $headIds)->whereIn('student_id', $students->pluck('id'))->get()
+            ->keyBy(fn ($t) => $t->student_id.'-'.$t->fee_head_id);
         $already = FeeInvoice::query()->whereOn('month', $month)->where('status', '!=', 'cancelled')
             ->whereIn('student_id', $students->pluck('id'))->pluck('student_id')->flip();
 
         $siblings = self::siblingDiscounts($students);
         $created = $skipped = 0;
 
-        DB::transaction(function () use ($students, $month, $dueDate, $heads, $structure, $already, $userId, $siblings, &$created, &$skipped) {
+        DB::transaction(function () use ($students, $month, $dueDate, $heads, $structure, $taken, $already, $userId, $siblings, &$created, &$skipped) {
             foreach ($students as $student) {
-                $lines = ($structure[$student->class_id] ?? collect())
-                    ->filter(fn ($row) => (float) $row->amount > 0 && isset($heads[$row->fee_head_id]))
-                    ->sortBy(fn ($row) => $heads[$row->fee_head_id]->sort_order)
-                    ->map(fn ($row) => ['fee_head_id' => $row->fee_head_id, 'description' => $heads[$row->fee_head_id]->name, 'amount' => (float) $row->amount])
-                    ->values()->all();
+                $lines = self::linesFor($student, $heads, $structure, $taken);
 
                 if (isset($already[$student->id]) || $lines === []) {
                     $skipped++;
@@ -105,7 +157,8 @@ class FeeService
                     continue;
                 }
 
-                $this->createInvoice($student, $lines, 'Fee for '.$month->format('F Y'), $dueDate, $month, $userId, discountPercent: self::discountPercent($student, $siblings));
+                $this->createInvoice($student, $lines, 'Fee for '.$month->format('F Y'), $dueDate, $month, $userId,
+                    discountPercent: self::discountPercent($student, $siblings), discountNote: self::discountNote($student, $siblings));
                 $created++;
             }
         });
@@ -150,7 +203,7 @@ class FeeService
 
         $discount = round($monthly->sum('amount') * self::discountPercent($student) / 100, 2);
         if ($discount > 0) {
-            $invoice->update(['discount' => $discount, 'total' => round($invoice->subtotal - $discount, 2)]);
+            $invoice->update(['discount' => $discount, 'discount_note' => self::discountNote($student), 'total' => round($invoice->subtotal - $discount, 2)]);
         }
 
         return $invoice;
@@ -161,7 +214,7 @@ class FeeService
      *
      * @param  list<array{fee_head_id?: ?int, description: string, amount: float}>  $lines
      */
-    public function createInvoice(Student $student, array $lines, string $title, Carbon $dueDate, ?Carbon $month = null, ?int $userId = null, bool $applyDiscount = true, ?float $discountPercent = null): FeeInvoice
+    public function createInvoice(Student $student, array $lines, string $title, Carbon $dueDate, ?Carbon $month = null, ?int $userId = null, bool $applyDiscount = true, ?float $discountPercent = null, ?string $discountNote = null): FeeInvoice
     {
         $subtotal = round(collect($lines)->sum('amount'), 2);
         $percent = $applyDiscount ? ($discountPercent ?? self::discountPercent($student)) : 0.0;
@@ -175,6 +228,7 @@ class FeeService
             'due_date' => $dueDate->toDateString(),
             'subtotal' => $subtotal,
             'discount' => $discount,
+            'discount_note' => $discount > 0 ? ($discountNote ?? self::discountNote($student)) : null,
             'total' => round($subtotal - $discount, 2),
             'status' => 'unpaid',
             'created_by' => $userId,

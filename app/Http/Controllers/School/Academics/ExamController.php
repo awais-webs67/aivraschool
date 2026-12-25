@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Support\Activity;
+use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +115,11 @@ class ExamController extends Controller
         $field = $request->validate(['field' => ['required', Rule::in(['is_locked', 'is_published'])]])['field'];
         $exam->update([$field => ! $exam->{$field}]);
         Activity::log('exam.'.$field, ($exam->{$field} ? 'Turned on ' : 'Turned off ').str_replace('is_', '', $field)." for {$exam->name}", $exam);
+        if ($field === 'is_published' && $exam->is_published) {
+            $classIds = ExamSubject::query()->where('exam_id', $exam->id)->distinct()->pluck('class_id');
+            Notify::parentsOf(Student::query()->active()->whereIn('class_id', $classIds)->pluck('id'), 'result',
+                fn ($kid) => $exam->name.' result of '.$kid->name.' is out', 'Open to see marks, grade and the report card.', 'results');
+        }
 
         return back()->with('success', match (true) {
             $field === 'is_locked' && $exam->is_locked => 'Marks are locked. Teachers can no longer change them.',

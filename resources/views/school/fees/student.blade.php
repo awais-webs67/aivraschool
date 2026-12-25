@@ -90,6 +90,28 @@
                 </section>
             @endif
 
+            @if ($optionalHeads->isNotEmpty())
+                {{-- Charges only some students pay: transport, hostel, lab… --}}
+                <form method="POST" action="{{ route('school.fees.charges', $student) }}" class="card">
+                    @csrf
+                    @method('PUT')
+                    <div class="card-header"><div><h2 class="card-title">Extra charges</h2><p class="mt-0.5 text-sm text-muted">Only for students who take them. Added to the next vouchers made.</p></div></div>
+                    <ul class="divide-y divide-line">
+                        @foreach ($optionalHeads as $head)
+                            @php $mine = $taken[$head->id] ?? null; $classAmount = (float) ($classAmounts[$head->id] ?? 0); @endphp
+                            <li class="grid grid-cols-[1fr_7.5rem] items-center gap-3 px-5 py-3">
+                                <label class="flex items-center gap-2.5 text-sm text-ink">
+                                    <input type="checkbox" name="take[{{ $head->id }}]" value="1" class="checkbox" @checked($mine)>
+                                    <span>{{ $head->name }} <span class="block text-xs text-muted">{{ \App\Models\FeeHead::FREQUENCIES[$head->frequency] }}{{ $classAmount ? ', class rate '.money($classAmount) : '' }}</span></span>
+                                </label>
+                                <input type="text" inputmode="decimal" name="amount[{{ $head->id }}]" value="{{ $mine?->amount !== null ? (float) $mine->amount : '' }}" placeholder="{{ $classAmount ? number_format($classAmount, 0, '.', '') : 'Amount' }}" class="input h-9 text-right tabular-nums" aria-label="{{ $head->name }}, amount for {{ $student->name }}">
+                            </li>
+                        @endforeach
+                    </ul>
+                    <div class="flex items-center justify-between gap-3 border-t border-line px-5 py-3"><p class="text-xs text-muted">Leave the amount empty for the class rate.</p><button class="btn btn-secondary btn-sm">Save</button></div>
+                </form>
+            @endif
+
             <details class="card group">
                 <summary class="card-header cursor-pointer list-none"><h2 class="card-title">Make a one-off voucher</h2><x-icon name="plus" size="4" class="transition group-open:rotate-45" /></summary>
                 <form method="POST" action="{{ route('school.fees.custom', $student) }}" class="card-body space-y-3">

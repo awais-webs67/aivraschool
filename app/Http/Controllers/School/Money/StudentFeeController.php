@@ -7,7 +7,9 @@ use App\Models\Family;
 use App\Models\FeeHead;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
+use App\Models\FeeStructure;
 use App\Models\Student;
+use App\Models\StudentFeeHead;
 use App\Services\School\FeeService;
 use App\Support\Activity;
 use Illuminate\Http\RedirectResponse;
@@ -54,7 +56,33 @@ class StudentFeeController extends Controller
             'heads' => FeeHead::query()->orderBy('sort_order')->get(),
             'siblings' => $student->siblings()->filter(fn ($s) => $s->status === 'active')->map(fn ($s) => [$s, FeeService::balanceOf($s)]),
             'family' => $student->family,
+            'optionalHeads' => FeeHead::query()->where('optional', true)->orderBy('sort_order')->get(),
+            'taken' => StudentFeeHead::query()->where('student_id', $student->id)->get()->keyBy('fee_head_id'),
+            'classAmounts' => FeeStructure::query()->where('class_id', $student->class_id)->pluck('amount', 'fee_head_id'),
         ]);
+    }
+
+    /** The optional charges (transport…) this student takes, each at the class amount or their own. */
+    public function charges(Request $request, Student $student): RedirectResponse
+    {
+        $heads = FeeHead::query()->where('optional', true)->get();
+        $data = $request->validate([
+            'take' => ['array'],
+            'amount' => ['array'],
+            'amount.*' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+        ]);
+
+        foreach ($heads as $head) {
+            if (isset($data['take'][$head->id])) {
+                $amount = $data['amount'][$head->id] ?? null;
+                StudentFeeHead::updateOrCreate(['student_id' => $student->id, 'fee_head_id' => $head->id], ['amount' => $amount === null || $amount === '' ? null : (float) $amount]);
+            } else {
+                StudentFeeHead::query()->where('student_id', $student->id)->where('fee_head_id', $head->id)->delete();
+            }
+        }
+        Activity::log('fees.charges', "Updated the extra charges of {$student->name}", $student);
+
+        return back()->with('success', "Extra charges of {$student->name} saved. They apply from the next vouchers made.");
     }
 
     public function collect(Request $request, Student $student, FeeService $fees): RedirectResponse

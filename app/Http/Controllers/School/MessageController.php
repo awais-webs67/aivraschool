@@ -7,8 +7,10 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Section;
 use App\Models\Student;
+use App\Models\TeachingAssignment;
 use App\Models\TimetableEntry;
 use App\Models\User;
+use App\Support\Notify;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,7 @@ class MessageController extends Controller
         $user = $request->user('school');
         abort_unless($conversation->involves($user), 404);
         $conversation->markRead($user);
+        NotificationController::seen($user->id, route('school.messages.show', $conversation, false));
 
         return view('school.messages.show', [
             'conversation' => $conversation->load('student.schoolClass', 'student.section', 'teacher'),
@@ -119,6 +122,7 @@ class MessageController extends Controller
     {
         $staffIds = collect([Section::query()->whereKey($student->section_id)->value('class_teacher_id')])
             ->merge(TimetableEntry::query()->where('section_id', $student->section_id)->whereNotNull('staff_id')->distinct()->pluck('staff_id'))
+            ->merge(TeachingAssignment::query()->where('section_id', $student->section_id)->distinct()->pluck('staff_id'))
             ->filter()->unique();
 
         return User::query()->where('role', 'teacher')->where('is_active', true)
@@ -140,5 +144,10 @@ class MessageController extends Controller
         $conversation->messages()->create(['sender_id' => $user->id, 'body' => trim($body)]);
         $conversation->update(['last_message_at' => now()]);
         $conversation->markRead($user);
+
+        // The teacher and every parent login of the child, except the sender
+        $student = $conversation->student;
+        Notify::users(collect([$conversation->teacher_id])->merge($student?->guardians()->where('is_active', true)->pluck('users.id') ?? []),
+            'message', $user->name.' wrote about '.($student?->name ?? 'a student'), $body, route('school.messages.show', $conversation, false));
     }
 }

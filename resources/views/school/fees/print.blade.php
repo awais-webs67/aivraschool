@@ -35,13 +35,14 @@
                     </dl>
                     <table class="mt-2 w-full">
                         @foreach ($inv->items as $item)<tr><td>{{ $item->description }}</td><td class="text-right tabular">{{ number_format((float) $item->amount) }}</td></tr>@endforeach
-                        @if ((float) $inv->discount > 0)<tr><td>Discount</td><td class="text-right tabular">−{{ number_format((float) $inv->discount) }}</td></tr>@endif
+                        @if ((float) $inv->discount > 0)<tr><td>{{ $inv->discount_note ?: 'Discount' }}</td><td class="text-right tabular">−{{ number_format((float) $inv->discount) }}</td></tr>@endif
                         @if ((float) $inv->fine > 0)<tr><td>Late fee</td><td class="text-right tabular">{{ number_format((float) $inv->fine) }}</td></tr>@endif
                         @if ((float) $inv->paid > 0)<tr><td>Already paid</td><td class="text-right tabular">−{{ number_format((float) $inv->paid) }}</td></tr>@endif
                         @if ($previous > 0)<tr><td>Previous balance</td><td class="text-right tabular">{{ number_format($previous) }}</td></tr>@endif
                         <tr class="border-t border-ink font-bold"><td class="pt-1">Payable by due date</td><td class="pt-1 text-right tabular">{{ money($balance + $previous) }}</td></tr>
                         @if ($late > 0)<tr class="text-muted"><td>After due date</td><td class="text-right tabular">{{ money($balance + $previous + $late) }}</td></tr>@endif
                     </table>
+                    @include('school.fees._pay-to')
                     <p class="mt-4 border-t border-line pt-1 text-right text-muted">Signature & stamp</p>
                 </div>
             @endforeach

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use App\Models\StaffAttendance;
 use App\Support\Activity;
+use App\Support\Notify;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,6 +66,7 @@ class LeaveController extends Controller
 
         $leave = LeaveRequest::create($data + ['staff_id' => $staff->id, 'days' => $from->diffInDays($to) + 1, 'status' => 'pending']);
         Activity::log('leave.requested', "{$staff->name} applied for {$leave->days} day(s) of leave", $leave);
+        Notify::users(Notify::whoCan('approvals'), 'leave', "{$staff->name} asked for {$leave->days} ".str('day')->plural($leave->days).' of leave', $leave->reason ?? null, route('school.approvals', [], false));
 
         return back()->with('success', 'Leave request sent to the principal.');
     }

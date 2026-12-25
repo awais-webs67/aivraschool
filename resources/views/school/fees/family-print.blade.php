@@ -45,7 +45,7 @@
                             <tr><td colspan="2" class="pt-1 font-semibold">{{ $child->name }} <span class="font-normal text-muted">· {{ $child->classLabel() }}, {{ $child->admission_no }}</span></td></tr>
                             @foreach ($childRows as $inv)
                                 <tr>
-                                    <td class="pl-2">{{ $inv->title }} <span class="text-muted">{{ $inv->invoice_no }}{{ (float) $inv->discount > 0 ? ', less '.number_format((float) $inv->discount) : '' }}{{ (float) $inv->paid > 0 ? ', paid '.number_format((float) $inv->paid) : '' }}</span></td>
+                                    <td class="pl-2">{{ $inv->title }} <span class="text-muted">{{ $inv->invoice_no }}{{ (float) $inv->discount > 0 ? ', less '.number_format((float) $inv->discount).($inv->discount_note ? ' ('.$inv->discount_note.')' : '') : '' }}{{ (float) $inv->paid > 0 ? ', paid '.number_format((float) $inv->paid) : '' }}</span></td>
                                     <td class="text-right tabular">{{ number_format($inv->balance()) }}</td>
                                 </tr>
                             @endforeach
@@ -54,6 +54,7 @@
                         <tr class="border-t border-ink font-bold"><td class="pt-1">Payable by due date</td><td class="pt-1 text-right tabular">{{ money($owed + $nowLate) }}</td></tr>
                         @if ($laterLate > 0)<tr class="text-muted"><td>After due date</td><td class="text-right tabular">{{ money($owed + $nowLate + $laterLate) }}</td></tr>@endif
                     </table>
+                    @include('school.fees._pay-to')
                     <p class="mt-4 border-t border-line pt-1 text-right text-muted">Signature & stamp</p>
                 </div>
             @endforeach

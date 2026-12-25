@@ -18,7 +18,7 @@
             {{-- Sections: a list on large screens, a menu on phones --}}
             <form method="GET" class="lg:hidden">
                 <label for="pick-section" class="label">Class</label>
-                <select id="pick-section" name="section" class="input" onchange="this.form.submit()">
+                <select id="pick-section" name="section" class="input" data-autosubmit>
                     @foreach ($sections as $s)
                         <option value="{{ $s->id }}" @selected($s->id === $section->id)>{{ $s->label() }} ({{ $done[$s->id] }}/{{ $s->schoolClass?->subjects->count() }})</option>
                     @endforeach

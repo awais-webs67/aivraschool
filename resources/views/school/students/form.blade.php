@@ -83,11 +83,11 @@
                     <p class="text-sm text-muted" data-voucher-pick>Choose the class above to see the amounts.</p>
                     <ul class="divide-y divide-line" data-voucher-lines hidden>
                         @foreach ($feeHeads as $head)
-                            @php $default = $head->frequency !== 'monthly' || ! preg_match('/transport|van|bus/i', $head->name); @endphp
+                            @php $default = ! $head->optional; @endphp
                             <li class="flex items-center justify-between gap-3 py-2.5" data-head="{{ $head->id }}">
                                 <label class="flex items-center gap-2.5 text-sm text-ink">
                                     <input type="checkbox" name="voucher_heads[]" value="{{ $head->id }}" class="checkbox" @checked(in_array($head->id, old('voucher_heads', $default ? [$head->id] : [])))>
-                                    {{ $head->name }} <span class="text-xs text-muted">{{ ['monthly' => 'this month', 'yearly' => 'yearly', 'once' => 'one time'][$head->frequency] ?? '' }}</span>
+                                    {{ $head->name }} <span class="text-xs text-muted">{{ ['monthly' => 'this month', 'yearly' => 'yearly', 'once' => 'one time'][$head->frequency] ?? '' }}{{ $head->optional ? ', if they take it' : '' }}</span>
                                 </label>
                                 <span class="shrink-0 text-sm whitespace-nowrap tabular-nums text-ink" data-amount></span>
                             </li>
