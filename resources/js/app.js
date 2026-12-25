@@ -844,3 +844,42 @@ document.querySelectorAll('[data-first-voucher]').forEach((card) => {
     section?.addEventListener('change', update);
     update();
 });
+
+// Class marks sheet: Enter/↑/↓ move between students, ←/→ between subjects (at the ends of the
+// text), each row's total updates as you type, and marks above the maximum turn red at once.
+document.querySelectorAll('[data-marks-sheet]').forEach((sheet) => {
+    const cell = (r, c) => sheet.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+    const valid = (input) => {
+        const v = input.value.trim().toUpperCase();
+        return v === '' || ['A', 'AB', 'ABS'].includes(v) || (/^\d+(\.\d+)?$/.test(v) && Number(v) <= Number(input.dataset.max));
+    };
+    const total = (row) => {
+        let sum = 0;
+        row.querySelectorAll('input[data-max]').forEach((input) => { const n = Number(input.value); if (input.value.trim() !== '' && !Number.isNaN(n)) sum += n; });
+        row.querySelector('[data-total]').textContent = sum ? String(Math.round(sum * 100) / 100) : '–';
+    };
+    sheet.querySelectorAll('[data-row]').forEach(total);
+
+    sheet.addEventListener('input', (event) => {
+        const input = event.target.closest('input[data-max]');
+        if (!input) return;
+        input.classList.toggle('input-error', !valid(input));
+        total(input.closest('[data-row]'));
+    });
+    sheet.addEventListener('focusin', (event) => event.target.matches?.('input[data-max]') && setTimeout(() => event.target.select()));
+    sheet.addEventListener('keydown', (event) => {
+        const input = event.target.closest('input[data-max]');
+        if (!input) return;
+        const r = Number(input.dataset.r);
+        const c = Number(input.dataset.c);
+        // Like a spreadsheet: with the box's text selected (as it is on arrival), arrows move on.
+        const atStart = input.selectionStart === 0;
+        const atEnd = input.selectionEnd === input.value.length;
+        const next = {
+            Enter: () => cell(r + 1, c), ArrowDown: () => cell(r + 1, c), ArrowUp: () => cell(r - 1, c),
+            ArrowRight: () => (atEnd ? cell(r, c + 1) : null), ArrowLeft: () => (atStart ? cell(r, c - 1) : null),
+        }[event.key]?.();
+        if (event.key === 'Enter') event.preventDefault(); // Enter moves on; the Save button saves
+        if (next) { event.preventDefault(); next.focus(); next.select(); }
+    });
+});

@@ -57,8 +57,9 @@
             @continue($list->isEmpty())
             <section class="card">
                 <div class="card-header flex-wrap gap-2">
-                    <h2 class="card-title">{{ $section->label() }} <span class="text-sm font-normal text-muted">· {{ $n }} students</span></h2>
+                    <h2 class="card-title">{{ $section->label() }} <span class="text-sm font-normal text-muted">· {{ $n }} {{ str('student')->plural($n) }}</span></h2>
                     <div class="flex flex-wrap gap-1">
+                        <a href="{{ route('school.exams.sheet', [$exam, $section]) }}" class="btn btn-primary btn-sm"><x-icon name="pencil" size="4" /> Marks sheet</a>
                         <a href="{{ route('school.exams.results', [$exam, $section]) }}" class="btn btn-secondary btn-sm">Result sheet</a>
                         <a href="{{ route('school.exams.report-cards', [$exam, $section]) }}" target="_blank" class="btn btn-secondary btn-sm"><x-icon name="printer" size="4" /> Report cards</a>
                     </div>

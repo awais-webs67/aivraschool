@@ -155,7 +155,7 @@
                             @elseif ($user->allows('attendance.take'))
                                 <a href="{{ route('school.attendance.mark', $section) }}" class="btn btn-primary btn-sm">Take attendance</a>
                             @endif
-                            @if ($user->allows('homework'))<a href="{{ route('school.homework.index', ['section' => $section->id]) }}" class="btn btn-secondary btn-sm">Diary</a>@endif
+                            @if ($user->allows('homework'))<a href="{{ route('school.homework.sheet', ['section' => $section->id]) }}" class="btn btn-secondary btn-sm">Diary</a>@endif
                         </li>
                     @empty
                         <li class="px-5 py-6 text-sm text-muted">No classes yet. The principal gives them under Staff → Who teaches what.</li>

@@ -90,6 +90,17 @@ where a school expects one sheet (diary, marks).
   total (admission fee, yearly charges, this month's fee; transport unticked); one voucher is made
   with the student. Discounts apply to monthly fees only, and the month's voucher run skips them.
 
+### Fixed after this evaluation (4–5)
+
+- **Diary sheet**: one page per class and day with a line for each of the class's subjects (and a
+  General note for parents), saved at once; opening it again shows what was written, and clearing
+  a line removes it. Subject teachers get only their subjects. Linked from the teacher's home and
+  the diary page, where classes with no diary yet open straight into their sheet.
+- **Marks sheet** (award list): every student × every paper of a class on one screen, "A" for
+  absent, a live total per student pinned on the right, marks above the maximum turn red as you
+  type and stop the save (nothing is half-saved). Enter/arrows move like a spreadsheet. Papers
+  marked question by question and locked exams are read-only; subject teachers see only theirs.
+
 ### Fixed during this evaluation
 
 - A script error on forms with a field called "method" (the fee payment form) stopped page

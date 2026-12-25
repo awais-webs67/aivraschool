@@ -182,6 +182,8 @@ Route::prefix('{school}')
                     Route::get('{exam}/papers/{paper}/sections/{section}/questions', [Academics\QuestionMarksController::class, 'edit'])->name('question-marks');
                     Route::put('{exam}/papers/{paper}/sections/{section}/questions', [Academics\QuestionMarksController::class, 'update'])->name('question-marks.update');
                     Route::get('{exam}/papers/{paper}/questions', [Academics\QuestionMarksController::class, 'analysis'])->name('question-analysis');
+                    Route::get('{exam}/sections/{section}/marks', [Academics\MarksSheetController::class, 'edit'])->name('sheet');
+                    Route::put('{exam}/sections/{section}/marks', [Academics\MarksSheetController::class, 'update'])->name('sheet.update');
                     Route::get('{exam}/sections/{section}/results', [Academics\ResultController::class, 'section'])->name('results');
                     Route::get('{exam}/sections/{section}/report-cards', [Academics\ResultController::class, 'reportCards'])->name('report-cards');
                 });
@@ -199,6 +201,8 @@ Route::prefix('{school}')
             Route::middleware('school.can:homework')->group(function () {
                 Route::get('homework', [Academics\HomeworkController::class, 'index'])->name('homework.index');
                 Route::post('homework', [Academics\HomeworkController::class, 'store'])->name('homework.store');
+                Route::get('homework/sheet', [Academics\HomeworkController::class, 'sheet'])->name('homework.sheet');
+                Route::put('homework/sheet', [Academics\HomeworkController::class, 'saveSheet'])->name('homework.sheet.save');
                 Route::delete('homework/{homework}', [Academics\HomeworkController::class, 'destroy'])->name('homework.destroy');
                 Route::get('homework/{homework}/file', [Academics\HomeworkController::class, 'attachment'])->name('homework.file');
             });

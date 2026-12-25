@@ -1,6 +1,9 @@
 <x-layouts.school heading="Homework & diary" :subheading="$date->format('l, d M Y')">
     <x-slot:actions>
-        <button type="button" class="btn btn-primary" data-toggle="#new-diary"><x-icon name="plus" size="4" /> Add diary</button>
+        @if ($sections->isNotEmpty())
+            <a href="{{ route('school.homework.sheet', ['section' => $sectionId ?: $sections->first()->id, 'date' => $date->toDateString()]) }}" class="btn btn-primary"><x-icon name="pencil" size="4" /> Diary sheet</a>
+        @endif
+        <button type="button" class="btn btn-secondary" data-toggle="#new-diary"><x-icon name="plus" size="4" /> Add one entry</button>
     </x-slot:actions>
 
     <form method="GET" class="mb-4 flex flex-wrap items-center gap-2">
@@ -36,7 +39,7 @@
     </form>
 
     @if ($missing->isNotEmpty() && ! $sectionId && $date->isToday())
-        <div class="alert alert-warning mb-4"><x-icon name="clock" class="mt-px" /><p><span class="font-semibold">No diary yet:</span> {{ $missing->map->label()->join(', ') }}</p></div>
+        <div class="alert alert-warning mb-4"><x-icon name="clock" class="mt-px" /><p><span class="font-semibold">No diary yet:</span> @foreach ($missing as $m)<a href="{{ route('school.homework.sheet', ['section' => $m->id, 'date' => $date->toDateString()]) }}" class="font-medium underline">{{ $m->label() }}</a>@if (! $loop->last), @endif @endforeach</p></div>
     @endif
 
     @if ($homework->isEmpty())

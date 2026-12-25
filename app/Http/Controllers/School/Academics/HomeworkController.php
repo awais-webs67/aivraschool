@@ -11,6 +11,7 @@ use App\Support\Uploads;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -55,6 +56,107 @@ class HomeworkController extends Controller
         return Subject::query()->orderBy('name')
             ->when($allowed->isNotEmpty() && ! $allowed->contains(null), fn ($q) => $q->whereIn('id', $allowed->flatten()->unique()->all()))
             ->pluck('name', 'id');
+    }
+
+    /**
+     * The class diary sheet: one line per subject of the class for one day, saved at once, the way
+     * a school writes its diary. A subject teacher gets only the subjects they teach there.
+     */
+    public function sheet(Request $request): View
+    {
+        $sections = $this->mySections($request);
+        abort_if($sections->isEmpty(), 403, 'You have no classes yet.');
+        $section = $sections->firstWhere('id', $request->integer('section')) ?? $sections->first();
+        $date = rescue(fn () => Carbon::parse((string) $request->query('date', today()->toDateString()))->startOfDay(), today(), false);
+        [$subjects, $general] = $this->sheetSubjects($request, $section);
+
+        return view('school.homework.sheet', [
+            'sections' => $sections,
+            'section' => $section,
+            'date' => $date,
+            'subjects' => $subjects,
+            'general' => $general,
+            'entries' => $this->sheetEntries($section, $date, $subjects->pluck('id')->all(), $general),
+        ]);
+    }
+
+    public function saveSheet(Request $request): RedirectResponse
+    {
+        $sections = $this->mySections($request);
+        $data = $request->validate([
+            'section_id' => ['required', 'integer'],
+            'date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:date'],
+            'line' => ['array'],
+            'line.*' => ['nullable', 'string', 'max:150'],
+        ], ['line.*.max' => 'Keep each line under 150 characters.']);
+        $section = $sections->firstWhere('id', (int) $data['section_id']);
+        abort_unless($section, 403, 'This is not one of your classes.');
+        $date = Carbon::parse($data['date'])->startOfDay();
+        [$subjects, $general] = $this->sheetSubjects($request, $section);
+        $allowed = $subjects->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $entries = $this->sheetEntries($section, $date, $allowed, $general);
+        $userId = $request->user('school')->id;
+        $saved = 0;
+
+        DB::transaction(function () use ($data, $allowed, $general, $entries, $section, $date, $userId, &$saved) {
+            foreach (array_merge($allowed, $general ? [0] : []) as $key) {
+                $text = trim((string) ($data['line'][$key] ?? ''));
+                $entry = $entries[$key] ?? null;
+                if ($text === '') {
+                    if ($entry) {
+                        if ($entry->attachment_path) {
+                            Storage::delete($entry->attachment_path);
+                        }
+                        $entry->delete();
+                    }
+
+                    continue;
+                }
+                $values = ['title' => $text] + (filled($data['due_date'] ?? null) ? ['due_date' => $data['due_date']] : []);
+                $entry ? $entry->update($values) : Homework::create($values + [
+                    'section_id' => $section->id, 'subject_id' => $key ?: null, 'date' => $date->toDateString(),
+                    'type' => 'homework', 'created_by' => $userId,
+                ]);
+                $saved++;
+            }
+        });
+        Activity::log('homework.created', 'Diary sheet for '.$section->label().', '.$date->format('d M Y'));
+
+        return redirect()->route('school.homework.sheet', ['section' => $section->id, 'date' => $date->toDateString()])
+            ->with('success', $saved ? "Diary saved for {$section->label()}: {$saved} ".str('line')->plural($saved).'.' : "Diary for {$section->label()} cleared.");
+    }
+
+    /** Sections this user writes the diary for, in class order. */
+    protected function mySections(Request $request)
+    {
+        $ids = $request->user('school')->teachingSectionIds();
+
+        return Section::query()->with('schoolClass')->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->get()
+            ->sortBy(fn ($s) => [$s->schoolClass?->sort_order, $s->name])->values();
+    }
+
+    /**
+     * The class's subjects this user may write (all subjects when the class has none set), and
+     * whether they may write the "General" line (notes for the whole class): not subject teachers.
+     */
+    protected function sheetSubjects(Request $request, Section $section): array
+    {
+        $allowed = $request->user('school')->teachingSubjectIds($section->id);
+        $subjects = $section->schoolClass?->subjects()->get() ?? collect();
+        if ($subjects->isEmpty()) {
+            $subjects = Subject::query()->orderBy('name')->get();
+        }
+
+        return [$subjects->when($allowed !== null, fn ($c) => $c->whereIn('id', $allowed))->values(), $allowed === null];
+    }
+
+    /** The homework line already written for each subject (0: General) that day. */
+    protected function sheetEntries(Section $section, Carbon $date, array $subjectIds, bool $general)
+    {
+        return Homework::query()->where('section_id', $section->id)->whereOn('date', $date)->where('type', 'homework')
+            ->where(fn ($q) => $q->whereIn('subject_id', $subjectIds)->when($general, fn ($q) => $q->orWhereNull('subject_id')))
+            ->orderBy('id')->get()->groupBy(fn ($h) => (int) $h->subject_id)->map->first();
     }
 
     public function store(Request $request): RedirectResponse
